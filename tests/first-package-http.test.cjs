@@ -8,7 +8,7 @@ const express = require('express');
 const { createApplication } = require('../server/index.cjs');
 const { createAccountStore, createMemoryAccountAdapter } = require('../server/account-store.cjs');
 const { createRecord, applyAction, sealRecord, decodeRecord, bindAccountCheckpoint, SESSION_TTL, ACCOUNT_RETENTION } = require('../server/replay.cjs');
-const { createTraining, trainingGameView, assertTrainingAction, advanceTraining } = require('../server/training.cjs');
+const { createTraining, trainingGameView, assertTrainingAction, advanceTraining, trainingCatalog } = require('../server/training.cjs');
 const { chooseAction } = require('../server/bot.cjs');
 const { captureReviewDecision, commitReviewDecision, publicReview } = require('../server/match-review.cjs');
 const { readDecks, assertPrivateView } = require('../scripts/smoke.cjs');
@@ -70,7 +70,7 @@ test('real HTTP training guides native resource decisions, recovers rejected act
   try {
     const catalog = await first.request('/api/training');
     assert.equal(catalog.status, 200);
-    assert.deepEqual(catalog.data.lessons.map(lesson => lesson.id), ['resources', 'space-ambush', 'leader-deploy']);
+    assert.deepEqual(catalog.data.lessons, trainingCatalog);
     const created = await first.request('/api/training/resources', {});
     assert.equal(created.status, 201, JSON.stringify(created.data)); view = created.data;
     assert.equal(view.training.status, 'active'); assert.equal(view.prompt.stage, 'resource');
@@ -200,6 +200,30 @@ test('a cached native game preserves account binding on state reads and actions 
     if (view) await instance.request(`/api/games/${view.id}`, { sessionToken: view.sessionToken }, 'DELETE');
     await instance.close();
   }
+});
+
+test('cloud progress accepts completed tactical lessons in any order', { timeout: 60_000 }, async () => {
+  const instance = await worker();
+  const completed = [];
+  try {
+    for (const lessonId of ['shoot-first', 'leader-shield', 'bypass-sentinel']) {
+      const created = await instance.request(`/api/training/${lessonId}`, {});
+      assert.equal(created.status, 201);
+      let view = created.data;
+      for (let step = 1; step <= view.training.totalSteps; step++) {
+        assert.equal(view.training.step, step);
+        assert.equal(view.legalActions.length, 1);
+        view = await submit(instance, view, view.legalActions[0]);
+      }
+      assert.equal(view.training.status, 'complete');
+      assert.equal(view.review, null);
+      const saved = await save(instance, [operation('training', proof(view), completed.length)]);
+      assert.equal(saved.status, 200, JSON.stringify(saved.data));
+      completed.push(lessonId);
+      assert.deepEqual(new Set(saved.data.training.value.completedLessonIds), new Set(completed));
+      await instance.request(`/api/games/${view.id}`, { sessionToken: view.sessionToken }, 'DELETE');
+    }
+  } finally { await instance.close(); }
 });
 
 test('delayed bound account proofs survive offline queues while expired guest, wrong-owner and over-retention proofs stay rejected', { timeout: 60_000 }, async () => {

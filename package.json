@@ -34,6 +34,8 @@
   },
   "dependencies": {
     "@auth/express": "^0.12.3",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@supabase/supabase-js": "^2.117.3",
     "express": "^4.21.2",
     "lucide-react": "^0.468.0",

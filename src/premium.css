@@ -57,27 +57,17 @@ html{scrollbar-color:#40566b transparent}
 .system-status{padding:5px 10px;border:1px solid var(--hair);border-radius:999px;background:#ffffff05}
 
 /* ---------- Hero ---------- */
-.hero h1{background:linear-gradient(180deg,#ffffff 8%,#e4ebf1 62%,#aebccb 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 30px #02060d99)}
-.hero h1>span{background:linear-gradient(180deg,#fdeab6 6%,#ecc56f 52%,#c5933a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1{background:linear-gradient(180deg,#ffffff 8%,#e4ebf1 62%,#aebccb 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 16px #02060daa)}
+.hero h1>span{background:linear-gradient(180deg,#ffe9af 12%,#f9c45e 72%,#dea84f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-eyebrow{text-shadow:0 0 18px #e7b95d59}
 .signal-line{background:linear-gradient(90deg,transparent,var(--gold))}
-.hero-tags>span{padding:5px 11px 5px 9px;border:1px solid var(--hair);border-radius:999px;background:linear-gradient(180deg,#ffffff0b,#ffffff03);color:#c6d1db}
-.hero-tags svg{color:var(--gold)}
-.hero-art{background:radial-gradient(ellipse at 50% 46%,#5d8ba33d,transparent 62%)}
 .hero-art:after{content:'';position:absolute;left:8%;right:8%;bottom:-4%;height:22%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,#000000b3,transparent 70%);filter:blur(14px);pointer-events:none}
-.hero-card{box-shadow:0 34px 60px -14px #000d,0 0 0 1px #b4d2ee45,inset 0 1px 0 #ffffff33}
-.hero-card-front{box-shadow:0 34px 60px -14px #000d,0 0 0 1px #b4d2ee57,0 0 80px -6px #71c9d44d;animation:premium-float 7s ease-in-out infinite alternate}
-.hero-card-back{filter:brightness(.72) saturate(.9);box-shadow:0 34px 60px -14px #000d,0 0 0 1px #b4d2ee33,0 0 70px -10px #d1767640;animation:premium-float 9s ease-in-out -3s infinite alternate}
 .hero-card:after{content:'';position:absolute;inset:0;background:linear-gradient(112deg,#fff0 40%,#ffffff2e 50%,#fff0 60%) -120% 0/240% 100% no-repeat;animation:premium-sheen 7.5s ease-in-out 1.2s infinite;pointer-events:none}
-.resume-button{border-color:#e7b95d8c;background:linear-gradient(180deg,#e7b95d24,#e7b95d0d);box-shadow:inset 0 1px 0 #ffe9b526,0 10px 24px -14px #e7b95d99}
-@keyframes premium-float{from{translate:0 0}to{translate:0 -9px}}
 @keyframes premium-sheen{0%,58%{background-position:-120% 0}82%,100%{background-position:220% 0}}
 
 /* ---------- Mission console ---------- */
 /* The rim catches gold at one corner and cyan at the other. */
 .mission-panel{border-color:transparent;background:linear-gradient(180deg,#141f2ef7,#0b141ff9) padding-box,linear-gradient(128deg,#e7b95d8c 0%,#a8c8e633 24%,#a8c8e614 70%,#71c9d473 100%) border-box;box-shadow:var(--elev-2),0 0 90px -40px #71c9d459}
-.mission-heading{border-bottom-color:var(--hair);background:linear-gradient(90deg,#e7b95d0f,transparent 46%)}
-.mission-heading .eyebrow{color:#e0c58b}
 .combatant-select{transition:background .2s,border-color .2s,box-shadow .2s}
 .combatant-select:hover{background:#ffffff09;border-color:var(--hair-strong)}
 .combatant-select.selected{background:linear-gradient(180deg,#71c9d417,#71c9d408);border-color:#71c9d466;box-shadow:inset 0 1px 0 #baf1f71f,0 0 34px -14px #71c9d480}
@@ -88,7 +78,6 @@ html{scrollbar-color:#40566b transparent}
 .select-wrap select{border-color:var(--hair-strong);background:linear-gradient(180deg,#0a141f,#0f1b28);box-shadow:inset 0 2px 6px #0000004d}
 .select-wrap select:hover{border-color:#c7ddf266}
 .launch-button{box-shadow:inset 0 1px 0 #fff6d894,inset 0 -1px 0 #8f671c73,0 14px 34px -10px #e7b95db3}
-.mission-guidance{border-top-color:var(--hair);background:linear-gradient(180deg,#00000024,transparent)}
 
 /* ---------- Deck archive ---------- */
 .section-heading h2{background:linear-gradient(180deg,#fff,#cfd9e2);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -127,7 +116,7 @@ html{scrollbar-color:#40566b transparent}
 .toast-stack>*{box-shadow:var(--elev-2);backdrop-filter:blur(12px)}
 
 @media(prefers-reduced-motion:reduce){
-  .hero-card-front,.hero-card-back,.hero-card:after{animation:none!important}
+  .hero-card:after{animation:none!important}
 }
 /* Gradient lettering falls back to plain text where colours are forced. */
 @media(forced-colors:active){
@@ -163,8 +152,20 @@ html{scrollbar-color:#40566b transparent}
 
 /* Arenas: a lit table. The opponent's half takes a little red from its far
    edge and yours a little teal, so sides read before any label does. */
-.game-shell .arena{border-color:#b4d2ee2e;background:linear-gradient(180deg,#0d1b28,#09141d);box-shadow:inset 0 1px 0 #ffffff0d,0 22px 44px -30px #000}
-.game-shell .arena-space{border-color:#b9bfee2e}
+.game-shell .arena{border-color:#b4d2ee38;background:linear-gradient(180deg,#040d18a6,#05091466,#050f1bcc),var(--landscape) center/cover no-repeat,#09141d;box-shadow:inset 0 1px 0 #ffffff0d,0 22px 44px -30px #000}
+.game-shell .arena-ground{--landscape:url(/ground.webp)}
+.game-shell .arena-space{--landscape:url(/space.webp);border-color:#b9bfee44}
+.game-shell .arena-empty small{font-size:clamp(9px,1.15vh,13px);color:#edf6ff;text-shadow:0 1px 5px #000;letter-spacing:.18em}
+.game-shell .arena-empty{opacity:.78}
+.game-shell .arena-midline>span{font-size:clamp(8px,1.05vh,12px);font-weight:600}
+@media(max-width:465px){
+  .game-shell .game-tools{--tool-size:30px;gap:3px}
+  .game-shell .round-label>span:last-child{max-width:76px;white-space:normal;font-size:9px;line-height:1.1}
+}
+@media(max-width:360px){
+  .game-shell .round-label>span:last-child,.game-shell .round-label>i{display:none}
+  .game-shell .game-tools{--tool-size:29px}
+}
 .game-shell .arena-label{border-bottom-color:var(--hair);background:linear-gradient(180deg,#16293a,#0e1d2a);box-shadow:inset 0 1px 0 #ffffff0d;color:#dbe7ee}
 .game-shell .enemy-arena{background:radial-gradient(ellipse 75% 130% at 50% -30%,#8f33424d,transparent 72%),linear-gradient(180deg,#2c171e59,#0c172038)}
 .game-shell .friendly-arena{background:radial-gradient(ellipse 75% 130% at 50% 130%,#1f8a9c4d,transparent 72%),linear-gradient(0deg,#0e303b61,#0c172038)}
@@ -181,6 +182,54 @@ html{scrollbar-color:#40566b transparent}
 .game-shell .game-card.is-attacking{border-color:#f8dd9c!important;box-shadow:0 0 0 2px #e7b95dbf,0 0 30px -2px #e7b95dbf,0 12px 22px -12px #000!important}
 .game-shell .game-card.is-selected{box-shadow:0 0 0 2px #f3d48c,0 0 26px -3px #e7b95da6,0 12px 22px -12px #000!important}
 .is-dueling .game-shell .game-card.is-legal,.is-dueling .game-shell .base-panel.is-legal,.is-dueling .game-shell .leader-mini.is-legal,.is-dueling .game-shell .enemy .is-legal{border-color:#3a4f61!important;box-shadow:0 12px 22px -12px #000!important}
+/* Zoom the printed faces into the illustration. The counters below it
+   always use live values, even after upgrades or aspect penalties. */
+.game-card .game-card-click img:not(.art-leader){transform:scale(1.52);transform-origin:50% 32%}
+.game-card.has-status-pocket .card-face>img{object-position:50% 24%}
+.game-card.hand-card .game-card-click img{transform-origin:50% 42%}
+.game-card.hand-card .game-card-click .game-card-shade{background:linear-gradient(0deg,#07121e 15%,#091424eb 27%,transparent 60%)}
+.game-card .game-card-click .game-card-shade{background:linear-gradient(0deg,#07121e 3%,#091424e8 20%,#07132224 54%,transparent 74%)}
+.game-card.has-status-pocket .card-face>.game-card-shade{background:linear-gradient(0deg,#061421 14%,#061221e8 26%,transparent 62%)}
+.game-card .game-card-click .game-card-name{font-weight:500;text-shadow:0 1px 3px #000,0 0 4px #0008}
+.game-card.has-status-pocket>.upgrade-badge{
+  display:flex;flex-direction:column;align-items:flex-end;right:0;top:27%;bottom:auto;gap:2px;
+  background:none;border:0;padding:0;font-size:clamp(9px,7cqh,14px);font-weight:700
+}
+.upgrade-badge>span{display:flex;align-items:center;gap:2px;border:1px solid #c6e5ff91;border-right:0;border-radius:5px 0 0 5px;padding:2px 4px;color:white;box-shadow:0 2px 5px #0007}
+.shield-count{background:#075484}
+.upgrade-count{background:#644512}
+@container (height < 122px){
+  .game-card.has-status-pocket>.upgrade-badge{flex-direction:row;top:31%}
+  .upgrade-badge>span{padding:1px 2px}
+  .upgrade-badge svg{width:9px;height:9px}
+}
+@media(max-width:960px),(max-height:640px){
+  .game-shell .base-panel.is-legal .base-health>span{display:none}
+  .game-shell .base-panel.is-legal .base-target-label{font-size:9px;letter-spacing:0;color:#ffe9af;background:#14100cc9;padding:2px;border-radius:3px}
+}
+.game-shell .deploy-progress{display:flex;align-items:center;gap:3px;letter-spacing:.06em;color:#f6d891;font-size:11px}
+.game-shell .base-critical .base-health>strong{color:#ff998b}
+.game-shell .base-critical .health-track i{background:#ff635d}
+.game-shell .game-tools .hint-tool{color:#ffda83;background:linear-gradient(#2d2b22,#241e1b);border-color:#e7b95d8a}
+.hint-body{display:flex;align-items:center;flex-direction:column;text-align:center;gap:15px}
+.hint-body h3{font-size:26px;font-weight:600;margin:0;color:#ffe09a}
+.hint-body p{color:#c6d5df;max-width:40ch;margin:0 0 6px;font-size:15px;line-height:1.55}
+.hint-body .card-image{display:block;max-height:34dvh;max-width:90%;border-radius:10px;box-shadow:0 10px 24px #0009}
+.hint-body button{width:100%}
+.opening-order{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,30px);margin:auto;height:100%;color:#a8bdce}
+.opening-order>span{display:grid;justify-items:center;gap:10px;font-weight:500}
+.opening-order>span:first-child{color:#ffda83}
+.opening-order>svg{width:16px;opacity:.5}
+@media(max-width:600px),(max-height:520px){
+  .opening-order{display:grid;align-content:center;gap:6px 12px;grid-template-columns:repeat(2,1fr);font-size:12px;line-height:1.1;white-space:normal}
+  .opening-order>span{display:flex;align-items:center;gap:6px}
+  .opening-order>span svg{width:17px;flex-shrink:0}
+  .opening-order>svg{display:none}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .opening-order{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .opening-order>span svg{height:17px}
+}
 .game-shell .game-card .card-cost{border-color:#f3d48cc7;background:radial-gradient(circle at 34% 28%,#42566b,#0d1824 72%);box-shadow:0 2px 6px #000c,inset 0 1px 0 #ffffff38;color:#fff3d0}
 .game-shell .game-card .unit-stats{border-top-color:#b4d2ee3d;background:linear-gradient(180deg,#0c1927f5,#050d16fa)}
 .game-shell .game-card .stat-power>svg{color:#f0c97a}
@@ -293,7 +342,6 @@ html{scrollbar-color:#40566b transparent}
 .hero-copy>:nth-child(2):not(.resume-button){animation-delay:.07s}
 .hero-copy>:nth-child(3):not(.resume-button){animation-delay:.14s}
 .hero-copy>:nth-child(n+4):not(.resume-button){animation-delay:.21s}
-.hero-art{animation:premium-fade .9s ease-out .1s backwards}
 /* The table fades in when a battle opens. Only opacity moves, so nothing shifts
    under a finger, and no layer is left behind once it has finished. */
 .game-shell{animation:premium-fade .45s ease-out backwards}

@@ -7,6 +7,12 @@ retain their official English wording.
 
 **[Play online](https://sw-unlimited-mu.vercel.app)**
 
+![Choose a matchup](docs/screenshots/command.png)
+
+[Mobile deck selection](docs/screenshots/command-mobile.png) ·
+[Mobile battle](docs/screenshots/battle-mobile.png) ·
+[Background artwork and prompts](docs/visual-assets.md)
+
 ## Included decks
 
 18 verified starter and Spotlight decks, each with 50 main-deck cards, a leader,
@@ -50,6 +56,12 @@ mulligan your hand and select exactly two cards to become resources. During the
 action phase, play cards by paying their cost, attack with ready units, or use a
 leader or card ability. Actions alternate between you and the AI.
 
+**Random matchup** chooses two different ready-to-play decks with equal base
+health. It changes the selection without starting a game. Open either large
+leader card to inspect its list. The two buttons in the deck archive let you
+switch between your seat and the opponent while browsing. Search also matches
+the set code, leader subtitle and playstyle.
+
 Use **Swap decks** to try the matchup from the other side. Each difficulty has
 a short explanation, and mixed base health is shown before starting a match.
 Select **Your deck** or **AI opponent** in the mission panel to jump to the deck
@@ -57,6 +69,22 @@ archive with that seat active. While you browse the archive, a launch bar keeps
 the current matchup and **Start battle** within reach.
 Cadet uses simpler individual decisions with more varied priorities; Commander
 and Grand Admiral retain their coordinated tactical play.
+
+The gold lightbulb opens **Tactical hint** during supported decisions. It
+shows one legal action and the reason for it. You can inspect the suggested
+card or go back without taking the action. The adviser evaluates your visible
+board and hand using a fresh copy of the Grand Admiral decision policy. It
+has no access to the other hand or the opponent's plans. Complex prompts
+and guided lessons do not offer hints.
+
+Under **Settings**, choose **Normal**, **Fast** or **Instant** battle speed.
+Fast shows plays for 1.2 seconds and damage for 0.8 seconds. Instant goes
+directly to the resolved board. During a sequence use **→** to advance or
+**End** to skip the remaining previews. Both controls are also available
+on touch screens. Optional **Sound effects** are synthesized on the device
+and are off by default.
+
+![Battle with both arenas](docs/screenshots/battle.png)
 
 When a card asks for a choice, the decision bar names it beside **Your turn**
 and the option dialog shows it as the **Source**, which opens the card when it
@@ -112,7 +140,7 @@ shrink as a lane fills up, and scroll only when a lane is truly crowded.
 **Compact cards** in Settings keeps units and hand cards smaller. Viewing your
 resources shows which are ready and which are exhausted.
 
-Damage resolves in 1.6-second exchanges staged above the dimmed table. In
+At normal speed, damage resolves in 1.6-second exchanges staged above the dimmed table. In
 combat the attacker winds up and strikes; when the defender deals damage back,
 the two cards meet in the middle. A struck card flashes, recoils, and shows the
 exact damage, and its health changes from the earlier value to the new one. A
@@ -131,7 +159,7 @@ initiative token rings when it changes hands, resource pips fade between spent
 and ready, a deployed leader arrives in gold, and the end of a match has its own
 entrance. None of these takes input or delays a decision.
 
-Each opponent play first appears as a large, full-color card for three seconds,
+At normal speed each opponent play first appears as a large, full-color card for three seconds,
 then its card appears on the table. Consecutive plays are shown in order, with
 actions paused until the sequence finishes. On phones, the destination arena
 opens automatically. Events, upgrades, and leader deployment also get a preview.
@@ -146,13 +174,14 @@ Optional ability prompts identify the source card and its exact effect before
 offering **Use ability / Skip ability**. The bot also cancels the engine's
 explicit no-effect warning instead of paying for an ability with no effect.
 
-**Training missions** teach resource selection, space Ambush, and leader
-deployment through actual engine positions. Follow the highlighted legal
+The six **Training missions** cover resources, space Ambush, leader deployment,
+Shield, bypassing Sentinel and striking before a defender with Shoot First.
+They use real engine positions. Follow the highlighted legal
 choices and complete each lesson; progress is kept in your current player scope.
 If the mission list cannot be loaded, retry it directly without reloading the
 app or blocking ordinary battles.
 Finished matches show a **Battle review** with recorded choices, public damage
-and up to three key moments. The lobby keeps a history of finished reviews.
+and up to three key moments. The lobby shows wins, losses and draws for the finished reviews still in your history.
 
 With [Supabase accounts and cloud saves](docs/account-cloud.md) configured,
 email sign-in and optional Google sign-in carry decks, settings, the current
@@ -200,7 +229,7 @@ Local correctness and hosting compatibility fixes are documented in
 grouped Advantage triggers.
 
 Card definitions use a local snapshot so playing does not depend on a live card
-API. Artwork loads from the card CDN. The official rulebook, errata, API sources,
+API. Card artwork loads from the card CDN. The three game backgrounds and both interface fonts are served locally. The official rulebook, errata, API sources,
 and separately identified Reddit / BoardGameGeek interpretations are documented
 in [rules and sources](docs/rules-and-sources.md). See
 [rules version](docs/rules-version.md) for the implementation's version boundary.
@@ -224,6 +253,7 @@ npm run test:damage-ui
 npm run test:menu-ui
 npm run test:account-ui
 npm run test:guidance-ui
+npm run test:hand-ui
 npm run test:storage-ui
 npm run test:training-ui
 npm run test:review-ui

@@ -18,8 +18,19 @@ tokena koju adapter ponovno validira.
 - **Borba:** prioritet imaju vidljivi završni napad i uklanjanje jedinice koja
   odmah prijeti bazi. Procjenjuje razmjene, preživljavanje, spremnost protivnika,
   Sentinel unutar arene, Saboteur, štitove, Raid i Overwhelm.
+  Ako je protivnik preuzeo inicijativu i završio akcije za ovu rundu, njegove
+  spremne jedinice više se ne računaju kao neposredna prijetnja.
+  Bot uzima u obzir i napad s Restore kojim može spasiti svoju bazu.
+  Pri odabiru Sentinela provjerava arenu i može li protivnik i dalje zadati
+  završni udarac koristeći Saboteur ili višak štete iz Overwhelma.
+  Na višim težinama čuva zadnjeg Sentinela kada bi njegova pogibija otvorila
+  put završnom napadu. Za napad na protivničkog Sentinela procjenjuje koliko
+  dodatne štete preostale jedinice mogu nanijeti bazi nakon njegove pogibije.
 - **Razvoj:** uspoređuje napad, igranje karte, deploy vođe i ostale akcije.
   Vrednuje jedinice, uklanjanje, dodatne karte, liječenje, Ambush i zaštitu baze.
+  Kod poznatog iznosa izravne štete prednost daje pobjedi ili uklanjanju
+  jedinice jednim udarcem. Zapovjednik i Veliki admiral mogu preskočiti
+  opcionalni Ambush ako su sve vidljive razmjene nepovoljne.
 - **Inicijativa:** uzima inicijativu kada preostale akcije nemaju dovoljnu vrijednost.
 - **Složeni izbori:** podržava višestruke mete, potvrde, redoslijed karata,
   izbor prikazanih karata, izbornike po karti, okidače, brojeve, padajuće izbornike,
@@ -29,7 +40,9 @@ tokena koju adapter ponovno validira.
   izvora kako bi razlikovao uklanjanje od pojačanja, uključujući Advantage.
   Već odabrane karte ne uključuje i isključuje u petlji. Pamti i ponavljanje
   akcije na nepromijenjenoj javnoj ploči, čak i ako engine stvori novi ID upita;
-  time izbjegava ponavljanje sposobnosti bez korisnog učinka.
+  time izbjegava ponavljanje sposobnosti bez korisnog učinka. Kada engine
+  izričito upozori da događaj ili sposobnost neće imati učinka, bot odustaje
+  i čuva resurse za sljedeći potez.
 
 ## Težine
 

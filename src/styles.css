@@ -139,7 +139,7 @@ select option{background:#101925;color:var(--ivory)}
   .leader-copy>small{display:block;padding-right:30px;color:#8fa6b6}
   .leader-copy>strong{display:-webkit-box;font-size:clamp(14px,8.6cqw,18px);line-height:1.05;white-space:normal;text-shadow:none;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
-.leader-mini>.icon-button{position:absolute;right:3px;top:3px;height:18px;width:18px;background:#0a101caa;color:white}
+.leader-mini>.icon-button{position:absolute;z-index:5;right:3px;top:3px;height:18px;width:18px;background:#0a101caa;color:white}
 .base-panel{padding:8px 10px;background:#101c27;border:1px solid #283b4a;min-width:120px;text-align:left}
 .base-panel>div:first-child{font-size:8px;color:#8dabb7;display:flex;gap:6px;align-items:center}
 .base-panel>div:first-child>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -573,7 +573,7 @@ select option{background:#101925;color:var(--ivory)}
 .token-button{display:flex;gap:5px;align-items:center;background:#182536;border:1px solid #425367;padding:6px 10px;font-size:9px;color:#c7d7e3}
 .token-button:disabled{opacity:.7}
 .token-button>svg{color:#b6a5d1}
-@media(max-width:720px){.hero-art{overflow:clip}}
+
 
 /* The battle table is a fixed viewport. Only card lanes and dialogs scroll. */
 /* Hand cards and commander tiles give way first on short windows, so the arenas keep their share. */

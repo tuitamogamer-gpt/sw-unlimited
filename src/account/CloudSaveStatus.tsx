@@ -33,7 +33,12 @@ function saveSummary(conflict: CloudConflict, value: unknown, decks: Pick<Deck, 
       const deck = decks.find(item => item.id === saved[key]);
       if (deck) summary.push(t('{label}: {value}', { label: t(label), value: deck.name }));
     }
-    for (const [key, label] of [['compact', 'Compact cards'], ['showLog', 'Battle log']]) {
+    if (saved.handView === 'classic' || saved.handView === 'fan') summary.push(t(saved.handView === 'classic' ? 'Classic view' : 'Fan view'));
+    if (saved.battleSpeed === 'normal' || saved.battleSpeed === 'fast' || saved.battleSpeed === 'instant') {
+      const speed = { normal: 'Normal', fast: 'Fast', instant: 'Instant' }[saved.battleSpeed];
+      summary.push(t('{label}: {value}', { label: t('Battle speed'), value: t(speed) }));
+    }
+    for (const [key, label] of [['compact', 'Compact cards'], ['showLog', 'Battle log'], ['soundEffects', 'Sound effects']]) {
       if (typeof saved[key] === 'boolean') summary.push(t('{label}: {value}', { label: t(label), value: t(saved[key] ? 'On' : 'Off') }));
     }
     return summary.length ? summary : [t('Saved settings')];

@@ -2,6 +2,7 @@
 
 const express = require('express');
 const { decodeRecord } = require('./replay.cjs');
+const { lessonIds: catalogIds } = require('./training-catalog.cjs');
 const { importCustomDeck } = require('./custom-decks.cjs');
 const { checkOwner, checkOperations, storeError } = require('./account-store.cjs');
 
@@ -13,10 +14,11 @@ const inputError = message => storeError(400, 'ACCOUNT_INPUT', message || 'Inval
 
 function preferences(value) {
   if (value === null) return null;
-  if (!hasOnly(value, ['deckId', 'opponentDeckId', 'difficulty', 'compact', 'showLog', 'language', 'handView'])
+  if (!hasOnly(value, ['deckId', 'opponentDeckId', 'difficulty', 'compact', 'showLog', 'language', 'handView', 'battleSpeed', 'soundEffects'])
     || ['deckId', 'opponentDeckId'].some(key => value[key] !== undefined && (typeof value[key] !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(value[key])))
     || value.difficulty !== undefined && !['easy', 'normal', 'hard'].includes(value.difficulty)
-    || ['compact', 'showLog'].some(key => value[key] !== undefined && typeof value[key] !== 'boolean')
+    || ['compact', 'showLog', 'soundEffects'].some(key => value[key] !== undefined && typeof value[key] !== 'boolean')
+    || value.battleSpeed !== undefined && !['normal', 'fast', 'instant'].includes(value.battleSpeed)
     || value.language !== undefined && !['en', 'sr'].includes(value.language)
     || value.handView !== undefined && !['classic', 'fan'].includes(value.handView)) throw inputError('Invalid saved preferences.');
   return { ...value };
@@ -50,7 +52,7 @@ async function deck(value, id) {
 
 // All injection arguments are server-only. HTTP input never supplies storage,
 // account identity, origin, validation functions, or a Google session resolver.
-function createAccountSyncRouter({ store, authenticate, origin = CANONICAL_ORIGIN, lessonIds = ['resources', 'space-ambush', 'leader-deploy'],
+function createAccountSyncRouter({ store, authenticate, origin = CANONICAL_ORIGIN, lessonIds = catalogIds,
   validateCheckpoint = checkpoint, restoreCheckpoint, validateMatch, validateTraining, logger = console } = {}) {
   if (typeof authenticate !== 'function') throw new TypeError('A trusted account authentication resolver is required.');
   const router = express.Router();

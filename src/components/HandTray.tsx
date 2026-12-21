@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, FocusEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Eye, Layers3, LayoutList, Radio, X, Zap } from 'lucide-react';
+import { Crosshair, ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Eye, Layers3, LayoutList, Radio, X, Zap } from 'lucide-react';
 import { t } from '../i18n';
 import { useOverflowCues } from '../battle-feedback';
 import type { Card } from '../types';
@@ -182,7 +182,12 @@ export function HandTray({ mode, onModeChange, gameId, stage, required, cards, r
   const cue = stage === 'resource' ? <><Zap size={12} />{t('SELECT RESOURCES')}</>
     : stage === 'action' ? <><Zap size={12} />{t(cards.some(card => card.playable) ? 'TAP A PLAY BUTTON' : 'NO PLAYABLE CARDS')}</>
     : <><Eye size={12} />{t('TAP TO INSPECT')}</>;
-  const empty = <div className="empty-hand"><Layers3 size={20} />{t('Your hand is empty.')}</div>;
+  const empty = stage === 'initiative' ? <div className="opening-order" aria-label={t('Opening sequence')}>
+    <span><Crosshair/>{t('Choose who goes first')}</span><ArrowRight/>
+    <span><Layers3/>{t('Draw six cards')}</span><ArrowRight/>
+    <span><LayoutList/>{t('Keep or redraw')}</span><ArrowRight/>
+    <span><Zap/>{t('Choose two resources')}</span>
+  </div> : <div className="empty-hand"><Layers3 size={20} />{t('Your hand is empty.')}</div>;
   const selection = stage === 'resource' ? resourceSelection : null;
   const availability = busy ? t('Processing…') : selection
     ? t('{selected}/{max} selected', selection)
@@ -194,9 +199,9 @@ export function HandTray({ mode, onModeChange, gameId, stage, required, cards, r
 
   return <section ref={section} className={`hand-section hand-view-${mode}`} aria-label={t('Your hand')}>
     {mode === 'classic' ? <>
-      <div className="hand-heading"><span className="eyebrow">{t('YOUR HAND')} <b>{cards.length}</b></span>
+      <div className="hand-heading"><span className="eyebrow">{stage === 'initiative' ? t('Opening sequence') : <>{t('YOUR HAND')} <b>{cards.length}</b></>}</span>
         {message ? <button className="battle-update" title={t(message)} onClick={openLog} aria-label={`${t('Latest move')}: ${t(message)}`}><Radio size={12} /><span>{t(message)}</span></button>
-          : <span className={stage === 'resource' ? 'resource-hand-cue' : 'play-hand-cue'}>{overflow.overflowing ? <span className="hand-overflow-cue"><ArrowLeft size={11} />{t('Swipe for more')}<ArrowRight size={11} /></span> : cue}</span>}
+          : stage === 'initiative' ? null : <span className={stage === 'resource' ? 'resource-hand-cue' : 'play-hand-cue'}>{overflow.overflowing ? <span className="hand-overflow-cue"><ArrowLeft size={11} />{t('Swipe for more')}<ArrowRight size={11} /></span> : cue}</span>}
         {navigation}{modeButton}
       </div>
       <div ref={overflow.ref} tabIndex={0} aria-label={t('Your hand')} aria-describedby={instructionsId}

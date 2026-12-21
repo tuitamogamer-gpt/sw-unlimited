@@ -1,5 +1,12 @@
 # Gameplay and mobile interface verification
 
+`npm run test:ui` also checks that random matchups pair distinct decks with
+equal base health, that asking for a tactical hint leaves the current
+decision intact, and that the speed and sound settings survive a refresh.
+The hint uses the human player's view. It has no access to hidden enemy
+cards. See [the deck selector](screenshots/command.png) and
+[mobile targeting](screenshots/battle-mobile.png).
+
 Both classic and fan hands provide previous/next controls when cards overflow.
 Arrow keys, Home and End move focus without submitting a game action, including
 when starting from a card's inspect button. I opens that card's details and
@@ -101,20 +108,30 @@ immutable printed card snapshots. Native resolved play events distinguish
 actual plays from resources, discards, tokens, and control changes; events and
 cards that already left play still have the correct public artwork.
 
-Each spotlight stays for three seconds after its artwork or readable fallback
-is ready. Image loading is bounded to 1.5 seconds. Multiple plays queue in order,
-including replaying the same physical card. The underlying interface is inert
-and action submission remains locked until the queue finishes. Each card is
-revealed after its own preview; arena cards then receive normal entry feedback,
-and mobile tabs follow their destination. The projection masks unshown cards
-from the final server view; it is not a replay of intermediate rules states.
+**Settings → Battle speed** controls the time spent on each play and damage
+exchange. The game remembers the choice alongside the hand layout and sound
+setting. When cloud saves are enabled, the settings travel with the account.
+
+| Speed | Card preview | Image load limit | Damage exchange |
+| --- | ---: | ---: | ---: |
+| Normal (default) | 3 s | 1.5 s | 1.6 s |
+| Fast | 1.2 s | 0.6 s | 0.8 s |
+| Instant | Skipped | No wait | Skipped |
+
+The preview timer starts once the artwork or its fallback is ready. Plays
+and hits appear in order, including repeated plays of one physical card.
+**Next preview** (→) advances one step. **Skip all** (End) finishes the
+sequence. On the last step, **Skip preview** (→) returns to the board.
+These controls only affect playback. The underlying table stays inert
+until the sequence finishes. The game hides queued cards from the final
+server view until each reveal, then follows the destination arena on phones.
 
 The authoritative checkpoint is saved before presentation starts. Refresh or
 recovery shows the latest saved board without replaying old previews. Reduced
 motion keeps the same reading duration without travel/countdown animation.
 `npm run test:preview-ui` exercises real HTTP engine actions, measures single and
-queued three-second previews, verifies blocked controls and image fallback,
-and checks refresh during presentation and both mobile orientations. Reports
+queued previews, verifies blocked controls and image fallback, and checks
+speed preferences, manual skipping, refresh and both mobile orientations. Reports
 and screenshots go to `/tmp/swu-opponent-preview`.
 
 Ambush now names its source unit and offers **Use Ambush / Skip Ambush**. The
@@ -136,13 +153,13 @@ suppression, and portrait/landscape bounds. Reports and screenshots go to
 `/tmp/swu-ambush-hover`. Engine regressions also cover Sentinel restrictions,
 skipping, no eligible enemy, bot handling, and the HTTP prompt metadata.
 
-Damage now has an ordered, 1.6-second presentation with source and target
-artwork, impact flashes, and exact damage numbers; see *Combat animation* below
-for how each exchange is staged. Both combat directions share one exchange; the
-defender's return damage is labeled explicitly. Ability, Overwhelm, and excess
+Damage exchanges show source and target artwork, impact flashes and exact
+damage numbers. See *Combat animation* below for how each exchange is staged.
+Both combat directions share one exchange, with the defender's return damage
+labeled explicitly. Ability, Overwhelm, and excess
 damage remain separate. Exchanges with more than four hits use consecutive
 panels so no damage event is omitted.
-Native plays and damage share an ordering counter, preserving the three-second
+Native plays and damage share an ordering counter, preserving the
 opponent spotlight in its proper place among damage effects.
 
 The bounded public damage feed records actual damage after prevention. A
@@ -155,8 +172,8 @@ HP or zone change; the overlay explains each actual damage event. Aggregate
 board damage is suppressed after the timeline to avoid showing the same hit twice.
 
 `npm run test:damage-ui` verifies source attribution for ready and exhausted
-2-power defenders while Vader is present, the 1.6-second timing, mobile bounds,
-reduced motion, input locking, and refresh behavior. Reports and screenshots go
+2-power defenders while Vader is present, normal and fast timing, manual
+skipping, mobile bounds, reduced motion, input locking and refresh behavior. Reports and screenshots go
 to `/tmp/swu-damage-presentation`.
 
 ## Interface polish
@@ -166,7 +183,7 @@ use `clamp()` instead of per-breakpoint pixel overrides, so labels no longer
 shrink to 5–8 px on phones. Deck tiles, mission portraits, collection rows, the
 deck inspector and battle leader tiles zoom into the illustration half of the
 landscape leader card rather than showing a cropped card with unreadable rules
-text; the hero shows both leader cards whole. Card images share one component
+text; the hero shows the deployed side of both leader cards when available. Card images share one component
 with a quiet placeholder while loading and a short fade when a late image
 arrives.
 
@@ -256,7 +273,7 @@ these runs when a game is loaded or resumed (`useRoundCue` and `useRise` in
 Every element rests in its final, readable state and the keyframes only describe
 how it gets there. With `prefers-reduced-motion` nothing moves: the exchange
 shows its result at once, the rings are static, and a defeated unit simply
-leaves. The 1.6-second timing, the event order and the input lock are unchanged.
+leaves. The selected speed, event order and input lock are unchanged.
 
 `tests/battle-duel.test.cjs` covers which cards are marked, and
 `tests/battle-feedback.test.cjs` covers which units are shown leaving and when
@@ -283,7 +300,7 @@ layout rule the UI suites measure is untouched. It adds one material system:
 - **Sides read by colour.** The opponent's half of each arena takes a little red
   from its far edge and yours a little teal, and commander tiles are rimmed the
   same way. Cards that can be used now have a clearer ring than before.
-- **Motion.** The two leader cards in the hero drift a few pixels and catch a
+- **Motion.** The leader cards in the hero catch a
   sheen, the hero text arrives in order, deck tiles lift and bloom on hover, and
   the table fades in when a battle opens. Entrance animations fill backwards
   only, so they leave no layer behind. With reduced motion none of them run.

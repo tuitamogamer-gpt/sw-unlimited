@@ -37,6 +37,26 @@ function decisions(view, memory) {
   return difficulties.map(difficulty => chooseAction(view, { difficulty, memory: structuredClone(memory) }));
 }
 
+test('canceling a no-effect event keeps the card and the resources for a useful play', async () => {
+  const { game, view, memory } = await nativePrompt(101,
+    view => view.viewerId === 'bot' && /^Playing Force Choke will have no effect/.test(view.prompt.title), 25);
+  try {
+    const choices = decisions(view, memory);
+    for (const choice of choices) assert.equal(choice.action.label, 'Cancel', choice.difficulty);
+    const normal = choices.find(choice => choice.difficulty === 'normal');
+    const after = game.submit(normal.action, 'bot');
+    assert.equal(after.prompt.type, 'actionWindow');
+    assert.equal(after.players.bot.readyResources, view.players.bot.readyResources);
+    const saved = after.players.bot.hand.find(card => card.name === 'Force Choke');
+    assert.ok(saved);
+    const next = chooseAction(after, { difficulty: 'normal', memory: normal.memory });
+    assert.notEqual(next.action.cardId, saved.uuid);
+    assert.equal(next.action.abilities[0].type, 'play');
+    game.submit(next.action, 'bot');
+    assertPrivateView(game.view('human'));
+  } finally { game.close(); }
+});
+
 test('all difficulties cancel Vader’s explicit no-effect warning without spending resources, exhausting him or repeating the action', async () => {
   const { game, view, memory, step } = await nativePrompt(1,
     view => view.viewerId === 'bot' && /will have no effect/.test(view.prompt.title), 80);

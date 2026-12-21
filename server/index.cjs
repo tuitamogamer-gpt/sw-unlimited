@@ -4,6 +4,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { listDeckStatus } = require('./engine.cjs');
 const { chooseAction } = require('./bot.cjs');
+const { tacticalHint } = require('./tactical-hint.cjs');
 const { createRecord, applyAction, sealRecord, decodeRecord, restoreRecord, bindAccountCheckpoint, restoreAccountRecord } = require('./replay.cjs');
 const { importCustomDeck } = require('./custom-decks.cjs');
 const { searchCards } = require('./card-catalog.cjs');
@@ -114,7 +115,11 @@ function humanView(entry) {
   const record = entry.record;
   if (view.winnerIds?.length && !record.finishedAt) record.finishedAt = Date.now();
   const decorated = trainingGameView(record, entry.game, view);
-  return { ...decorated, review: record.training ? null : publicReview(record, entry.game),
+  // An optional recommendation must never invalidate a successfully saved move.
+  let hint;
+  try { hint = tacticalHint(decorated); }
+  catch (error) { console.error('Tactical hint unavailable:', error.name); }
+  return { ...decorated, hint, review: record.training ? null : publicReview(record, entry.game),
     startedAt: record.originalCreatedAt || record.createdAt, finishedAt: record.finishedAt,
     sessionToken: sealRecord(record), difficulty: record.difficulty, botReason: record.botHistory.at(-1)?.reason,
     botThinking: record.botHistory.at(-1), botHistory: record.botHistory.slice(-12),

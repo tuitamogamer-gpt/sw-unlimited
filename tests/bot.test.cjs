@@ -152,6 +152,122 @@ test('saboteur can plan lethal through sentinel', () => {
     assert.equal(decide(v).memory.plan.targetId, 'human-base');
 });
 
+test('defensive plays must actually prevent the lethal hit in the right arena', () => {
+    const v = view();
+    v.players.bot.base.remainingHp = 3;
+    v.players.human.space = [card('fighter', 'human', { zone: 'spaceArena' })];
+    v.players.bot.hand = [
+        card('guard', 'bot', { zone: 'hand', arena: 'ground', sentinel: true, power: 6 }),
+        card('escort', 'bot', { zone: 'hand', arena: 'space', sentinel: true, power: 1 }),
+        card('reinforcement', 'bot', { zone: 'hand', power: 12, cost: 4, remainingHp: 9 })
+    ];
+    v.legalActions = v.players.bot.hand.map((unit) => action(unit.uuid, 'play'));
+    for (const difficulty of difficulties) {
+        assert.equal(chooseAction(v, { difficulty }).action.cardId, 'escort', difficulty);
+    }
+    v.players.human.space[0].keywords = ['saboteur'];
+    assert.equal(decide(v).action.cardId, 'reinforcement', 'Saboteur would bypass either Sentinel.');
+    v.players.human.space[0].keywords = ['overwhelm'];
+    v.players.human.space[0].power = 7;
+    assert.equal(decide(v).action.cardId, 'reinforcement', 'Overwhelm would deal lethal through the small escort.');
+});
+
+test('one Sentinel can stop two lethal attackers when a single trade cannot', () => {
+    const v = view();
+    v.players.bot.base.remainingHp = 3;
+    v.players.bot.ground = [card('attacker', 'bot', { power: 4 })];
+    v.players.bot.hand = [card('guard', 'bot', { zone: 'hand', sentinel: true })];
+    v.players.human.ground = [card('first', 'human'), card('second', 'human')];
+    v.legalActions = [action('attacker'), action('guard', 'play')];
+    for (const difficulty of ['normal', 'hard']) {
+        assert.equal(chooseAction(v, { difficulty }).action.cardId, 'guard');
+    }
+});
+
+test('a combat trade should not open a lethal attack on the last friendly Sentinel’s lane', () => {
+    const v = view();
+    v.players.bot.base.remainingHp = 3;
+    v.players.bot.ground = [card('last-guard', 'bot', { sentinel: true, remainingHp: 1 })];
+    v.players.human.ground = [
+        card('tempting-trade', 'human', { cost: 9, power: 9, remainingHp: 3, exhausted: true }),
+        card('ready-unit', 'human', { power: 3, remainingHp: 6 })
+    ];
+    v.legalActions = [action('last-guard'), button('claimInitiative')];
+    for (const difficulty of ['normal', 'hard']) {
+        assert.equal(chooseAction(v, { difficulty }).memory.plan.targetId, 'human-base');
+    }
+    v.players.human.passed = true;
+    assert.equal(decide(v).memory.plan.targetId, 'tempting-trade', 'The opponent cannot reply after claiming initiative.');
+});
+
+test('a small attacker opens a winning lane for the larger one and ignores unrelated pressure', () => {
+    const v = view();
+    v.players.bot.ground = [card('heavy', 'bot', { power: 7 }), card('scout')];
+    v.players.bot.hand = [card('bomb', 'bot', { power: 12, cost: 4, zone: 'hand' })];
+    v.players.human.ground = [card('gate', 'human', { sentinel: true, remainingHp: 3, power: 1, exhausted: true })];
+    v.players.human.base.remainingHp = 7;
+    v.legalActions = [action('heavy'), action('scout'), action('bomb', 'play')];
+    for (const difficulty of ['normal', 'hard']) {
+        const decision = chooseAction(v, { difficulty });
+        assert.equal(decision.action.cardId, 'scout', difficulty);
+        assert.equal(decision.memory.plan.targetId, 'gate');
+    }
+    v.players.human.ground.push(card('second-guard', 'human', { sentinel: true, remainingHp: 8 }));
+    assert.equal(decide(v).action.cardId, 'bomb', 'A second Sentinel still protects the base.');
+});
+
+test('Restore can save the base from a lethal reply even across arenas', () => {
+    const v = view();
+    v.players.bot.base.remainingHp = 3;
+    v.players.bot.base.damage = 27;
+    v.players.bot.ground = [card('medic', 'bot', { keywords: ['restore 1'], power: 1 })];
+    v.players.bot.hand = [card('reinforcement', 'bot', { zone: 'hand', power: 10 })];
+    v.players.human.space = [card('threat', 'human', { zone: 'spaceArena' })];
+    v.legalActions = [action('reinforcement', 'play'), action('medic')];
+    assert.equal(decide(v).action.cardId, 'medic');
+    v.players.human.passed = true;
+    assert.equal(decide(v).action.cardId, 'reinforcement');
+});
+
+test('damage picks a kill over wasting the hit on a shield or wounding a big unit', () => {
+    const v = view();
+    v.players.human.ground = [
+        card('shielded', 'human', { remainingHp: 1, power: 8, upgrades: [{ name: 'Shield' }] }),
+        card('expensive', 'human', { cost: 9, power: 8, remainingHp: 9 }),
+        card('vulnerable', 'human', { power: 2, remainingHp: 2 })
+    ];
+    v.prompt = { ...v.prompt, type: 'select', title: 'Deal 2 damage to a unit or base' };
+    v.legalActions = [action('shielded'), action('expensive'), action('vulnerable'), action('human-base')];
+    for (const difficulty of difficulties) {
+        v.players.human.base.remainingHp = 3;
+        assert.equal(chooseAction(v, { difficulty }).action.cardId, 'vulnerable');
+        v.players.human.base.remainingHp = 2;
+        assert.equal(chooseAction(v, { difficulty }).action.cardId, 'human-base');
+    }
+});
+
+test('a suicidal optional Ambush can be declined, but a profitable legal trade is accepted', () => {
+    const v = view();
+    const ambusher = card('ambusher', 'bot', { exhausted: true, remainingHp: 1 });
+    v.players.bot.ground = [ambusher];
+    v.players.human.ground = [
+        card('guard', 'human', { power: 5, sentinel: true, remainingHp: 9 }),
+        card('blocked', 'human', { power: 0, remainingHp: 1 })
+    ];
+    v.prompt = { ...v.prompt, type: 'optionalTrigger', ability: { label: 'Ambush', optional: true, sourceCard: ambusher } };
+    v.legalActions = [button('trigger'), button('pass')];
+    assert.equal(decide(v).action.arg, 'pass');
+    v.players.human.ground[0].sentinel = false;
+    assert.equal(decide(v).action.arg, 'trigger');
+});
+
+test('a ready-resource choice helps our own side instead of the opponent', () => {
+    const v = view();
+    v.prompt = { ...v.prompt, type: 'select', title: 'Select one' };
+    v.legalActions = [button('enemy', 'Ready an enemy resource'), button('friendly', 'Ready a friendly resource')];
+    for (const difficulty of difficulties) assert.equal(chooseAction(v, { difficulty }).action.arg, 'friendly');
+});
+
 test('mulligans a hand without early units', () => {
     const v = view();
     v.prompt.title = 'Choose whether to mulligan or keep your hand';
@@ -317,6 +433,25 @@ test('avoids repeated no-op abilities across new prompt IDs', () => {
     v.prompt = { ...v.prompt, id: 'new-action', title: 'Choose an action', type: 'actionWindow' };
     v.legalActions = [action('leader', 'action'), button('pass')];
     assert.equal(decide(v, memory).action.arg, 'pass');
+});
+
+test('a no-effect warning overrides a presumed winning play until the board changes', () => {
+    const v = view();
+    v.players.human.base.remainingHp = 1;
+    v.players.bot.hand = [card('event', 'bot', { type: 'event', zone: 'hand', text: 'Deal 1 damage to a base.' })];
+    v.legalActions = [action('event', 'play'), button('claimInitiative')];
+    const memory = {};
+    assert.equal(decide(v, memory).action.cardId, 'event');
+    const warning = {
+        ...v, prompt: { id: 'warning', type: 'select', title: 'Playing Event will have no effect due to an ongoing effect of Blank. Are you sure you want to play it?' },
+        legalActions: [button('yes', 'Play anyway'), button('no', 'Cancel')]
+    };
+    assert.equal(decide(warning, memory).action.label, 'Cancel');
+    v.prompt.id = 'next';
+    assert.equal(decide(v, memory).action.arg, 'claimInitiative');
+    v.round++;
+    v.prompt.id = 'new-round';
+    assert.equal(decide(v, memory).action.cardId, 'event');
 });
 
 test('does not activate play-from-hand ability when only target is unaffordable', () => {

@@ -1,13 +1,15 @@
 import type { CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, Layers3, Orbit, Shield, Swords, X, Zap } from 'lucide-react';
 import type { Card, PublicDamageEvent } from '../types';
+import { DAMAGE_PRESENTATION_MS } from '../opponent-presentation';
 import { t } from '../i18n';
 import { CardArtwork, cardType, isLandscapeCard } from './CardArtwork';
 import './damage-presentation.css';
 
 export interface DamagePresentationProps {
-  /** Native public damage events from one exchange; the parent controls the 1.6s hold. */
+  /** Native public damage events from one exchange, timed by the queue. */
   events: PublicDamageEvent[];
+  durationMs?: number;
   /** Units still in an arena once the whole response has resolved. A unit at
    * zero health that is missing from this set really left play. */
   survivorIds?: ReadonlySet<string>;
@@ -139,7 +141,7 @@ function DamageRows({ events, survivorIds }: { events: PublicDamageEvent[]; surv
     const sources = sourceCards(event);
     const defeated = leavesPlay(event.targetCard, healthChange([event]), survivorIds);
     return <div className={`damage-presentation-row${retaliates(event) ? ' is-return' : ''}${defeated ? ' is-defeated' : ''}`} key={event.id} data-damage-row={event.id}
-      style={{ '--row-delay': `${index * stagger}ms` } as CSSProperties}>
+      style={{ '--row-delay': `calc(var(--duel-duration) * ${index * stagger / DAMAGE_PRESENTATION_MS})` } as CSSProperties}>
       <span className="damage-presentation-row-art" data-damage-card-id={sources.length === 1 ? sources[0].uuid : undefined}>
         {sources.length === 1 ? <CardArtwork card={sources[0]} decorative eager /> : sources.length > 1 ? <Layers3 size={22} /> : <Zap size={22} />}
       </span>
@@ -151,7 +153,7 @@ function DamageRows({ events, survivorIds }: { events: PublicDamageEvent[]; surv
   })}</div>;
 }
 
-function DamageExchange({ events, survivorIds, viewerId }: DamagePresentationProps) {
+function DamageExchange({ events, survivorIds, viewerId, durationMs }: DamagePresentationProps) {
   const first = events[0];
   const attack = events.find(event => event.attack)?.attack;
   const isCombat = events.every(event => event.damageType === 'combat');
@@ -178,7 +180,8 @@ function DamageExchange({ events, survivorIds, viewerId }: DamagePresentationPro
     data-damage-presentation=""
     data-damage-type={type}
     data-damage-event-ids={events.map(event => event.id).join(',')}
-    data-damage-duration="1600"
+    data-damage-duration={durationMs}
+    style={{ '--duel-duration': `${durationMs}ms` } as CSSProperties}
     role="status"
     aria-live="polite"
     aria-atomic="true"
@@ -204,10 +207,10 @@ function DamageExchange({ events, survivorIds, viewerId }: DamagePresentationPro
 
 /** The dimmed table stays in place for a run of hits while each keyed exchange
  * restarts its own impact graphics, even for consecutive hits on one card. */
-export function DamagePresentation({ events, survivorIds, closing = false, viewerId }: DamagePresentationProps) {
+export function DamagePresentation({ events, survivorIds, closing = false, viewerId, durationMs = DAMAGE_PRESENTATION_MS }: DamagePresentationProps) {
   if (!events.length) return null;
   return <>
-    <i className={`damage-presentation-backdrop${closing ? ' is-closing' : ''}`} aria-hidden="true" />
-    <DamageExchange key={events.map(event => event.id).join('|')} events={events} survivorIds={survivorIds} viewerId={viewerId} />
+    <i className={`damage-presentation-backdrop${closing ? ' is-closing' : ''}`} aria-hidden="true" style={{ '--duel-duration': `${durationMs}ms` } as CSSProperties} />
+    <DamageExchange key={events.map(event => event.id).join('|')} events={events} survivorIds={survivorIds} viewerId={viewerId} durationMs={durationMs} />
   </>;
 }

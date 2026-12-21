@@ -1,5 +1,5 @@
 // Exercise the opponent reveal with genuine engine plays and signed HTTP checkpoints.
-// No mock game endpoint, client game state, or shortened product timer is used.
+// Speed changes use the same settings and persisted preferences as real games.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -91,9 +91,13 @@ async function clearSession() {
   assert.equal(response.status, 204, await response.text());
   view = null;
 }
-async function resume(next, checkpoint) {
+async function resume(next, checkpoint, speed = 'normal') {
   page = next;
   await page.goto(origin, { waitUntil: 'networkidle' });
+  if (speed !== 'normal') {
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Battle speed' }).selectOption(speed);
+  }
   await page.evaluate(({ id, token }) => { localStorage.setItem('swu-command-session', id); localStorage.setItem(`swu-command-state:${id}`, token); }, checkpoint);
   await page.reload({ waitUntil: 'networkidle' });
   const responsePromise = page.waitForResponse(response => response.url().endsWith(`/api/games/${checkpoint.id}/state`));
@@ -184,7 +188,7 @@ async function blocked() {
   assert.equal(mutationRequests, 0, 'Keyboard input during the reveal must not send a stale game action.');
   assert.equal(await page.locator(previewSelector).count(), 1, 'Escape must not skip the three-second reveal.');
 }
-async function completed(expected) {
+async function completed(expected, expectedMs = 3000) {
   await page.locator(previewSelector).waitFor({ state: 'detached', timeout: expected.length * 6000 + 2000 });
   await page.locator('.prompt-panel[aria-busy="false"]').waitFor();
   const timeline = await page.evaluate(() => window.__previewTimeline);
@@ -196,7 +200,7 @@ async function completed(expected) {
     const end = timeline.slice(index + 1).find(entry => entry.sequence !== start.sequence || !entry.ready);
     assert.ok(end, 'A completed preview must have a recorded end.');
     const duration = Math.round(end.time - start.time);
-    assert.ok(duration >= 2950 && duration < 5500, `The readable preview must remain for three seconds: ${duration} ms.`);
+    assert.ok(duration >= expectedMs - 50 && duration < expectedMs + (expectedMs === 3000 ? 2500 : 1000), `The readable preview must remain for ${expectedMs} ms: ${duration} ms.`);
     return { card: expected[starts.indexOf(start)].card.name, durationMs: duration };
   });
   assert.equal(await page.locator('[data-game-content]').evaluate(element => element.inert), false);
@@ -284,6 +288,39 @@ try {
   assert.equal(await page.locator(cardSelector(ownUnit.card.uuid)).count(), 1, 'A human play must arrive immediately without an opponent highlight.');
   assert.equal((await page.evaluate(() => window.__previewTimeline)).filter(event => event.cardId).length, 0);
   report.humanOnly = { name: ownUnit.card.name, delayed: false };
+
+  await clearSession();
+  await resume(await newPage(), saved.single, 'fast');
+  const fast = (await act(saved.single.action)).filter(event => event.playerId === 'bot');
+  await ready(fast[0]);
+  report.fast = await completed(fast, 1200);
+
+  await clearSession();
+  await resume(await newPage(), saved.queue);
+  let mutations = 0;
+  page.on('request', request => {
+    if (request.method() === 'POST' && /\/(actions|bot)$/.test(new URL(request.url()).pathname)) mutations++;
+  });
+  const manual = (await act(saved.queue.action)).filter(event => event.playerId === 'bot');
+  await ready(manual[0]);
+  await page.keyboard.press('ArrowRight');
+  await page.locator('.playback-index').filter({ hasText: /^2 \// }).waitFor();
+  assert.equal(await page.locator('[data-game-content]').evaluate(node => node.inert), true);
+  await page.getByRole('button', { name: 'Skip all', exact: true }).click();
+  await page.locator('.prompt-panel[aria-busy="false"]').waitFor();
+  assert.equal(await page.locator('.playback-controls').count(), 0);
+  assert.equal(mutations, 1, 'Only the original action may mutate the game.');
+  for (const card of units(view)) assert.equal(await page.locator(cardSelector(card.uuid)).count(), 1);
+
+  await clearSession();
+  await resume(await newPage(), saved.queue, 'instant');
+  const instant = (await act(saved.queue.action)).filter(event => event.playerId === 'bot');
+  assert.ok(instant.length > 1);
+  await page.locator('.prompt-panel[aria-busy="false"]').waitFor();
+  assert.equal(await page.evaluate(() => window.__previewTimeline.some(event => event.cardId)), false);
+  assert.equal(await page.locator('[data-game-content]').evaluate(node => node.inert), false);
+  for (const card of units(view)) assert.equal(await page.locator(cardSelector(card.uuid)).count(), 1);
+  report.skip = { mutations, instantPlays: instant.length };
   assert.deepEqual(report.pageErrors, []);
   report.passed = true;
 } catch (error) {

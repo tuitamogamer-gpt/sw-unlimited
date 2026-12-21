@@ -41,9 +41,9 @@ function Preview({ card, sequenceKey, kind = 'play', durationMs = 3000, onReady 
     }
     // An unavailable image host must never stall the match. The fallback still
     // gets the entire preview duration and includes the public card rules.
-    const timeout = window.setTimeout(markFailed, 1500);
+    const timeout = window.setTimeout(markFailed, Math.min(1500, durationMs / 2));
     return () => window.clearTimeout(timeout);
-  }, [markFailed, ready]);
+  }, [markFailed, ready, durationMs]);
 
   useEffect(() => {
     if (!ready || notified.current) return;

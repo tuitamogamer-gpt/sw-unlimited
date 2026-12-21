@@ -60,6 +60,7 @@
 
 .battlefield .game-card{--entry-distance:16px;--entry-tilt:3deg;transform-origin:center 72%}
 .battlefield .game-card.enemy-card{--entry-distance:-16px;--entry-tilt:-3deg}
+[data-speed=instant] .battlefield .game-card.is-new{animation:none}
 .battlefield .game-card.is-new{animation:swu-card-enter .56s cubic-bezier(.18,.68,.22,1) both;z-index:4}
 .battlefield .game-card.is-damaged:not(.is-new){animation:swu-card-hit .44s ease-out;z-index:4}
 .battlefield .game-card.is-healed:not(.is-new):not(.is-damaged){animation:swu-card-heal .68s ease-out}

@@ -9,7 +9,7 @@ const { createRecord, applyAction, sealRecord, decodeRecord, restoreRecord, bind
     SESSION_TTL, ACCOUNT_RETENTION } = require('../server/replay.cjs');
 const { chooseAction } = require('../server/bot.cjs');
 const { captureReviewDecision, commitReviewDecision } = require('../server/match-review.cjs');
-const { createTraining, trainingView } = require('../server/training.cjs');
+const { createTraining, trainingView, trainingCatalog } = require('../server/training.cjs');
 const { readDecks } = require('../scripts/smoke.cjs');
 
 const decks = readDecks();
@@ -130,7 +130,7 @@ test('signed thirty-day retention cannot be extended by a caller or by malformed
 test('all native training lessons retain their exact position and metadata after account renewal', { timeout: 30_000 }, async () => {
     const originalNow = Date.now;
     try {
-        for (const lessonId of ['resources', 'space-ambush', 'leader-deploy']) {
+        for (const { id: lessonId } of trainingCatalog) {
             const { record, game } = await createTraining(lessonId, { decks });
             let restored;
             try {
@@ -163,6 +163,9 @@ test('malformed lesson metadata is rejected even inside an authenticated account
             { lessonId: 'space-ambush', setupActions: 0, sourceId, targetId: sourceId },
             { lessonId: 'leader-deploy', setupActions: 0, sourceId, targetId },
             { lessonId: 'leader-deploy', setupActions: -1, sourceId },
+            { lessonId: 'leader-shield', setupActions: 0, targetId },
+            { lessonId: 'bypass-sentinel', setupActions: 0, sourceId },
+            { lessonId: 'shoot-first', setupActions: 0, sourceId, targetId: sourceId },
         ];
         for (const training of bad) {
             const invalid = { ...record, accountOwnerId: owner, training };

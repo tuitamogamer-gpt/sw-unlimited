@@ -8,6 +8,7 @@
 const { randomBytes, randomUUID, createHash, createCipheriv, createDecipheriv } = require('node:crypto');
 const { deflateRawSync, inflateRawSync } = require('node:zlib');
 const { createGame } = require('./engine.cjs');
+const { lessonIds } = require('./training-catalog.cjs');
 const { compactRecipe, isStoredCustomRecipe } = require('./custom-decks.cjs');
 
 const FORMAT = 1;
@@ -40,14 +41,14 @@ function encryptionKey() {
 
 function validateTraining(training, actionCount) {
     if (!training || typeof training !== 'object' || Array.isArray(training)
-        || !['resources', 'space-ambush', 'leader-deploy'].includes(training.lessonId)
+        || !lessonIds.includes(training.lessonId)
         || !Number.isSafeInteger(training.setupActions) || training.setupActions < 0 || training.setupActions > actionCount) return false;
     const keys = training.lessonId === 'resources' ? ['lessonId', 'setupActions']
-        : training.lessonId === 'space-ambush' ? ['lessonId', 'setupActions', 'sourceId', 'targetId']
-            : ['lessonId', 'setupActions', 'sourceId'];
+        : training.lessonId === 'leader-deploy' ? ['lessonId', 'setupActions', 'sourceId']
+            : ['lessonId', 'setupActions', 'sourceId', 'targetId'];
     if (Object.keys(training).some(key => !keys.includes(key))) return false;
-    if (training.lessonId !== 'resources' && (typeof training.sourceId !== 'string' || !PUBLIC_CARD_ID.test(training.sourceId))) return false;
-    if (training.lessonId === 'space-ambush' && (typeof training.targetId !== 'string' || !PUBLIC_CARD_ID.test(training.targetId)
+    if (keys.includes('sourceId') && (typeof training.sourceId !== 'string' || !PUBLIC_CARD_ID.test(training.sourceId))) return false;
+    if (keys.includes('targetId') && (typeof training.targetId !== 'string' || !PUBLIC_CARD_ID.test(training.targetId)
         || training.targetId === training.sourceId)) return false;
     return true;
 }
@@ -167,8 +168,7 @@ async function replayRecord(record, decks) {
     const game = await createGame({ id: record.id, playerDeck, botDeck, difficulty: record.difficulty, seed: record.seed });
     try {
         for (const { playerId, action, rulesRevision = 0 } of record.actions) {
-            const current = game.view(playerId);
-            game.submit({ ...action, promptId: current.prompt.id, version: current.version }, playerId, { rulesRevision });
+            game.replayAction(action, playerId, rulesRevision);
         }
     } catch (error) {
         game.close();

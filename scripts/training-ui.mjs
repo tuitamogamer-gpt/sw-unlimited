@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 
 const require = createRequire(import.meta.url);
 const { app, initialize } = require('../server/index.cjs');
+const { trainingCatalog } = require('../server/training.cjs');
 const { assertPrivateView } = require('./smoke.cjs');
 const output = process.env.SWU_TRAINING_REPORT || '/tmp/swu-training-ui';
 await mkdir(output, { recursive: true });
@@ -175,6 +176,32 @@ async function finishDeploy(language) {
   report.exercises.push({ language, lessonId: 'leader-deploy', totalResources: 6, readyResources: 0, complete: true });
 }
 
+async function finishTactics(language, lessonId, route) {
+  await startLesson(lessonId, () => page.locator('.training-next').click());
+  for (const [index, [intent, card, area]] of route.entries()) {
+    assert.equal(view.training.step, index + 1);
+    assert.equal(view.legalActions.length, 1);
+    const [action] = view.legalActions;
+    assert.equal(action.intent, intent);
+    assert.equal(action.label, card);
+    const button = area === 'leader'
+      ? page.locator(`.friendly-row .leader-mini>button[data-card-id="${action.cardId}"]`)
+      : area === 'base'
+        ? page.locator(`.opponent-row .base-panel[data-card-id="${action.cardId}"]`)
+        : cardButton(action, area);
+    await button.waitFor();
+    await verifyLayout(`${language}-${lessonId}-${index + 1}`);
+    if (language === 'sr') {
+      assert.notEqual(await page.locator('.training-active-guidance p').first().innerText(), view.training.instruction);
+    }
+    await act(action, () => button.click());
+  }
+  assert.equal(view.training.status, 'complete');
+  assert.deepEqual(view.legalActions, []);
+  await verifyLayout(`${language}-${lessonId}-complete`);
+  report.exercises.push({ language, lessonId, complete: true });
+}
+
 try {
   for (const { language, viewport } of [
     { language: 'en', viewport: { width: 1440, height: 1000 } },
@@ -196,6 +223,9 @@ try {
     await page.goto(origin, { waitUntil: 'domcontentloaded' });
     await page.locator('.training-selector').waitFor();
     await page.locator('.training-catalog-status[role="status"]').waitFor();
+    // The deck and account requests may still be in flight. Leave the
+    // training response blocked throughout this independent readiness check.
+    await page.locator('.launch-button:enabled').waitFor();
     assert.equal(await page.locator('.launch-button').isEnabled(), true, 'A training metadata outage must not block ordinary battles.');
     releaseFailure();
     await page.locator('.training-catalog-error[role="alert"]').waitFor();
@@ -209,7 +239,7 @@ try {
     assert.equal((await retried).status(), 200);
     await page.locator('.training-start').first().waitFor();
     report.catalogRecovery.push({ language, failure: language === 'en' ? '503' : 'malformed', loadingVisible: true, retried: true });
-    assert.equal(await page.locator('.training-start').count(), 3);
+    assert.equal(await page.locator('.training-start').count(), trainingCatalog.length);
     assert.equal(await page.locator('.training-start').evaluateAll(buttons => buttons.every(button => !!button.getAttribute('aria-label'))), true);
     if (language === 'sr') assert.notEqual(await page.locator('.training-selector h2').innerText(), 'Training missions');
     await startLesson('resources', () => page.locator('.training-start').first().click());
@@ -219,12 +249,26 @@ try {
     await finishAmbush(language);
     await startLesson('leader-deploy', () => page.locator('.training-next').click());
     await finishDeploy(language);
+    await finishTactics(language, 'leader-shield', [
+      ['play', 'Rebel Pathfinder'], ['ability', 'Luke Skywalker', 'leader'], ['select', 'Rebel Pathfinder', '.friendly-arena'],
+    ]);
+    assert.equal(view.players.human.ground[0].upgrades[0].name, 'Shield');
+    await finishTactics(language, 'bypass-sentinel', [
+      ['attack', 'Rebel Pathfinder', '.friendly-arena'], ['select', 'Command Center', 'base'],
+    ]);
+    assert.equal(view.players.bot.base.damage, 2);
+    await finishTactics(language, 'shoot-first', [
+      ['play', 'Shoot First'], ['select', 'Rebel Pathfinder', '.friendly-arena'], ['select', 'Cell Block Guard', '.enemy-arena'],
+    ]);
+    assert.equal(view.players.human.ground[0].damage, 0);
+    assert.equal(view.players.bot.ground.length, 0);
+    assert.equal(await page.locator('.training-next').count(), 0);
     await page.locator('.training-exit').click();
-    await page.locator('.training-selector').waitFor();
-    assert.equal(await page.locator('.training-lesson-completed').count(), 3, 'Completed lessons stay visible in the chooser.');
+    await page.locator('.training-lesson-completed').first().waitFor();
+    assert.equal(await page.locator('.training-lesson-completed').count(), trainingCatalog.length, 'Completed lessons stay visible in the chooser.');
     await page.reload({ waitUntil: 'networkidle' });
-    await page.locator('.training-selector').waitFor();
-    assert.equal(await page.locator('.training-lesson-completed').count(), 3, 'Lesson completion survives a browser refresh.');
+    await page.locator('.training-lesson-completed').first().waitFor();
+    assert.equal(await page.locator('.training-lesson-completed').count(), trainingCatalog.length, 'Lesson completion survives a browser refresh.');
     await context.close();
   }
   assert.deepEqual(report.pageErrors, []);

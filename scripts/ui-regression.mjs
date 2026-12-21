@@ -74,6 +74,28 @@ try {
   assert.equal(await page.locator('.deck-tile').count(), 18);
   assert.ok(!(await page.locator('body').innerText()).includes('karata'));
   report.englishDefault = true;
+  const matchup = () => page.evaluate(() => JSON.parse(localStorage.getItem('swu-command-preferences')));
+  const original = await matchup();
+  await page.getByRole('button', { name: 'Random matchup' }).click();
+  await page.waitForFunction(before => {
+    const now = JSON.parse(localStorage.getItem('swu-command-preferences'));
+    return before.deckId !== now.deckId || before.opponentDeckId !== now.opponentDeckId;
+  }, original);
+  const pair = await matchup();
+  assert.notEqual(pair.deckId, pair.opponentDeckId);
+  assert.equal(pair.deckId.startsWith('ibh-'), pair.opponentDeckId.startsWith('ibh-'));
+  await page.getByRole('button', { name: 'Swap decks' }).click();
+  await page.waitForFunction(id => JSON.parse(localStorage.getItem('swu-command-preferences')).deckId === id, pair.opponentDeckId);
+  await page.locator('.hero-card-bot').click();
+  await page.locator('.di-root').waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.selection-indicator button').last().getAttribute('aria-pressed'), 'true');
+  await page.locator('.selection-indicator button').first().click();
+  await page.locator('.deck-tile-main').first().click();
+  await page.locator('.selection-indicator button').last().click();
+  await page.locator('.deck-tile-main').nth(1).click();
+  await page.locator('.selection-indicator button').first().click();
+  report.matchupControls = true;
 
   await page.locator('.deck-tile-footer button').first().click();
   await page.locator('.di-root').waitFor();
@@ -110,6 +132,22 @@ try {
   await checkViewport('opening hand');
   await page.waitForFunction(() => [...document.querySelectorAll('.base-art img')].length === 2 && [...document.querySelectorAll('.base-art img')].every(img => img.complete && img.naturalWidth > 0));
   report.baseImages = true;
+  const beforeHint = await page.evaluate(id => localStorage.getItem('swu-command-state:' + id), view.id);
+  await page.getByRole('button', { name: 'Tactical hint' }).click();
+  const proposed = view.legalActions[view.hint.actionIndex];
+  assert.equal(await page.locator('.hint-body h3').innerText(), proposed.label === 'Keep' ? 'Keep hand' : proposed.displayLabel || proposed.label);
+  assert.equal(await page.locator('.hint-body p').innerText(), view.hint.reason);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(id => localStorage.getItem('swu-command-state:' + id), view.id), beforeHint);
+  await page.locator('.battle-settings').click();
+  await page.getByRole('combobox', { name: 'Battle speed' }).selectOption('instant');
+  const sound = page.getByRole('switch', { name: 'Sound effects' });
+  assert.equal(await sound.getAttribute('aria-checked'), 'false');
+  await sound.click();
+  await page.keyboard.press('Escape');
+  assert.equal((await matchup()).soundEffects, true);
+  assert.equal((await matchup()).battleSpeed, 'instant');
+  report.hintAndPacing = true;
 
   // The server accepts the action, but the browser loses its response. Recovery
   // must read the board, not silently send the human action a second time.

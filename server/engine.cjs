@@ -587,7 +587,7 @@ async function makeSession({ playerDeck, botDeck, seed = randomUUID(), difficult
 
     // Only the authenticated replay reader supplies this third argument. Never
     // read rulesRevision from an action received through the public API.
-    function submit(action, playerId = 'human', { rulesRevision = 1 } = {}) {
+    function resolveAction(action, playerId, { rulesRevision = 1 } = {}) {
         const player = checkSession(playerId);
         if (rulesRevision !== 0 && rulesRevision !== 1) throw new ActionError('Unsupported replay rules revision.');
         if (!action || typeof action !== 'object') throw new ActionError('An action is required.');
@@ -632,11 +632,25 @@ async function makeSession({ playerDeck, botDeck, seed = randomUUID(), difficult
         }
         game.continue();
         version++;
+    }
+
+    function submit(action, playerId = 'human', options) {
+        resolveAction(action, playerId, options);
         return view(playerId);
     }
 
+    // Rebuild the same prompt and card references and run the same legality
+    // checks as live play. No client consumes the intermediate boards or logs.
+    function replayAction(action, playerId, rulesRevision) {
+        checkSession(playerId);
+        resolveAction({ ...action, promptId: publicPromptId(playerId), version }, playerId, { rulesRevision });
+        checkSession(playerId);
+        refreshCardIds();
+        publicPromptId(playerId);
+    }
+
     return {
-        id, view, submit, botView: () => view('bot'), unsupported,
+        id, view, submit, replayAction, botView: () => view('bot'), unsupported,
         canonicalView(playerId = 'human') {
             const result = view(playerId);
             result.log = result.log.map(({ at, ...entry }) => entry);

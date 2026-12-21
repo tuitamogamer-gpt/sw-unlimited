@@ -1,0 +1,51 @@
+/* Keep the controls above the table's hand, outside the art and damage cards. */
+.damage-presentation, .opponent-play-preview {
+  --playback-rail: max(60px, calc(env(safe-area-inset-top) + 52px));
+}
+.playback-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 660;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: max(8px, env(safe-area-inset-top));
+  touch-action: manipulation;
+  user-select: none;
+}
+.playback-buttons {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #0a1623f7;
+  border: 1px solid #859fac73;
+  border-radius: 12px;
+  box-shadow: 0 5px 18px #0006, inset 0 1px #daeaf516;
+  color: #deebf1;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.playback-index {
+  padding-inline: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #b2c8d6;
+}
+.playback-buttons button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 14px;
+  background: transparent;
+  font-size: inherit;
+  font-weight: 600;
+}
+.playback-buttons button:first-of-type { color: #f7d08c; background: #edb56814; }
+.playback-buttons button + button { border-left: 1px solid #8faabb46; }
+.playback-buttons button:hover { background: #304458; color: white; }
+.playback-buttons button:focus-visible { outline: 2px solid #f7d08c; outline-offset: -3px; }
+.playback-buttons kbd { font: inherit; font-size: 11px; padding: 1px 4px; border: 1px solid #a3b7c04d; border-radius: 4px; }
+@media (pointer: coarse), (max-width: 480px) {
+  .playback-buttons kbd { display: none; }
+  .playback-buttons button { padding: 0 10px; gap: 5px; }
+}

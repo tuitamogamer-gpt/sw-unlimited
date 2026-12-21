@@ -1,19 +1,14 @@
 'use strict';
 
 const { createRecord, applyAction } = require('./replay.cjs');
+const { trainingCatalog, lessonIds } = require('./training-catalog.cjs');
 
 // These short exercises use ordinary starter decks and native engine decisions.
 // Fixed, server-owned seeds make the teaching position repeatable; all setup
 // decisions remain in the authenticated replay just like a normal solo game.
-const trainingCatalog = Object.freeze([
-    Object.freeze({ id: 'resources', title: 'Choose your resources',
-        summary: 'Choose two starting resources, then confirm your selection.', duration: '1 minute' }),
-    Object.freeze({ id: 'space-ambush', title: 'Ambush in space',
-        summary: 'Play a Gunship and use Ambush against an enemy space unit.', duration: '2 minutes' }),
-    Object.freeze({ id: 'leader-deploy', title: 'Deploy your leader',
-        summary: 'Deploy Luke with six total resources, even when all are exhausted.', duration: '1 minute' }),
-]);
-const lessonIds = new Set(trainingCatalog.map(lesson => lesson.id));
+const pathfinder = 'Rebel Pathfinder';
+const guard = 'Cell Block Guard';
+const shootFirst = 'Shoot First';
 const units = player => [...player.ground, ...player.space];
 const signature = action => JSON.stringify([action?.type, action?.cardId || null, action?.arg ?? null]);
 
@@ -56,14 +51,19 @@ function setupAction(view, { preserveHuman = [], preserveBot = [], targets = [] 
 }
 
 async function createTraining(lessonId, { decks } = {}) {
-    if (!lessonIds.has(lessonId)) throw trainingError('Unknown training lesson.', 'TRAINING_LESSON');
+    if (!lessonIds.includes(lessonId)) throw trainingError('Unknown training lesson.', 'TRAINING_LESSON');
     const playerDeck = decks?.find(deck => deck.id === 'sor-luke-skywalker');
     const botDeck = decks?.find(deck => deck.id === 'sor-darth-vader');
     if (!playerDeck || !botDeck) throw trainingError('Training starter decks are unavailable.', 'TRAINING_UNAVAILABLE', 503);
-    const created = await createRecord({ playerDeck, botDeck, seed: 2, difficulty: 'easy' });
+    const shieldLesson = lessonId === 'leader-shield';
+    const guardLesson = lessonId === 'bypass-sentinel' || lessonId === 'shoot-first';
+    const created = await createRecord({ playerDeck, botDeck, seed: shieldLesson || guardLesson ? 15 : 2, difficulty: 'easy' });
     const { record, game } = created;
     const gunship = 'Auzituck Liberator Gunship';
-    const defenders = ['TIE/ln Fighter', 'Cell Block Guard'];
+    const defenders = ['TIE/ln Fighter', guard];
+    const setup = lessonId === 'space-ambush' ? { preserveHuman: [gunship], preserveBot: defenders, targets: defenders }
+        : guardLesson ? { preserveHuman: [pathfinder, shootFirst], preserveBot: [guard], targets: [guard] }
+            : shieldLesson ? { preserveHuman: [pathfinder] } : {};
     let deploymentPlays = 0;
     try {
         for (let step = 0; step < 260; step++) {
@@ -71,6 +71,27 @@ async function createTraining(lessonId, { decks } = {}) {
             if (!view) throw trainingError('The training position could not be prepared.', 'TRAINING_UNAVAILABLE', 503);
             let action;
             if (view.viewerId === 'human') {
+                // Two ways to approach the same guard. Playing the Pathfinder
+                // in round one gives the opponent initiative, so the guard
+                // arrives before the player's first decision in round two.
+                if ((shieldLesson || guardLesson) && view.prompt.stage === 'action') {
+                    const play = name => view.legalActions.find(item => item.intent === 'play' && item.label === name);
+                    if (guardLesson && view.round === 1) action = play(pathfinder);
+                    if (view.round === 2) {
+                        const { human, bot } = view.players;
+                        const attacker = human.ground.find(card => card.name === pathfinder && !card.exhausted);
+                        const defender = bot.ground.find(card => card.name === guard && card.sentinel);
+                        const sourceId = shieldLesson ? human.leader.uuid
+                            : lessonId === 'shoot-first' ? play(shootFirst)?.cardId : attacker?.uuid;
+                        const targetId = shieldLesson ? play(pathfinder)?.cardId
+                            : lessonId === 'shoot-first' ? defender?.uuid : bot.base.uuid;
+                        if (!sourceId || !targetId || guardLesson && (!attacker || !defender)) {
+                            throw trainingError('The training position could not be prepared.', 'TRAINING_UNAVAILABLE', 503);
+                        }
+                        record.training = { lessonId, setupActions: record.actions.length, sourceId, targetId };
+                        return created;
+                    }
+                }
                 if (lessonId === 'resources' && view.prompt.stage === 'resource' && view.players.human.resourceCount === 0) {
                     record.training = { lessonId, setupActions: record.actions.length };
                     return created;
@@ -101,9 +122,7 @@ async function createTraining(lessonId, { decks } = {}) {
                     if (action) deploymentPlays++;
                 }
             }
-            action ||= setupAction(view, lessonId === 'space-ambush'
-                ? { preserveHuman: [gunship], preserveBot: defenders, targets: defenders }
-                : {});
+            action ||= setupAction(view, setup);
             if (!action) throw trainingError('The training position could not be prepared.', 'TRAINING_UNAVAILABLE', 503);
             // Once spending has begun, a bot pass keeps this action phase open.
             if (lessonId === 'leader-deploy' && deploymentPlays && view.viewerId === 'bot' && view.prompt.stage === 'action') {
@@ -118,7 +137,7 @@ async function createTraining(lessonId, { decks } = {}) {
 function trainingView(record, game) {
     const metadata = record.training;
     if (!metadata) return undefined;
-    if (!lessonIds.has(metadata.lessonId) || !Number.isSafeInteger(metadata.setupActions)
+    if (!lessonIds.includes(metadata.lessonId) || !Number.isSafeInteger(metadata.setupActions)
         || metadata.setupActions < 0 || metadata.setupActions > record.actions.length) {
         throw trainingError('The saved training lesson is invalid.', 'TRAINING_LESSON');
     }
@@ -160,6 +179,65 @@ function trainingView(record, game) {
             actions = view.legalActions.filter(action => action.arg === 'trigger');
         } else {
             instruction = 'Play Auzituck Liberator Gunship from your hand. Its Ambush has a legal enemy target in the space arena.';
+            actions = view.legalActions.filter(action => action.intent === 'play' && action.cardId === metadata.sourceId);
+        }
+    } else if (metadata.lessonId === 'leader-shield') {
+        totalSteps = 3;
+        const ally = view.players.human.ground.find(card => card.uuid === metadata.targetId);
+        complete = !!ally?.upgrades.some(upgrade => upgrade.internalName === 'shield')
+            && view.players.human.leader.exhausted && decisions.some(item => item.action.cardId === metadata.sourceId);
+        if (complete) {
+            step = 3;
+            instruction = 'The Shield will absorb the next hit and then disappear. You spent all 3 resources.';
+        } else if (view.prompt.stage === 'target') {
+            step = 3;
+            instruction = 'Choose Rebel Pathfinder. It can receive a Shield while exhausted.';
+            actions = view.legalActions.filter(action => action.cardId === metadata.targetId);
+        } else if (ally) {
+            step = 2;
+            instruction = 'Use Luke’s action. He can shield a Heroism unit you played this phase.';
+            actions = view.legalActions.filter(action => action.intent === 'ability' && action.cardId === metadata.sourceId);
+        } else {
+            instruction = 'Play Rebel Pathfinder for 2. Save your last resource for Luke.';
+            actions = view.legalActions.filter(action => action.intent === 'play' && action.cardId === metadata.targetId);
+        }
+    } else if (metadata.lessonId === 'bypass-sentinel') {
+        totalSteps = 2;
+        const { human, bot } = view.players;
+        complete = human.ground.some(card => card.uuid === metadata.sourceId && card.exhausted)
+            && bot.base.uuid === metadata.targetId && bot.base.damage === 2
+            && decisions.some(item => item.action.cardId === metadata.targetId);
+        if (complete) {
+            step = 2;
+            instruction = 'You dealt 2 damage to the base. Cell Block Guard still protects it against ordinary ground attacks.';
+        } else if (view.prompt.attackerId === metadata.sourceId) {
+            step = 2;
+            instruction = 'Choose the enemy base. Cell Block Guard would defeat your attacker in combat.';
+            actions = view.legalActions.filter(action => action.cardId === metadata.targetId);
+        } else {
+            instruction = 'Attack with Rebel Pathfinder. Its Saboteur ability lets it ignore Sentinel.';
+            actions = view.legalActions.filter(action => action.intent === 'attack' && action.cardId === metadata.sourceId);
+        }
+    } else if (metadata.lessonId === 'shoot-first') {
+        totalSteps = 3;
+        const { human, bot } = view.players;
+        const attacker = human.ground.find(card => card.name === pathfinder);
+        complete = attacker?.damage === 0 && attacker.exhausted && human.discard.some(card => card.uuid === metadata.sourceId)
+            && bot.discard.some(card => card.uuid === metadata.targetId)
+            && decisions.some(item => item.action.cardId === metadata.targetId);
+        if (complete) {
+            step = 3;
+            instruction = 'The guard fell before it could hit back. Your Pathfinder survived with all 3 health.';
+        } else if (attacker && view.prompt.attackerId === attacker.uuid) {
+            step = 3;
+            instruction = 'Attack Cell Block Guard. Your 3 power matches its 3 remaining health.';
+            actions = view.legalActions.filter(action => action.cardId === metadata.targetId);
+        } else if (attacker && view.prompt.stage === 'target') {
+            step = 2;
+            instruction = 'Choose Rebel Pathfinder. It gains 1 power for this attack and strikes first.';
+            actions = view.legalActions.filter(action => action.cardId === attacker.uuid);
+        } else {
+            instruction = 'Play Shoot First. A normal attack would cost you your Pathfinder.';
             actions = view.legalActions.filter(action => action.intent === 'play' && action.cardId === metadata.sourceId);
         }
     } else {

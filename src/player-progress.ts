@@ -13,7 +13,7 @@ export interface SavedBattle {
   completedAt: number;
 }
 
-const lessonIds = ['resources', 'space-ambush', 'leader-deploy'];
+const lessonIds = ['resources', 'space-ambush', 'leader-deploy', 'leader-shield', 'bypass-sentinel', 'shoot-first'];
 export const DELETED_BATTLES_KEY = 'swu-command-deleted-battle-reviews';
 const MAX_DELETED_BATTLES = 1000;
 const battleId = (id: unknown): id is string => typeof id === 'string'

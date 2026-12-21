@@ -99,16 +99,23 @@ test('cloud limits reject the whole transaction and arbitrary save keys/owners a
   }
 });
 
-test('separate local file adapter instances safely merge and survive a fresh store instance', async () => {
+test('separate local file adapter instances safely merge and survive a fresh store instance', async t => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'swu-account-store-'));
   try {
+    const writes = t.mock.method(fs, 'writeFile');
     const first = createAccountStore({ adapter: createFileAccountAdapter({ directory }) });
     const second = createAccountStore({ adapter: createFileAccountAdapter({ directory }) });
     await Promise.all([first.update(owner, [preferences(0, { compact: true })]), second.update(owner, [{ kind: 'training', expectedVersion: 0, value: { completedLessonIds: ['resources'] } }])]);
     const restored = await createAccountStore({ adapter: createFileAccountAdapter({ directory }) }).read(owner);
     assert.equal(restored.revision, 2); assert.equal(restored.preferences.value.compact, true);
     assert.deepEqual(restored.training.value.completedLessonIds, ['resources']);
-    assert.equal((await fs.stat(path.join(directory, `${owner}.json`))).mode & 0o777, 0o600);
+    // Windows reports synthetic group/other bits for writable files. Check
+    // the mode requested on both real writes, and the full POSIX mode on disk
+    // wherever the filesystem exposes it.
+    assert.deepEqual(writes.mock.calls.map(call => call.arguments[2]?.mode), [0o600, 0o600]);
+    assert.deepEqual(await fs.readdir(directory), [`${owner}.json`]);
+    const { mode } = await fs.stat(path.join(directory, `${owner}.json`));
+    assert.equal(mode & (process.platform === 'win32' ? 0o700 : 0o777), 0o600);
   } finally { await fs.rm(directory, { recursive: true, force: true }); }
 });
 

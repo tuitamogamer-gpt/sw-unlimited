@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, GraduationCap, LoaderCircle, RefreshCw, Rocket, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldPlus, Crosshair, Swords, GraduationCap, LoaderCircle, RefreshCw, Rocket, ShieldCheck, Zap } from 'lucide-react';
 import type { GameAction } from '../types';
 import { t } from '../i18n';
 import './training.css';
@@ -31,13 +31,13 @@ interface TrainingSelectorProps {
   onRetry?: () => void;
 }
 
-const lessonIcons = { resources: Zap, 'space-ambush': Rocket, 'leader-deploy': ShieldCheck };
+const lessonIcons = { resources: Zap, 'space-ambush': Rocket, 'leader-deploy': ShieldCheck, 'leader-shield': ShieldPlus, 'bypass-sentinel': Crosshair, 'shoot-first': Swords };
 
 export function TrainingSelector({ lessons, onStart, busy = false, completedLessonIds = [], loading = false, error = false, onRetry }: TrainingSelectorProps) {
-  return <section className="training-selector" aria-labelledby="training-title">
+  return <section id="training" className="training-selector" aria-labelledby="training-title">
     <div className="training-heading">
       <GraduationCap size={21} aria-hidden="true" />
-      <div><h2 id="training-title">{t('Training missions')}</h2>
+      <div><h2 id="training-title">{t('Training missions')} {lessons.length > 0 && <small>{lessons.filter(l => completedLessonIds.includes(l.id)).length} / {lessons.length}</small>}</h2>
         <p>{t('Learn one rule at a time on a real battlefield. Follow the highlighted choices.')}</p></div>
     </div>
     {loading ? <div className="training-catalog-status" role="status"><LoaderCircle size={17} className="spin" aria-hidden="true" /><span>{t('Loading training missions…')}</span></div>

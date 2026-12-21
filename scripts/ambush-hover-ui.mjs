@@ -9,7 +9,6 @@ import { chromium } from 'playwright';
 const require = createRequire(import.meta.url);
 const { app, initialize } = require('../server/index.cjs');
 const { createRecord, applyAction, sealRecord } = require('../server/replay.cjs');
-const { chooseAction } = require('../server/bot.cjs');
 const { readDecks } = require('./smoke.cjs');
 const output = process.env.SWU_AMBUSH_HOVER_REPORT || '/tmp/swu-ambush-hover';
 await mkdir(output, { recursive: true });
@@ -29,7 +28,6 @@ const cardButton = id => `button[data-card-id="${id}"]:visible`;
 async function checkpoints({ exhaustTarget = false } = {}) {
   const decks = readDecks();
   fixture = await createRecord({ playerDeck: decks.find(deck => deck.id === 'sor-luke-skywalker'), botDeck: decks.find(deck => deck.id === 'sor-darth-vader'), difficulty: 'normal', seed: 101 });
-  const memories = { human: {}, bot: fixture.record.memory };
   let beforePlay, exhaustedTargetId;
   for (let step = 0; step < 180; step++) {
     const state = ['human', 'bot'].map(seat => fixture.game.view(seat)).find(candidate => candidate.prompt.active && candidate.legalActions.length);
@@ -40,14 +38,29 @@ async function checkpoints({ exhaustTarget = false } = {}) {
       fixture.game.close(); fixture = null;
       return result;
     }
-    let action = chooseAction(state, { difficulty: 'normal', memory: memories[state.viewerId] }).action;
-    // A second legal branch lets the enemy attack first, so its exhausted unit
-    // must remain an obvious, clickable Ambush target on a small touchscreen.
-    if (exhaustTarget && state.version === 48) {
-      action = state.legalActions.find(candidate => candidate.intent === 'attack' && state.players.bot.ground.some(card => card.uuid === candidate.cardId && card.damage > 0));
-      exhaustedTargetId = action?.cardId;
-    } else if (exhaustTarget && state.version === 49) action = state.legalActions.find(candidate => candidate.cardId === state.players.human.base.uuid);
-    else if (exhaustTarget && state.version === 50) action = state.legalActions.find(candidate => candidate.label === 'Snowspeeder' && candidate.intent === 'play');
+    // Build the position with legal commands. Hard-coded action numbers drift
+    // whenever the AI changes its opening or cancels a no-effect event.
+    const bot = state.viewerId === 'bot';
+    const button = arg => state.legalActions.find(candidate => candidate.arg === arg);
+    const guard = state.players.bot.ground.find(card => card.name === 'Cell Block Guard');
+    let action;
+    if (state.prompt.stage === 'initiative') action = state.legalActions.find(candidate => candidate.label === (bot ? 'Yourself' : 'Opponent'));
+    else if (state.prompt.stage === 'mulligan') action = button('keep');
+    else if (state.prompt.stage === 'resource') {
+      action = state.legalActions.find(candidate => candidate.type === 'card'
+        && !state.prompt.selectedCardIds.includes(candidate.cardId)
+        && candidate.label !== (bot ? 'Cell Block Guard' : 'Snowspeeder')) || button('done');
+    } else if (state.prompt.stage === 'action') {
+      if (bot && !guard) action = state.legalActions.find(candidate => candidate.intent === 'play' && candidate.label === 'Cell Block Guard');
+      if (bot && guard && exhaustTarget && state.players.human.resourceCount >= 5) {
+        action = state.legalActions.find(candidate => candidate.intent === 'attack' && candidate.cardId === guard.uuid);
+        if (action) exhaustedTargetId = action.cardId;
+      }
+      if (!bot && guard) action = state.legalActions.find(candidate => candidate.intent === 'play' && candidate.label === 'Snowspeeder');
+      action ||= (bot && button('claimInitiative')) || button('pass');
+    } else if (exhaustedTargetId && state.prompt.attackerId === exhaustedTargetId) {
+      action = state.legalActions.find(candidate => candidate.cardId === state.players.human.base.uuid);
+    }
     assert.ok(action, 'Every fixture branch must submit an available native action.');
     if (state.viewerId === 'human' && action.label === 'Snowspeeder' && state.players.human.hand.some(card => card.uuid === action.cardId)) {
       beforePlay = { id: fixture.record.id, token: sealRecord(fixture.record), action };

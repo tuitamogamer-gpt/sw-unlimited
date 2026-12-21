@@ -37,3 +37,6 @@
   .command-dock .training-guidance p{font-size:10px;line-height:1.4}
   .command-dock .training-guidance-actions{width:100%;justify-content:flex-end}
 }
+
+.history-record{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;color:#9fb6ca;font-size:13px}
+.history-record strong{margin-right:5px;color:#f9d184;font-size:16px}

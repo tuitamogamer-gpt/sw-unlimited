@@ -49,7 +49,7 @@ function observe(view) {
             handCount: num(source.handCount), deckCount: num(source.deckCount),
             resourceCount: num(source.resourceCount), readyResources: num(source.readyResources),
             creditCount: list(source.credits).length,
-            hasInitiative: Boolean(source.hasInitiative), active: Boolean(source.active)
+            hasInitiative: Boolean(source.hasInitiative), active: Boolean(source.active), passed: Boolean(source.passed)
         };
         if (own) {
             result.hand = list(source.hand).map(safeCard);
@@ -74,6 +74,9 @@ function observe(view) {
     }));
     prompt.number = rawPrompt.number && { min: num(rawPrompt.number.min), max: num(rawPrompt.number.max) };
     prompt.dropdown = list(rawPrompt.dropdown).map(str);
+    if (rawPrompt.ability?.label === 'Ambush' && rawPrompt.ability.optional && !rawPrompt.ability.sourceCard?.hidden) {
+        prompt.ambushId = rawPrompt.ability.sourceCard?.uuid;
+    }
     prompt.distribution = rawPrompt.distribution && {
         type: rawPrompt.distribution.type, amount: num(rawPrompt.distribution.amount),
         maxTargets: rawPrompt.distribution.maxTargets, tokenType: rawPrompt.distribution.tokenType,
@@ -124,19 +127,20 @@ function keyword(card, name) {
             amount += typeof item === 'string' ? num(text.match(/\d+/)?.[0], 1) : num(item.value, 1);
         }
     }
-    if (name === 'shielded' || name === 'shield') {
-        amount += list(card.upgrades).filter((upgrade) => /shield/i.test(upgrade.name)).length;
-    }
+    if (name === 'shielded' || name === 'shield') amount += shields(card);
     return amount;
 }
 function remaining(card) { return Math.max(0, num(card?.remainingHp, num(card?.hp, 1) - num(card?.damage))); }
-function lane(card) { return /space/i.test(card?.zone) ? 'space' : 'ground'; }
+function lane(card) {
+    const arena = /arena/i.test(card?.zone) ? card.zone : card?.arena || card?.zone;
+    return /space/i.test(arena) ? 'space' : 'ground';
+}
 function isUnit(card) { return /unit/i.test(card?.type) || /arena/i.test(card?.zone); }
 function isBase(card) { return /base/i.test(card?.type) || (num(card?.hp) >= 25 && !isUnit(card)); }
 function isOwn(card, state) { return card?.controllerId === state.me.id || card?.controllerId === state.viewerId; }
 function units(player) { return [...player.ground, ...player.space].filter((card) => card && !card.hidden); }
 function damageValue(card) { return Math.max(0, num(card?.attackPower, num(card?.power) + keyword(card, 'raid'))); }
-function shields(card) { return list(card?.upgrades).filter((upgrade) => /shield/i.test(upgrade.name)).length; }
+function shields(card) { return list(card?.upgrades).filter((upgrade) => /^shield(?: token)?$/i.test(upgrade.name)).length; }
 function unitValue(card) {
     return 2.7 + num(card.cost) * 1.2 + num(card.power) * 1.4 + remaining(card) * 0.55
         + keyword(card, 'sentinel') * 2.5 + keyword(card, 'restore') * 1.5
@@ -151,8 +155,25 @@ function faceTargets(attacker, defenders) {
 function canHitBase(attacker, defenders) {
     return keyword(attacker, 'saboteur') || !defenders.some((card) => lane(card) === lane(attacker) && keyword(card, 'sentinel'));
 }
-function potentialDamage(attackers, defenders) {
-    return sum(attackers.filter((card) => !card.exhausted && canHitBase(card, defenders)).map(damageValue));
+// A Sentinel only protects its own lane. Even there, an attacker with
+// Overwhelm may be able to finish through an unshielded defender.
+function basePressure(attacker, defenders) {
+    if (attacker.exhausted) return 0;
+    if (canHitBase(attacker, defenders)) return damageValue(attacker);
+    if (!keyword(attacker, 'overwhelm')) return 0;
+    const targets = faceTargets(attacker, defenders).filter((unit) => !shields(unit));
+    return Math.max(0, ...targets.map((unit) => damageValue(attacker) - remaining(unit)));
+}
+function potentialDamage(attackers, defenders, coordinated = true) {
+    const hits = attackers.map((unit) => basePressure(unit, defenders));
+    return coordinated ? sum(hits) : Math.max(0, ...hits);
+}
+function enemyDone(state) {
+    return state.enemy.passed || (state.initiativeClaimed && state.enemy.hasInitiative);
+}
+function incoming(state, config, defenders, attackers = units(state.enemy)) {
+    if (enemyDone(state)) return 0;
+    return potentialDamage(attackers, defenders, config.coordination);
 }
 
 function evaluateAttack(attacker, target, state, config) {
@@ -161,14 +182,18 @@ function evaluateAttack(attacker, target, state, config) {
     const attackPower = damageValue(attacker);
     const enemyHp = remaining(state.enemy.base);
     const ownHp = remaining(state.me.base);
+    const pressure = incoming(state, config, ownUnits, enemyUnits);
+    const healedHp = ownHp + Math.min(num(state.me.base?.damage), keyword(attacker, 'restore'));
     if (isBase(target)) {
         if (attackPower >= remaining(target)) return { score: 100000 + attackPower, reason: 'Finishing the game with a base attack.' };
         // Cadet evaluates the current attack, without coordinating several attackers.
         // Direct finishing attacks and immediately lethal enemy units remain priorities.
         const race = config.coordination !== false && potentialDamage(ownUnits, enemyUnits) >= enemyHp;
-        const inDanger = config.coordination !== false && potentialDamage(enemyUnits, ownUnits) >= ownHp;
+        const inDanger = config.coordination !== false && pressure >= healedHp;
+        const savesBase = pressure >= ownHp && pressure < healedHp;
         return {
-            score: attackPower * (enemyHp <= 10 ? 5 : 3.2) + (race ? 22 : 0) - (inDanger && !race ? 12 : 0),
+            score: attackPower * (enemyHp <= 10 ? 5 : 3.2) + (race ? 22 : 0) - (inDanger && !race ? 12 : 0)
+                + (savesBase ? 150 : 0) + (race && enemyDone(state) ? 200 : 0),
             reason: race ? 'Starting a sequence of attacks that can defeat the base.' : 'Putting pressure on the enemy base.'
         };
     }
@@ -180,22 +205,32 @@ function evaluateAttack(attacker, target, state, config) {
     const die = received >= remaining(attacker);
     const overrun = keyword(attacker, 'overwhelm') ? Math.max(0, dealt - remaining(target)) : 0;
     if (overrun >= enemyHp && enemyHp > 0) return { score: 100000, reason: 'Finishing the game with Overwhelm damage.' };
-    const immediateLethal = !target.exhausted && canHitBase(target, ownUnits) && damageValue(target) >= ownHp;
-    const futureDamage = config.coordination !== false ? potentialDamage(enemyUnits, ownUnits) : 0;
-    const stopsLethal = config.coordination !== false && kill && !target.exhausted
-        && futureDamage >= ownHp && futureDamage - damageValue(target) < ownHp;
+    const immediateLethal = !enemyDone(state) && basePressure(target, ownUnits) >= ownHp;
+    const defendersAfter = die ? ownUnits.filter((unit) => unit.uuid !== attacker.uuid) : ownUnits;
+    const enemiesAfter = kill ? enemyUnits.filter((unit) => unit.uuid !== target.uuid) : enemyUnits;
+    const dangerAfter = incoming(state, config, defendersAfter, enemiesAfter) >= healedHp;
+    const stopsLethal = config.coordination && kill && pressure >= ownHp && !dangerAfter;
     let score = (kill ? unitValue(target) * 1.4 : Math.min(dealt, remaining(target)) * 1.3)
         - (die ? unitValue(attacker) * 1.08 : Math.min(received, remaining(attacker)) * 0.85)
         + (targetShield ? 2.5 : 0) + overrun * 3.2;
     if (kill && !target.exhausted) score += damageValue(target) * 1.2;
     if (kill && keyword(target, 'sentinel')) {
-        const laneOpening = config.coordination !== false
-            ? potentialDamage(ownUnits.filter((card) => card.uuid !== attacker.uuid), enemyUnits.filter((card) => card.uuid !== target.uuid)) * 0.7 : 0;
-        score += 4 + laneOpening;
+        score += 4;
+        if (config.coordination) {
+            const allies = ownUnits.filter((card) => card.uuid !== attacker.uuid);
+            const followUp = potentialDamage(allies, enemiesAfter);
+            const opened = followUp - potentialDamage(allies, enemyUnits);
+            score += Math.max(0, opened) * 0.7;
+            if (opened > 0 && !dangerAfter && followUp + overrun >= enemyHp) score += 200;
+        }
     }
     if (stopsLethal) score += 60 * config.tactics;
-    if (immediateLethal && kill) score += 1000;
-    if (config.planning && !die) {
+    // Against two independently lethal attackers, a Sentinel that stops
+    // both is better than a trade that still loses to the second attacker.
+    if (immediateLethal && kill) score += potentialDamage(enemiesAfter, defendersAfter, false) >= healedHp ? 90 : 1000;
+    // Trading the last friendly Sentinel can expose the base to a lethal reply.
+    if (config.coordination && die && pressure < ownHp && dangerAfter) score -= 200;
+    if (config.planning && !die && !enemyDone(state)) {
         // One public-board reply: penalise leaving the attacker within reach of a ready unit.
         const replies = enemyUnits.filter((unit) => unit.uuid !== target.uuid && !unit.exhausted && lane(unit) === lane(attacker));
         if (replies.some((unit) => damageValue(unit) >= remaining(attacker) - received)) score -= unitValue(attacker) * 0.18;
@@ -288,18 +323,21 @@ function playValue(card, ability, state, config) {
     let reason = 'Building board presence and using resources efficiently.';
     if (isUnit(card)) {
         score = 6 + unitValue(card) * 0.8 + Math.min(cost, state.me.readyResources) * 0.7;
-        const arena = /space/i.test(card.zone) || /space/i.test(card.type) || /space/i.test(card.arena) ? 'space' : 'ground';
+        const arena = lane(card);
         if (!ownUnits.some((entry) => lane(entry) === arena)) score += 2.5;
         if (keyword(card, 'ambush') || /\bambush\b/.test(text)) {
             score += 5;
             reason = 'Playing an Ambush unit for an immediate attack.';
         }
-        if (keyword(card, 'sentinel') || /\bsentinel\b/.test(text)) {
-            const danger = config.coordination !== false
-                ? potentialDamage(enemyUnits, ownUnits) >= remaining(state.me.base)
-                : enemyUnits.some((unit) => !unit.exhausted && canHitBase(unit, ownUnits)
-                    && damageValue(unit) >= remaining(state.me.base));
-            if (danger) { score += 70; reason = 'Playing a Sentinel to protect the base.'; }
+        if (keyword(card, 'sentinel') || /^sentinel\b/m.test(text)) {
+            const before = incoming(state, config, ownUnits, enemyUnits);
+            const hp = remaining(state.me.base);
+            if (before >= hp) {
+                const guard = { ...card, sentinel: true };
+                const after = incoming(state, config, [...ownUnits, guard], enemyUnits);
+                if (after < hp) { score += 180; reason = 'Playing a Sentinel to protect the base.'; }
+                else if (after < before) score += 12;
+            }
         }
     } else if (/upgrade/i.test(card.type)) {
         score += ownUnits.some((entry) => !entry.exhausted) ? 6 : -2;
@@ -326,9 +364,9 @@ function abilityValue(card, ability, state, config, cards) {
     if (ability.type === 'attack') return bestAttack(card, ability, state, config, cards);
     if (ability.type === 'play') return playValue(card, ability, state, config);
     if (ability.type === 'deploy') {
-        const enemyThreat = potentialDamage(units(state.enemy), units(state.me));
+        const enemyThreat = incoming(state, config, units(state.me));
         return {
-            score: 19 + unitValue(card) * 0.45 + (damageValue(card) >= remaining(state.enemy.base) ? 120 : 0)
+            score: 19 + unitValue(card) * 0.45 + (canHitBase(card, units(state.enemy)) && damageValue(card) >= remaining(state.enemy.base) ? 120 : 0)
                 + (enemyThreat >= remaining(state.me.base) ? 5 : 0),
             reason: 'Deploying the leader for another ready unit and more pressure.'
         };
@@ -393,6 +431,19 @@ function targetValue(card, state, config, cards, memory) {
         return { score: num(card.cost) <= state.me.readyResources + state.me.creditCount ? handValue(card, state) + 20 : -80,
             reason: 'Choosing a unit that can be paid for and played now.' };
     }
+    const damage = num(promptText.match(/\bdeal (\d+) damage to\b/)?.[1]);
+    if (damage && !own && (isUnit(card) || isBase(card))) {
+        const lethal = !shields(card) && damage >= remaining(card);
+        if (isBase(card)) return lethal
+            ? { score: 100000, reason: 'Using damage that can finish the game.' }
+            : { score: damage * 3, reason: 'Putting pressure on the enemy base.' };
+        const threat = !enemyDone(state) && basePressure(card, units(state.me)) >= remaining(state.me.base);
+        // A large shielded unit is usually a poor target for a damage event.
+        // A removal effect that actually says "defeat" still ignores shields.
+        const score = unitValue(card) + (card.exhausted ? 0 : damageValue(card) * 1.4);
+        return { score: lethal ? score + (threat ? 1000 : 50) : Math.min(score, shields(card) ? 3 : 20),
+            reason: 'Targeting the greatest enemy threat.' };
+    }
     if (/resource|discard.*(?:hand|card)|choose.*discard|sacrifice|defeat (?:a|one|another).*friendly/.test(promptText)) {
         return { score: own ? -handValue(card, state) : unitValue(card), reason: 'Choosing the option that loses the least value.' };
     }
@@ -406,7 +457,7 @@ function targetValue(card, state, config, cards, memory) {
     if (/defeat|damage|capture|exhaust|return.*hand|enemy|opponent/.test(promptText)) {
         let score = own ? -unitValue(card) : unitValue(card);
         if (!own && !card.exhausted) score += damageValue(card) * 1.4;
-        if (!own && !card.exhausted && damageValue(card) >= remaining(state.me.base)) score += 70;
+        if (!own && !enemyDone(state) && basePressure(card, units(state.me)) >= remaining(state.me.base)) score += 70;
         if (isBase(card)) score = own ? -100 : remaining(card) <= 5 ? 60 : 10;
         return { score, reason: own ? 'Minimizing the loss from a required choice.' : 'Targeting the greatest enemy threat.' };
     }
@@ -433,6 +484,18 @@ function buttonValue(action, state, config, cards, memory) {
         || (ability.type === 'deploy' && /deploy/.test(text)))) {
         return { score: 60, reason: 'Continuing the planned tactical action.' };
     }
+    if (action.arg === 'pass' && state.prompt.ambushId && config.coordination) {
+        // Only pass on an optional attack when every visible defender wins
+        // the exchange. An attack or defeat trigger can justify the sacrifice.
+        const source = cards.get(state.prompt.ambushId);
+        if (source && !/on attack|when defeated/i.test(source.text) && !keyword(source, 'restore')) {
+            const targets = faceTargets(source, units(state.enemy));
+            if (targets.length && targets.every((unit) => evaluateAttack(source, unit, state, config).score < 0)) {
+                return { score: 30, reason: 'Skipping a choice with no useful target.' };
+            }
+        }
+    }
+    if (/^ready an enemy resource\b/.test(text)) return { score: -15, reason: 'Resolving a legal effect option.' };
     if (/resolve all/.test(text)) return { score: 25, reason: 'Resolving the available triggered abilities.' };
     if (/resolve|trigger|yes|use|pay|gain/.test(text)) return { score: 12, reason: 'Using a beneficial card effect.' };
     if (/\bno\b/.test(text)) return { score: -3, reason: 'Declining an unnecessary extra cost.' };
@@ -523,6 +586,9 @@ function noise(seed) {
     return ((hash >>> 0) % 1000) / 1000 - 0.5;
 }
 
+// JSON normalizes -0 to 0. Keep recorded scores stable across save and restore.
+function recordedScore(value) { return Math.round(num(value) * 10) / 10 || 0; }
+
 function chooseAction(view, options = {}) {
     const state = observe(view);
     const memory = options.memory || {};
@@ -543,10 +609,12 @@ function chooseAction(view, options = {}) {
     const selected = new Set(state.prompt.selectedCardIds);
     for (const card of state.prompt.displayCards) if (card.selectionState === 'selected') selected.add(card.uuid || card.cardUuid);
     let choice = null;
-    // Only the native action resolver's explicit no-effect confirmation is
-    // declined here. Optional effects and ordinary confirmations keep their policy.
-    const noEffectWarning = /^The ability "[\s\S]+" will have no effect\. Are you sure you want to use it\?$/.test(str(state.prompt.title));
-    const cancelNoEffect = noEffectWarning && actions.some((action) => action.type === 'button' && action.label === 'Use it anyway')
+    // Only decline the two native no-effect confirmations, never an ordinary
+    // optional ability. A canceled event stays in hand for a later action.
+    const noEffectAbility = /^The ability "[\s\S]+" will have no effect\. Are you sure you want to use it\?$/.test(str(state.prompt.title));
+    const noEffectEvent = /^Playing .+ will have no effect.*\. Are you sure you want to play it\?$/.test(str(state.prompt.title));
+    const proceedLabel = noEffectAbility ? 'Use it anyway' : noEffectEvent ? 'Play anyway' : null;
+    const cancelNoEffect = proceedLabel && actions.some((action) => action.type === 'button' && action.label === proceedLabel)
         ? actions.find((action) => action.type === 'button' && action.label === 'Cancel') : null;
     if (cancelNoEffect) choice = { action: cancelNoEffect, score: 0, reason: 'Canceling an ability that would have no effect.' };
     else if (/mulligan/.test(title) && actions.some((action) => /mulligan|keep/i.test(action.arg))) choice = mulliganChoice(state, actions);
@@ -578,7 +646,12 @@ function chooseAction(view, options = {}) {
             if (promptButton?.selected) result.score = -1000;
             const attempts = memory.attempts?.[actionKey(action)] || 0;
             result.score -= attempts * 2000;
-            if (state.prompt.type === 'actionWindow') result.score -= (memory.boardAttempts?.[actionKey(action)] || 0) * 2000;
+            if (state.prompt.type === 'actionWindow') {
+                const repeats = memory.boardAttempts?.[actionKey(action)] || 0;
+                // Even a presumed winning card can lead to a native no-effect
+                // warning. Avoid reopening it until the board actually changes.
+                if (repeats) result.score = Math.min(result.score, 0) - repeats * 2000;
+            }
             // Difficulty affects tactical evaluation, not hidden information or rules.
             // Cadet varies action priorities, not effect ownership or required resolutions.
             const variance = config.coordination === false && state.prompt.type !== 'actionWindow' ? 0 : config.variance;
@@ -586,7 +659,7 @@ function chooseAction(view, options = {}) {
             return { ...result, action };
         }).sort((a, b) => b.score - a.score);
         choice = ranked[0];
-        choice.alternatives = ranked.slice(1, 4).map((entry) => ({ label: entry.action.label, score: Math.round(entry.score * 10) / 10 }));
+        choice.alternatives = ranked.slice(1, 4).map((entry) => ({ label: entry.action.label, score: recordedScore(entry.score) }));
     }
     if (!choice?.action) return { action: null, reason: 'There is no valid resolution for the current choice.', difficulty, memory };
     memory.attempts ||= {};
@@ -599,7 +672,7 @@ function chooseAction(view, options = {}) {
     if (choice.plan) memory.plan = choice.plan;
     const decision = {
         action: choice.action, reason: choice.reason, difficulty,
-        score: Math.round(num(choice.score) * 10) / 10, alternatives: choice.alternatives || [], memory
+        score: recordedScore(choice.score), alternatives: choice.alternatives || [], memory
     };
     memory.lastDecision = { reason: decision.reason, difficulty, type: choice.action.type, label: choice.action.label };
     return decision;

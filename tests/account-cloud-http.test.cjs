@@ -54,6 +54,23 @@ test('cloud HTTP authenticates owner server-side and isolates account reads desp
   } finally { await Promise.all([first.close(), second.close()]); }
 });
 
+test('battle pace and sound settings persist together and reject malformed values', async () => {
+  const instance = await worker();
+  try {
+    let version = 0;
+    for (const battleSpeed of ['fast', 'instant', 'normal']) {
+      const value = { battleSpeed, soundEffects: battleSpeed === 'fast' };
+      const saved = await instance.request(undefined, mutation(value, version++));
+      assert.equal(saved.status, 200);
+      assert.deepEqual((await instance.request()).data.preferences.value, value);
+    }
+    for (const value of [{ battleSpeed: 'slow' }, { battleSpeed: 2 }, { battleSpeed: null }, { soundEffects: 'off' }, { soundEffects: 0 }]) {
+      assert.equal((await instance.request(undefined, mutation(value, version))).status, 400);
+    }
+    assert.equal((await instance.request()).data.preferences.version, version);
+  } finally { await instance.close(); }
+});
+
 test('cloud mutations reject missing CSRF, foreign origins, non-JSON and invalid preference schemas', async () => {
   const instance = await worker();
   try {

@@ -61,6 +61,7 @@ export interface GameView {
   winnerIds: string[]; viewerId: string; players: { human: Player; bot: Player }; prompt: Prompt;
   legalActions: GameAction[]; log: (LogEntry | string)[]; botReason?: string; botThinking?: BotThinking;
   ai?: { reason?: string; lastDecision?: BotThinking; decisions?: BotThinking[] }; difficulty?: string;
+  hint?: { actionIndex: number; reason: string };
   botHistory?: BotThinking[]; warnings?: string[];
   publicPlayEvents?: PublicPlayEvent[];
   publicDamageEvents?: PublicDamageEvent[];

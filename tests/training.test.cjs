@@ -32,7 +32,8 @@ async function assertRestores(record, game) {
 }
 
 test('training only creates server-owned, allowlisted starter lessons', async () => {
-    assert.deepEqual(trainingCatalog.map(lesson => lesson.id), ['resources', 'space-ambush', 'leader-deploy']);
+    assert.deepEqual(trainingCatalog.map(lesson => lesson.id),
+        ['resources', 'space-ambush', 'leader-deploy', 'leader-shield', 'bypass-sentinel', 'shoot-first']);
     for (const lessonId of [undefined, 'constructor', '__proto__', 'ranked', { id: 'resources' }]) {
         await assert.rejects(createTraining(lessonId, { decks }), { code: 'TRAINING_LESSON', status: 400 });
     }
@@ -141,6 +142,88 @@ test('leader training reaches six exhausted resources by legal plays and uses th
         assert.equal(view.players.human.readyResources, 0);
         assert.ok(view.players.human.ground.some(card => card.uuid === source));
         assert.equal(game.view('human').legalActions.some(action => action.intent === 'deploy'), false);
+        await assertRestores(record, game);
+    } finally { game.close(); }
+});
+
+async function takeStep(record, game, step, intent, name) {
+    const view = trainingGameView(record, game);
+    assertPrivateView(view);
+    assert.equal(view.training.status, 'active');
+    assert.equal(view.training.step, step);
+    assert.equal(view.legalActions.length, 1);
+    const [guided] = view.legalActions;
+    assert.equal(guided.intent, intent);
+    assert.equal(guided.label, name);
+    assert.deepEqual(view.prompt.selectableCardIds, [guided.cardId]);
+    for (const other of game.view('human').legalActions.filter(action => action.cardId !== guided.cardId)) {
+        assert.throws(() => assertTrainingAction(record, game, other), { code: 'TRAINING_ACTION' });
+    }
+    await assertRestores(record, game);
+    return submit(record, game, guided);
+}
+
+test('Luke shields the Heroism unit just played with the final resource', async () => {
+    const { record, game } = await createTraining('leader-shield', { decks });
+    try {
+        assert.equal(game.view('human').players.human.readyResources, 3);
+        let view = await takeStep(record, game, 1, 'play', 'Rebel Pathfinder');
+        assert.equal(view.players.human.readyResources, 1);
+        assert.equal(view.players.human.ground[0].exhausted, true);
+        view = await takeStep(record, game, 2, 'ability', 'Luke Skywalker');
+        assert.equal(view.prompt.stage, 'target');
+        assert.equal(view.players.human.ground[0].upgrades.length, 0);
+        view = await takeStep(record, game, 3, 'select', 'Rebel Pathfinder');
+        assert.equal(view.training.status, 'complete');
+        assert.equal(view.training.nextLessonId, 'bypass-sentinel');
+        assert.equal(view.players.human.leader.exhausted, true);
+        assert.equal(view.players.human.readyResources, 0);
+        assert.deepEqual(view.players.human.ground[0].upgrades.map(card => card.name), ['Shield']);
+        assert.deepEqual(view.legalActions, []);
+        await assertRestores(record, game);
+    } finally { game.close(); }
+});
+
+test('Saboteur can bypass an exhausted Sentinel and deal base damage, leaving both units alive', async () => {
+    const { record, game } = await createTraining('bypass-sentinel', { decks });
+    try {
+        let view = await takeStep(record, game, 1, 'attack', 'Rebel Pathfinder');
+        const guard = view.players.bot.ground[0];
+        assert.ok(guard.sentinel && guard.exhausted);
+        assert.ok(game.view('human').legalActions.some(action => action.cardId === guard.uuid),
+            'The guard is legal in a normal attack, but not the goal of this exercise.');
+        assert.equal(view.prompt.attackerId, record.training.sourceId);
+        view = await takeStep(record, game, 2, 'select', 'Command Center');
+        assert.equal(view.training.status, 'complete');
+        assert.equal(view.training.nextLessonId, 'shoot-first');
+        assert.equal(view.players.bot.base.damage, 2);
+        assert.equal(view.players.bot.ground[0].damage, 0);
+        assert.equal(view.players.human.ground[0].damage, 0);
+        assert.equal(view.players.human.ground[0].exhausted, true);
+        assert.deepEqual(view.legalActions, []);
+        await assertRestores(record, game);
+    } finally { game.close(); }
+});
+
+test('Shoot First boosts the attacker for one attack and defeats the guard before return damage', async () => {
+    const { record, game } = await createTraining('shoot-first', { decks });
+    try {
+        let view = await takeStep(record, game, 1, 'play', 'Shoot First');
+        assert.equal(view.players.human.ground[0].power, 2);
+        view = await takeStep(record, game, 2, 'select', 'Rebel Pathfinder');
+        assert.equal(view.players.human.ground[0].power, 3);
+        assert.equal(view.players.human.readyResources, 2);
+        assert.equal(view.players.bot.ground[0].remainingHp, 3);
+        assert.ok(game.view('human').legalActions.some(action => action.cardId === view.players.bot.base.uuid));
+        view = await takeStep(record, game, 3, 'select', 'Cell Block Guard');
+        assert.equal(view.training.status, 'complete');
+        assert.equal(view.training.nextLessonId, undefined);
+        assert.equal(view.players.bot.base.damage, 0);
+        assert.equal(view.players.bot.ground.length, 0);
+        assert.equal(view.players.human.ground[0].power, 2);
+        assert.equal(view.players.human.ground[0].remainingHp, 3);
+        assert.ok(view.players.bot.discard.some(card => card.uuid === record.training.targetId));
+        assert.deepEqual(view.legalActions, []);
         await assertRestores(record, game);
     } finally { game.close(); }
 });

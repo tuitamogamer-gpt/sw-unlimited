@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { trainingStrings } from './training-strings';
 
 export type Language = 'en' | 'sr';
 export type TranslationVariables = Record<string, string | number>;
@@ -30,6 +31,24 @@ const subscribe = (listener: () => void) => { subscribers.add(listener); return 
 // Each row is [English, Serbian Latin, optional legacy interface wording].
 // Unknown strings (including official card titles and rules text) remain intact.
 const copy: Array<[string, string, ...string[]]> = [
+  ...trainingStrings,
+  ['Wins', 'Pobede'], ['Losses', 'Porazi'], ['Draws', 'Nerešeno'],
+  ['STARTER DECK', 'POČETNI ŠPIL'], ['SPOTLIGHT DECK', 'SPOTLIGHT ŠPIL'], ['INTRO BATTLE · 20 HP', 'UVODNA BITKA · 20 HP'],
+  ['Tactical hint', 'Savet za potez'], ['Shields · {count}', 'Štitovi · {count}'], ['Other upgrades · {count}', 'Ostale nadogradnje · {count}'],
+  ['The player with initiative takes the first action.', 'Igrač sa inicijativom igra prvi.'],
+  ['Take the first action', 'Igraj prvi'],
+  ['Choose “Yourself” to play a card or use an ability before your opponent can act.', 'Izaberi „Ja” da odigraš kartu ili upotrebiš sposobnost pre prvog poteza protivnika.'],
+  ['Choose who goes first', 'Izaberi ko igra prvi'], ['Draw six cards', 'Izvuci šest karata'],
+  ['Keep or redraw', 'Zadrži ili zameni'], ['Choose two resources', 'Izaberi dva resursa'],
+  ['Opening sequence', 'Početak partije'],
+  ['SOLO BATTLE', 'SOLO BITKA'], ['COMMAND THE', 'OSVOJI'], ['GALAXY', 'GALAKSIJU'],
+  ['Choose your deck and face a tactical AI in Star Wars: Unlimited.', 'Izaberi špil i odmeri snage sa AI protivnikom u igri Star Wars: Unlimited.'],
+  ['Random matchup', 'Nasumičan duel'], ['Deck archive', 'Arhiva špilova'], ['Decks', 'Špilovi'], ['Training', 'Trening'],
+  ['Choose a deck for', 'Izbor špila za'], ['View deck · {name}', 'Pregled špila · {name}'],
+  ['Battle speed', 'Brzina bitke'], ['Normal', 'Normalno'], ['Fast', 'Brzo'], ['Instant', 'Odmah'],
+  ['Sound effects', 'Zvučni efekti'], ['Audio cues for plays, hits and round changes', 'Zvuk pri igranju karata, pogocima i promeni runde'],
+  ['Card previews and damage animations', 'Prikaz karata i animacije štete'],
+  ['Skip preview', 'Preskoči prikaz'], ['Skip all', 'Preskoči sve'], ['Next preview', 'Dalje'],
   ['Switch to fan hand', 'Prebaci ruku u lepezu'],
   ['Switch to classic hand', 'Prebaci na klasičnu ruku'],
   ['Fan view', 'Lepeza'],
