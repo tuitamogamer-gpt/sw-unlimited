@@ -1,6 +1,7 @@
 import { ArrowRight, Crown, Orbit, RotateCcw, Shield } from 'lucide-react';
 import type { GameView, Player } from '../types';
-import { t } from '../i18n';
+import { Series, type Swap } from './Series';
+import { t, useLanguage } from '../i18n';
 import { MatchReviewSummary } from './MatchReview';
 import './battle-result.css';
 
@@ -18,11 +19,13 @@ interface ResultProps {
   game: GameView;
   busy: boolean;
   review: () => void;
+  next: (swaps: Swap[]) => Promise<void>;
   restart: () => void;
   close: () => void;
 }
 
-export function BattleResult({ game, busy, review, restart, close }: ResultProps) {
+export function BattleResult({ game, busy, review, restart, close, next }: ResultProps) {
+  const sr = useLanguage().language === 'sr';
   const draw = game.winnerIds.length > 1;
   const won = !draw && game.winnerIds.includes('human');
   const Mark = draw ? Orbit : won ? Crown : Shield;
@@ -35,7 +38,8 @@ export function BattleResult({ game, busy, review, restart, close }: ResultProps
       <BaseResult player={game.players.bot} enemy />
     </div>
     {game.review && <MatchReviewSummary review={game.review} onOpen={review} />}
-    <button className="primary-button" onClick={restart} disabled={busy}><RotateCcw size={17} /> {t('Nova partija')}</button>
+    {game.series && <Series series={game.series} busy={busy} next={next} />}
+    {(!game.series || game.series.done) && <button className="primary-button" onClick={restart} disabled={busy}><RotateCcw size={17} /> {game.difficulty === 'online' ? (sr ? 'Soba' : 'Room') : game.series ? (sr ? 'Nova serija' : 'New series') : t('Nova partija')}</button>}
     <button className="text-button" onClick={close}>{t('Pregledaj završno stanje ')}<ArrowRight size={15} /></button>
   </div>;
 }

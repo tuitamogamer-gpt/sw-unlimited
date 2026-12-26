@@ -106,6 +106,23 @@ async function normalizeDeckRecipe(deck, { allowUnsupported = false } = {}) {
     if (!deck || !deck.leader?.id || !deck.base?.id || !Array.isArray(deck.deck)) invalid('A leader, base, and main deck are required.');
     if (deck.secondleader != null || deck.secondLeader != null) invalid('Solo 1v1 decks require exactly one leader.');
     if (deck.sideboard != null && !Array.isArray(deck.sideboard)) invalid('The sideboard must be a card list.');
+    const limited = ['Draft', 'Sealed'].includes(deck.format);
+    if (limited) {
+        if (!Array.isArray(deck.pool) || deck.pool.length > 200 || deck.sideboard?.length) invalid('A limited game requires a pool and no sideboard.');
+        const available = new Map();
+        let size = 0;
+        for (const row of deck.pool) {
+            const identity = getter.setCodeMap.get(row?.id);
+            if (!identity || !Number.isSafeInteger(row.count) || row.count < 1 || (size += row.count) > 200) invalid('Invalid limited pool.');
+            available.set(identity, (available.get(identity) || 0) + row.count);
+        }
+        for (const row of [deck.leader, deck.base, ...deck.deck]) {
+            const identity = getter.setCodeMap.get(row?.id);
+            const count = row?.count ?? 1;
+            if (!Number.isSafeInteger(count) || count < 1 || (available.get(identity) || 0) < count) invalid('Only cards from this limited pool can be used.');
+            available.set(identity, available.get(identity) - count);
+        }
+    }
     const identities = new Map();
     const totals = new Map();
     async function resolve(entry, slot) {
@@ -145,7 +162,7 @@ async function normalizeDeckRecipe(deck, { allowUnsupported = false } = {}) {
             // These construction exceptions mirror the pinned native
             // DeckValidator. Count all reprints across main deck and sideboard.
             const maxCopies = card.data.id === '2177194044' ? 15 : 3;
-            if (combined > maxCopies) invalid(`${card.data.title} allows at most ${maxCopies} copies across the main deck and sideboard; received ${combined}.`);
+            if (!limited && combined > maxCopies) invalid(`${card.data.title} allows at most ${maxCopies} copies across the main deck and sideboard; received ${combined}.`);
             totals.set(card.identity, combined);
             aggregated.set(card.code, (aggregated.get(card.code) || 0) + entry.count);
         }
@@ -153,7 +170,7 @@ async function normalizeDeckRecipe(deck, { allowUnsupported = false } = {}) {
     }
     const main = await cardList(deck.deck);
     const sideboard = await cardList(deck.sideboard || []);
-    const minimum = 50 + ({ '4301437393': -5, '4028826022': 10 }[base.data.id] || 0);
+    const minimum = limited ? 30 : 50 + ({ '4301437393': -5, '4028826022': 10 }[base.data.id] || 0);
     const size = main.reduce((sum, card) => sum + card.count, 0);
     if (size < minimum) invalid(`${base.data.title} requires at least ${minimum} main-deck cards; received ${size}.`);
     return {

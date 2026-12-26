@@ -11,7 +11,8 @@
     "sec",
     "law",
     "ash",
-    "ibh"
+    "ibh",
+    "hmw"
   ],
   "decks": [
     {
@@ -3422,6 +3423,392 @@
       "sourceArchive": null,
       "provenance": "Official numbered card inventory IBH 1–52 / 53–104; quantities independently cross-checked.",
       "description": "Intro Battle: Hoth — 50 cards, 20 HP base. Played with a normally shuffled deck."
+    },
+    {
+      "id": "hmw-grand-moff-tarkin",
+      "name": "Grand Moff Tarkin · Homeworlds",
+      "set": "HMW",
+      "setName": "Homeworlds",
+      "product": "Spotlight Deck",
+      "format": "Premier",
+      "leader": {
+        "id": "HMW_004",
+        "cid": "1535458352",
+        "name": "Grand Moff Tarkin // The Death Star"
+      },
+      "base": {
+        "id": "SEC_022",
+        "cid": "7504537867",
+        "name": "Senate Rotunda"
+      },
+      "deck": [
+        {
+          "id": "HMW_059",
+          "cid": "9805871839",
+          "name": "Clone X Assassin",
+          "count": 2
+        },
+        {
+          "id": "ASH_072",
+          "cid": "2812074334",
+          "name": "Doctor Pershing",
+          "count": 2
+        },
+        {
+          "id": "SEC_080",
+          "cid": "2529211493",
+          "name": "Imperial Dark Trooper",
+          "count": 2
+        },
+        {
+          "id": "HMW_085",
+          "cid": "0355252777",
+          "name": "Remote Scout",
+          "count": 2
+        },
+        {
+          "id": "HMW_060",
+          "cid": "9604498190",
+          "name": "Vice Admiral Rampart",
+          "count": 3
+        },
+        {
+          "id": "SEC_030",
+          "cid": "7965404100",
+          "name": "Death Trooper",
+          "count": 2
+        },
+        {
+          "id": "HMW_061",
+          "cid": "6368234898",
+          "name": "Director Krennic",
+          "count": 3
+        },
+        {
+          "id": "ASH_097",
+          "cid": "4641653534",
+          "name": "Moff Gideon",
+          "count": 2
+        },
+        {
+          "id": "ASH_098",
+          "cid": "2614961429",
+          "name": "AT-ST Raider",
+          "count": 2
+        },
+        {
+          "id": "ASH_048",
+          "cid": "3962920521",
+          "name": "Imperial Armored Commando",
+          "count": 2
+        },
+        {
+          "id": "ASH_050",
+          "cid": "3100960073",
+          "name": "Morgan Elsbeth",
+          "count": 2
+        },
+        {
+          "id": "ASH_133",
+          "cid": "6744545975",
+          "name": "Trask Walker",
+          "count": 2
+        },
+        {
+          "id": "JTL_033",
+          "cid": "1164297413",
+          "name": "Onyx Squadron Brute",
+          "count": 2
+        },
+        {
+          "id": "HMW_063",
+          "cid": "0071409385",
+          "name": "Rho Medical Shuttle",
+          "count": 2
+        },
+        {
+          "id": "HMW_066",
+          "cid": "0973986542",
+          "name": "Carrion Spike",
+          "count": 1
+        },
+        {
+          "id": "ASH_103",
+          "cid": "9020748123",
+          "name": "Long Live the Empire",
+          "count": 2
+        },
+        {
+          "id": "LAW_103",
+          "cid": "8875606707",
+          "name": "Display Piece",
+          "count": 1
+        },
+        {
+          "id": "JTL_043",
+          "cid": "9810057689",
+          "name": "No Glory, Only Results",
+          "count": 1
+        },
+        {
+          "id": "LAW_171",
+          "cid": "8221105498",
+          "name": "Stockpile",
+          "count": 2
+        },
+        {
+          "id": "HMW_037",
+          "cid": "9325516009",
+          "name": "Bacta Tank",
+          "count": 1
+        },
+        {
+          "id": "HMW_095",
+          "cid": "2657420918",
+          "name": "Carbonite Chamber",
+          "count": 2
+        },
+        {
+          "id": "HMW_205",
+          "cid": "5810314397",
+          "name": "Intelligence Agency",
+          "count": 1
+        },
+        {
+          "id": "HMW_206",
+          "cid": "3583020989",
+          "name": "The Tarkin Doctrine",
+          "count": 3
+        },
+        {
+          "id": "HMW_113",
+          "cid": "3798257647",
+          "name": "Sinister War Memorial",
+          "count": 3
+        },
+        {
+          "id": "HMW_081",
+          "cid": "9829603191",
+          "name": "Alliance Shield Generator",
+          "count": 2
+        },
+        {
+          "id": "LOF_091",
+          "cid": "3848295601",
+          "name": "Craving Power",
+          "count": 1
+        }
+      ],
+      "sideboard": [],
+      "metadata": {
+        "name": "Grand Moff Tarkin · Homeworlds",
+        "author": "Fantasy Flight Games"
+      },
+      "source": "https://www.starwarsunlimited.com/news/defend-and-destroy",
+      "sources": [
+        "https://www.starwarsunlimited.com/news/defend-and-destroy",
+        "https://sw-unlimited-db.com/community/homeworlds-spotlight-lists/"
+      ],
+      "verified": true,
+      "cardCount": 50,
+      "playstyle": "Fortify the base and hold the line until deployment",
+      "provenance": "Spotlight card quantities from SW Unlimited DB, matched to existing local card identities. Checked 2026-12-26."
+    },
+    {
+      "id": "hmw-chewbacca",
+      "name": "Chewbacca · Homeworlds",
+      "set": "HMW",
+      "setName": "Homeworlds",
+      "product": "Spotlight Deck",
+      "format": "Premier",
+      "leader": {
+        "id": "HMW_009",
+        "cid": "8052149677",
+        "name": "Chewbacca"
+      },
+      "base": {
+        "id": "HMW_029",
+        "cid": "8235689435",
+        "name": "Dendroid Wilds"
+      },
+      "deck": [
+        {
+          "id": "ASH_034",
+          "cid": "4800098984",
+          "name": "Wicket",
+          "count": 1
+        },
+        {
+          "id": "HMW_115",
+          "cid": "6907771214",
+          "name": "Leia Organa",
+          "count": 2
+        },
+        {
+          "id": "HMW_162",
+          "cid": "9629078251",
+          "name": "Teebo",
+          "count": 1
+        },
+        {
+          "id": "HMW_176",
+          "cid": "6012814125",
+          "name": "Village Troublemaker",
+          "count": 2
+        },
+        {
+          "id": "HMW_164",
+          "cid": "9897192796",
+          "name": "Chief Chirpa",
+          "count": 1
+        },
+        {
+          "id": "HMW_177",
+          "cid": "2238339364",
+          "name": "Adamant Ewoks",
+          "count": 2
+        },
+        {
+          "id": "HMW_255",
+          "cid": "9713461356",
+          "name": "C-3P0",
+          "count": 3
+        },
+        {
+          "id": "HMW_163",
+          "cid": "4516882765",
+          "name": "Champions of Endor",
+          "count": 2
+        },
+        {
+          "id": "HMW_116",
+          "cid": "8382448205",
+          "name": "Ewok Brigade",
+          "count": 2
+        },
+        {
+          "id": "ASH_166",
+          "cid": "0973431077",
+          "name": "Ewok Warrior",
+          "count": 2
+        },
+        {
+          "id": "HMW_045",
+          "cid": "3470983758",
+          "name": "Logray",
+          "count": 1
+        },
+        {
+          "id": "ASH_108",
+          "cid": "1334131376",
+          "name": "Crix Madine",
+          "count": 1
+        },
+        {
+          "id": "HMW_257",
+          "cid": "0743602026",
+          "name": "Ewok Archers",
+          "count": 3
+        },
+        {
+          "id": "LAW_146",
+          "cid": "2124574639",
+          "name": "Massassi Group Marines",
+          "count": 2
+        },
+        {
+          "id": "LAW_056",
+          "cid": "0277371740",
+          "name": "Cassian Andor",
+          "count": 1
+        },
+        {
+          "id": "HMW_168",
+          "cid": "7046829720",
+          "name": "Ezra Bridger",
+          "count": 1
+        },
+        {
+          "id": "JTL_164",
+          "cid": "4019449999",
+          "name": "Cham Syndulla",
+          "count": 1
+        },
+        {
+          "id": "HMW_170",
+          "cid": "2192872798",
+          "name": "Han Solo",
+          "count": 2
+        },
+        {
+          "id": "HMW_121",
+          "cid": "8707440461",
+          "name": "Hijacked AT-ST",
+          "count": 3
+        },
+        {
+          "id": "JTL_168",
+          "cid": "3310100725",
+          "name": "Insurgent Saboteurs",
+          "count": 2
+        },
+        {
+          "id": "SEC_103",
+          "cid": "1347170274",
+          "name": "Mon Mothma",
+          "count": 1
+        },
+        {
+          "id": "JTL_095",
+          "cid": "7653629848",
+          "name": "Phoenix Squadron A-Wing",
+          "count": 2
+        },
+        {
+          "id": "JTL_096",
+          "cid": "2388374331",
+          "name": "Blue Leader",
+          "count": 2
+        },
+        {
+          "id": "JTL_151",
+          "cid": "8500401413",
+          "name": "Red Five",
+          "count": 2
+        },
+        {
+          "id": "LAW_062",
+          "cid": "1272763174",
+          "name": "Defiant Hammerhead",
+          "count": 2
+        },
+        {
+          "id": "HMW_171",
+          "cid": "2964276290",
+          "name": "Trap Field",
+          "count": 3
+        },
+        {
+          "id": "HMW_127",
+          "cid": "5609025703",
+          "name": "Chewbacca's Bowcaster",
+          "count": 3
+        }
+      ],
+      "sideboard": [],
+      "metadata": {
+        "name": "Chewbacca · Homeworlds",
+        "author": "Fantasy Flight Games"
+      },
+      "source": "https://www.starwarsunlimited.com/news/defend-and-destroy",
+      "sources": [
+        "https://www.starwarsunlimited.com/news/defend-and-destroy",
+        "https://sw-unlimited-db.com/community/homeworlds-spotlight-lists/"
+      ],
+      "verified": true,
+      "cardCount": 50,
+      "playstyle": "Build a wide board and attack units again with exhausted allies",
+      "provenance": "Spotlight card quantities from SW Unlimited DB, matched to existing local card identities. Checked 2026-12-26."
     }
   ],
   "excluded": [

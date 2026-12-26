@@ -16,7 +16,7 @@ retain their official English wording.
 
 ## Included decks
 
-18 verified starter and Spotlight decks, each with 50 main-deck cards, a leader,
+20 verified starter and Spotlight decks, each with 50 main-deck cards, a leader,
 and a base:
 
 | Product | Leaders |
@@ -29,6 +29,7 @@ and a base:
 | Secrets of Power | Padmé Amidala, Chancellor Palpatine |
 | A Lawless Time | Leia Organa, Jabba the Hutt |
 | Ashes of Empire | Luke Skywalker, Emperor Palpatine |
+| Homeworlds | Grand Moff Tarkin, Chewbacca |
 | Intro Battle: Hoth | Leia Organa, Darth Vader — 20 HP bases |
 
 ## Custom decks and card library
@@ -39,16 +40,36 @@ validation results, then save it for yourself or the AI. Saved custom decks
 can be selected, inspected, exported, and removed in your browser collection.
 See [import formats and validation](docs/custom-decks.md).
 
-The searchable **Card library** contains 2,600 normal printing records across
-12 sets, including reprints and tokens. Of these, 2,579 have complete data and
-implemented engine rules; 21 incomplete IC27 preview entries remain unavailable
-for play. Alternate art and promo codes resolve to their corresponding game
-identities. Homeworlds is explicitly marked as preview data at the October 8,
-2026 snapshot cutoff. See [full card inventory and coverage](docs/card-catalog.md).
+The **Card library** indexes 2,775 normal printing records across 12 sets.
+The engine supports 2,673 records, including tokens. The December 26, 2026
+index includes 194 Icons 2027 card numbers and two tokens. Of these, 92 cards
+and both tokens use verified existing definitions. The remaining 102 numbers have
+incomplete data and cannot be played. See [card coverage](docs/card-catalog.md).
 
 Custom matches use Solo Premier construction rules with all available sets;
 tournament rotation and suspensions are not enforced. Sideboards are validated
 and saved but are not used during a single game.
+
+## Game modes
+
+The controls under the selected matchup open these modes.
+
+- **Deck builder** lets you create a deck, copy an existing list, filter cards,
+  edit the sideboard and save a validated copy to either seat.
+- **Best of 3** starts the selected matchup against the AI. Two wins end the
+  series early. A draw counts as one game and gives neither side a point.
+  Swap cards one for one between games. The AI keeps its initial list.
+  Your saved collection remains unchanged. The current checkpoint includes the score.
+- **Draft** lets you pick cards at a simulated four-seat table. **Sealed**
+  supplies six practice packs. Build at least 30 cards and face an AI with
+  its own pool. Pack contents are sampled for practice without commercial
+  rarity or foil distribution. See [deck validation](docs/custom-decks.md).
+- **Play a friend** creates a [private online room](docs/rooms.md) for two
+  players. A single Node host works in memory. Vercel requires the shared
+  [Supabase room migration](supabase/rooms.sql).
+- **Statistics** groups up to 50 saved solo games by leader, deck, opposing
+  leader or leader matchup. Filter by format or difficulty. Each game in a
+  series counts separately. Earlier reviews may lack a deck ID.
 
 ## Playing
 
@@ -260,9 +281,13 @@ for verified behavior, fixes, and remaining upstream coverage gaps.
 npm test
 npm run test:smoke
 npm run cards:check
+npm run test:card-interactions
 npm run build
 npm run test:ui
 npm run test:custom-ui
+npm run test:series-ui
+npm run test:rooms-ui
+npm run test:workshop-ui
 npm run test:motion-ui
 npm run test:preview-ui
 npm run test:ambush-hover-ui

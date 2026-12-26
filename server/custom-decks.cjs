@@ -175,6 +175,7 @@ function normalizeEntries(raw, section, issues) {
 
 function compactRecipe(recipe) {
   return { id: recipe.id, name: recipe.name, custom: true, metadata: { name: recipe.name },
+    ...(recipe.pool ? { format: recipe.format, pool: recipe.pool.map(({ id, count }) => ({id, count})) } : {}),
     leader: { id: recipe.leader.id, count: 1 }, base: { id: recipe.base.id, count: 1 },
     deck: recipe.deck.map(({ id, count }) => ({ id, count })), sideboard: (recipe.sideboard || []).map(({ id, count }) => ({ id, count })) };
 }
@@ -182,11 +183,12 @@ function isStoredCustomRecipe(recipe, expectedId) {
   return plainObject(recipe) && recipe.custom === true && recipe.id === expectedId && /^custom-[a-f0-9]{24}$/.test(recipe.id)
     && typeof recipe.name === 'string' && recipe.name.length <= MAX_NAME
     && [recipe.leader, recipe.base].every(entry => plainObject(entry) && typeof entry.id === 'string' && entry.id.length <= 40 && entry.count === 1)
-    && [recipe.deck, recipe.sideboard].every(entries => Array.isArray(entries) && entries.length <= MAX_ROWS
+    && (recipe.format === undefined && recipe.pool === undefined || ['Draft', 'Sealed'].includes(recipe.format) && Array.isArray(recipe.pool))
+    && [recipe.deck, recipe.sideboard, recipe.pool || []].every(entries => Array.isArray(entries) && entries.length <= MAX_ROWS
       && entries.every(entry => plainObject(entry) && typeof entry.id === 'string' && entry.id.length <= 40 && Number.isSafeInteger(entry.count) && entry.count > 0 && entry.count <= MAX_MAIN_CARDS));
 }
 
-async function importCustomDeck(input, { name, allowUrl = true, fetcher } = {}) {
+async function importCustomDeck(input, { name, allowUrl = true, fetcher, limited = false } = {}) {
   const issues = [];
   try {
     if (typeof input !== 'string' && !plainObject(input)) fail('INPUT_FORMAT', 'Paste a SWUDB JSON export, a sectioned card list, or a public SWUDB deck link.');
@@ -204,6 +206,11 @@ async function importCustomDeck(input, { name, allowUrl = true, fetcher } = {}) 
     }
     if (!plainObject(input)) fail('DECK_FORMAT', 'The deck export must be a JSON object.');
     if (input.secondleader != null || input.secondLeader != null) issues.push(issue('SECOND_LEADER', 'Solo Premier uses one leader. Twin Suns decks are not supported.'));
+    if (limited && !['Draft', 'Sealed'].includes(input.format)) fail('LIMITED_FORMAT', 'Choose Draft or Sealed.');
+    const pool = limited ? normalizeEntries(input.pool, 'pool', issues) : [];
+    if (limited && (pool.some(e => !e.card.engineSupported || !e.card.deckEligible) || pool.reduce((s,e)=>s+e.count,0)>200)) {
+      issues.push(issue('LIMITED_POOL', 'The pool must contain at most 200 supported, non-token cards.'));
+    }
     const resolved = {
       leader: normalizeEntries(input.leader, 'leader', issues),
       base: normalizeEntries(input.base, 'base', issues),
@@ -221,6 +228,7 @@ async function importCustomDeck(input, { name, allowUrl = true, fetcher } = {}) 
       leader: { id: resolved.leader[0].id, count: 1 }, base: { id: resolved.base[0].id, count: 1 },
       deck: resolved.deck.map(({ id, count }) => ({ id, count })).sort((a, b) => a.id.localeCompare(b.id)),
       sideboard: resolved.sideboard.map(({ id, count }) => ({ id, count })).sort((a, b) => a.id.localeCompare(b.id)) };
+    if (limited) Object.assign(recipe, { format: input.format, pool: pool.map(({id,count}) => ({id,count})).sort((a,b) => a.id.localeCompare(b.id)) });
     recipe.id = `custom-${createHash('sha256').update(JSON.stringify(recipe)).digest('hex').slice(0, 24)}`;
     const all = [...resolved.leader, ...resolved.base, ...resolved.deck, ...resolved.sideboard];
     const unique = [...new Map(all.map(row => [row.identity, row])).values()];
@@ -242,11 +250,11 @@ async function importCustomDeck(input, { name, allowUrl = true, fetcher } = {}) 
       Promise.all(resolved.deck.map(async row => ({ count: row.count, card: await enriched(row) }))),
       Promise.all(resolved.sideboard.map(async row => ({ count: row.count, card: await enriched(row) }))),
     ]);
-    issues.push(issue('SOLO_FORMAT', 'Solo Premier uses all available sets; tournament rotation and suspensions are not checked.', {}, 'warning'));
-    if (sideboardCount) issues.push(issue('SIDEBOARD_UNUSED', 'Sideboard cards are validated but are not used in this single-game match.', {}, 'warning'));
+    if (!limited) issues.push(issue('SOLO_FORMAT', 'Solo Premier uses all available sets; tournament rotation and suspensions are not checked.', {}, 'warning'));
+    if (sideboardCount) issues.push(issue('SIDEBOARD_UNUSED', 'Sideboard cards are available between games in a best-of-three series.', {}, 'warning'));
     const errors = issues.filter(item => item.severity === 'error');
     const deck = { ...recipe, custom: true, recipe: compactRecipe(recipe), leader, base, cards, sideboardCards,
-      leaderRef: recipe.leader, baseRef: recipe.base, set: 'CUSTOM', setName: 'Custom deck', product: 'Imported deck', format: 'Solo Premier',
+      leaderRef: recipe.leader, baseRef: recipe.base, set: 'CUSTOM', setName: 'Custom deck', product: 'Imported deck', format: recipe.format || 'Solo Premier',
       count: mainCount, cardCount: mainCount, sideboardCount, baseHealth: base.hp,
       aspects: [...new Set([...(leader.aspects || []), ...(base.aspects || [])])],
       playable: errors.length === 0, supported: unsupported.length === 0 && errors.length === 0,

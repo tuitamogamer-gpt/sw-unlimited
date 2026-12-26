@@ -2,6 +2,29 @@
 
 Upstream baseline: `SWU-Karabast/forceteki`, commit `1f0e9783c4743acdc67df0c4ab3f3610a349c32a` (MIT). The vendored tree includes the following correctness and hosting compatibility fixes.
 
+## Card interactions checked on 26 December 2026
+
+Run `npm run test:card-interactions` after building the pinned engine. This
+runs 23 Jasmine scenarios from the three affected suites, including three
+previously disabled cases.
+
+- Latts Razzi now reads the most recent departure of the same physical card
+  from the phase history. Reading a play identifier from a hidden deck zone
+  previously caused a contract failure during resolution.
+- Oppo Rancisis marks keywords gained by copying allies. Two copies can
+  no longer maintain Restore solely through each other when the original
+  source leaves play. Printed and independently granted keywords still count.
+- The low-resource Migrate test now checks whether the event reached discard
+  and both sides received zero tokens. The old test clicked a confirmation
+  that the engine no longer displays.
+
+Five pre-existing disabled card cases remain outside the passing suite.
+The three pilot and capture cases for Corvus, L3-37 and Luke differ from
+other active expectations around capture release and control. Krayt Dragon
+has an unresolved nested trigger-order expectation. Reckless Torrent has
+an unresolved target requirement across arenas. The separate disabled Undo
+performance investigation is unchanged.
+
 ## Use the CommonJS-compatible UUID package
 
 The vendor manifest and lockfile pin `uuid` to `11.1.0`. Upstream's version 14 is ESM-only, while the compiled engine uses CommonJS `require()` for prompt UUIDs. Vercel's function loader rejects that ESM import even with Node 24 selected. Version 11 retains the same UUID v1/v4 APIs used by the engine and provides a native CommonJS export. The app's Node version is pinned to `24.x` for consistent builds. Validate compatibility with `NODE_OPTIONS=--no-experimental-require-module npm test`.

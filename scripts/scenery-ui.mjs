@@ -55,8 +55,14 @@ try {
   await shot('settings');
   await page.keyboard.press('Escape');
   await button('Decks').click();
+  // Filling the search field while smooth navigation is underway can interrupt it.
+  await page.waitForFunction(() => {
+    const archive = document.querySelector('#deck-library');
+    return archive && Math.abs(archive.getBoundingClientRect().top - parseFloat(getComputedStyle(archive).scrollMarginTop)) < 1;
+  });
+  await get('.mission-dock-matchup').waitFor();
   await isPaused();
-  assert.equal(await get('.deck-tile').count(), 18);
+  assert.equal(await get('.deck-tile').count(), 20);
   const search = get('.archive-controls input');
   await search.fill('amidala padme');
   assert.equal(await get('.deck-tile').count(), 1);
@@ -96,7 +102,7 @@ try {
   await get('.deck-star').click();
   assert.equal(await get('.deck-tile').count(), 0);
   await button('Očisti filtere').click();
-  assert.equal(await get('.deck-tile').count(), 18);
+  assert.equal(await get('.deck-tile').count(), 20);
   await get('.language-select').selectOption('en');
   await fit(desktop);
   // Hold a real match request briefly so that the loading indicator can be observed.

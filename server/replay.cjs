@@ -70,6 +70,10 @@ function validateRecord(record, expectedId, { allowExpired = false } = {}) {
         || record.accountOwnerId !== undefined && (typeof record.accountOwnerId !== 'string' || !ACCOUNT_OWNER.test(record.accountOwnerId))
         || record.originalCreatedAt !== undefined && (!Number.isSafeInteger(record.originalCreatedAt)
             || record.originalCreatedAt < 0 || record.originalCreatedAt > record.createdAt)
+        || record.series !== undefined && (!record.series || record.training || typeof record.series.originalId !== 'string'
+            || !/^[a-f0-9-]{36}$/i.test(record.series.id) || !Array.isArray(record.series.outcomes)
+            || record.series.outcomes.length > 2 || record.series.outcomes.some(value => !['win','loss','draw'].includes(value))
+            || ['win','loss'].some(value => record.series.outcomes.filter(v => value === v).length >= 2))
         || record.training !== undefined && !validateTraining(record.training, record.actions?.length)) {
         throw sessionError('Nevažeća spremljena partija. Pokreni novu partiju.');
     }

@@ -34,8 +34,12 @@ export default class LattsRazziDeadlyWhipmaster extends NonLeaderUnitCard {
                 if (thenContext.source.isInPlay()) {
                     sourcePower = thenContext.source.getPower();
                 } else {
-                    const mostRecentCopy = this.cardsLeftPlayThisPhase.getCurrentValue().find((x) => x.card === thenContext.source && x.inPlayId === thenContext.source.mostRecentInPlayId);
-                    sourcePower = mostRecentCopy.lastKnownInformation.power;
+                    // mostRecentInPlayId cannot be read from a hidden zone. The
+                    // watcher appends departures in resolution order and retains
+                    // the power at departure, including temporary modifiers.
+                    const departure = this.cardsLeftPlayThisPhase.getCurrentValue().slice().reverse()
+                        .find((entry) => entry.card === thenContext.source);
+                    sourcePower = departure?.lastKnownInformation.power ?? thenContext.source.getPrintedPower();
                 }
 
                 return {

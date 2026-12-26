@@ -7,7 +7,8 @@ const { chooseAction } = require('./bot.cjs');
 const { tacticalHint } = require('./tactical-hint.cjs');
 const { createRecord, applyAction, sealRecord, decodeRecord, restoreRecord, bindAccountCheckpoint, restoreAccountRecord } = require('./replay.cjs');
 const { importCustomDeck } = require('./custom-decks.cjs');
-const { searchCards } = require('./card-catalog.cjs');
+const { deckInfo, seriesView, swapCards } = require('./series.cjs');
+const { searchCards, workshopCards } = require('./card-catalog.cjs');
 const { authRouter, resolveAccount } = require('./auth.cjs');
 const { createAccountStore, createSupabaseAccountAdapter, storeError } = require('./account-store.cjs');
 const { createAccountSyncRouter } = require('./account-sync.cjs');
@@ -119,7 +120,8 @@ function humanView(entry) {
   let hint;
   try { hint = tacticalHint(decorated); }
   catch (error) { console.error('Tactical hint unavailable:', error.name); }
-  return { ...decorated, hint, review: record.training ? null : publicReview(record, entry.game),
+  return { ...decorated, hint, ...(!record.training && deckInfo(record, deckRecipes)), series: seriesView(record, view.winnerIds || []),
+    review: record.training ? null : publicReview(record, entry.game),
     startedAt: record.originalCreatedAt || record.createdAt, finishedAt: record.finishedAt,
     sessionToken: sealRecord(record), difficulty: record.difficulty, botReason: record.botHistory.at(-1)?.reason,
     botThinking: record.botHistory.at(-1), botHistory: record.botHistory.slice(-12),
@@ -231,7 +233,7 @@ app.use(createAccountSyncRouter({ store: accountStore, authenticate, origin: acc
       const review = publicReview(restored.record, restored.game);
       if (!review || restored.record.training) throw storeError(422, 'ACCOUNT_MATCH_UNFINISHED', 'Finish this game before saving its review.');
       const view = restored.game.view('human');
-      return { gameId: restored.record.id, review, playerLeader: view.players.human.leader.name,
+      return { gameId: restored.record.id, review, ...deckInfo(restored.record, deckRecipes), playerLeader: view.players.human.leader.name,
         opponentLeader: view.players.bot.leader.name, difficulty: restored.record.difficulty,
         startedAt: restored.record.originalCreatedAt || restored.record.createdAt,
         completedAt: restored.record.finishedAt || Date.now() };
@@ -256,11 +258,13 @@ app.post('/api/training/:lessonId', asyncRoute(async (req, res) => {
   res.status(201).json(humanView(entry));
 }));
 
+app.use('/api/rooms', require('./rooms.cjs').createRoomsRouter({ getDecks: async () => { await initialize(); return deckRecipes; } }));
 app.get('/api/health', (_req, res) => res.json({ ok: true, engine: 'Forceteki', ready: Boolean(deckCatalog), sessions: sessions.size }));
+app.get('/api/cards/workshop', (_req, res) => publicMetadata(res, workshopCards()));
 app.get('/api/cards', asyncRoute(async (req, res) => publicMetadata(res, await searchCards(req.query))));
 app.post('/api/decks/import', asyncRoute(async (req, res) => {
   const { input, name } = req.body || {};
-  const { status, ...result } = await importCustomDeck(input, { name });
+  const { status, ...result } = await importCustomDeck(input, { name, limited: req.body?.limited === true });
   res.status(status).json(result);
 }));
 app.get('/api/decks', asyncRoute(async (_req, res) => {
@@ -280,6 +284,10 @@ app.post('/api/games', asyncRoute(async (req, res) => {
   await initialize();
   const { deckId, opponentDeckId, difficulty = 'normal' } = req.body || {};
   if (!difficulties.has(difficulty)) fail(400, 'Unknown opponent difficulty.');
+  const limited = req.body?.limited === true;
+  if (limited && (req.body.bestOfThree || !req.body.playerDeck || !req.body.opponentDeck || req.body.playerDeck.format !== req.body.opponentDeck.format)) {
+    fail(400, 'Both players need the same limited format.');
+  }
   let playerDeck = deckRecipes.find(deck => deck.id === deckId);
   let botDeck = deckRecipes.find(deck => deck.id === opponentDeckId);
   for (const [key, seat] of [['playerDeck', 'human'], ['opponentDeck', 'bot']]) {
@@ -287,7 +295,7 @@ app.post('/api/games', asyncRoute(async (req, res) => {
     if (!req.body[key] || typeof req.body[key] !== 'object' || Array.isArray(req.body[key])) {
       return res.status(400).json({ error: 'Start a game with an imported deck recipe.', errors: ['Start a game with an imported deck recipe.'], warnings: [], seat });
     }
-    const validated = await importCustomDeck(req.body[key], { allowUrl: false });
+    const validated = await importCustomDeck(req.body[key], { allowUrl: false, limited });
     if (validated.errors.length) {
       const { status, ...diagnostics } = validated;
       return res.status(status).json({ ...diagnostics, error: validated.errors[0], seat });
@@ -300,10 +308,42 @@ app.post('/api/games', asyncRoute(async (req, res) => {
     if (deckCatalog.find(item => item.id === deck.id)?.supported === false) fail(400, `Deck ${deck.name} contains unsupported cards.`);
   }
   const created = await createRecord({ playerDeck, botDeck, difficulty });
+  if (req.body?.bestOfThree === true) created.record.series = { id: created.record.id, originalId: playerDeck.id, outcomes: [] };
   const entry = { ...created, lastAccess: Date.now(), busy: false };
   try { await playBot(entry); } catch (error) { entry.game.close?.(); throw error; }
   cacheSession(entry);
   res.status(201).json(humanView(entry));
+}));
+app.post('/api/games/:id/next', asyncRoute(async (req, res) => {
+  const previous = await getSession(req);
+  if (previous.busy) fail(409, 'The previous action is still being processed.');
+  const { record } = previous;
+  const winners = previous.game.view('human').winnerIds || [];
+  const current = seriesView(record, winners);
+  if (!current || !winners.length || current.done) fail(409, 'There is no next game in this series.');
+  previous.busy = true;
+  let created;
+  try {
+    const player = record.playerDeck || deckRecipes.find(d => d.id === record.deckId);
+    const botDeck = record.opponentDeck || deckRecipes.find(d => d.id === record.opponentDeckId);
+    const playerDeck = await swapCards(player, req.body?.swaps ?? []);
+    const existing = sessions.get(previous.nextGameId);
+    if (existing) {
+      if (existing.busy || existing.record.deckId !== playerDeck.id) fail(409, 'The next game has already started.');
+      if (record.accountOwnerId) existing.record.accountOwnerId = record.accountOwnerId;
+      return res.json(humanView(existing));
+    }
+    created = await createRecord({ playerDeck, botDeck, difficulty: record.difficulty });
+    if (record.accountOwnerId) created.record.accountOwnerId = record.accountOwnerId;
+    created.record.series = { ...record.series, outcomes: current.results };
+    const entry = { ...created, lastAccess: Date.now(), busy: false };
+    await playBot(entry);
+    const view = humanView(entry);
+    cacheSession(entry);
+    previous.nextGameId = entry.record.id;
+    res.status(201).json(view);
+  } catch (error) { created?.game.close(); throw error; }
+  finally { previous.busy = false; }
 }));
 const readGame = asyncRoute(async (req, res) => {
   const entry = await getSession(req, { allowStale: true });

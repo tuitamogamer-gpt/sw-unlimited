@@ -155,7 +155,7 @@ export function createGameClient(options: ClientOptions = {}) {
   }
   async function api<T>(path: string, body?: unknown, requestMethod?: string, requestOptions: RequestOptions = {}): Promise<T> {
     let method = requestMethod || (body === undefined ? 'GET' : 'POST');
-    const match = path.match(/^\/api\/games\/([^/]+)(?:\/(actions|bot|state))?$/);
+    const match = path.match(/^\/api\/games\/([^/]+)(?:\/(actions|bot|state|next))?$/);
     const gameId = match ? decodeURIComponent(match[1]) : undefined;
     if (gameId) {
       if (method === 'GET') { if (!match?.[2]) path += '/state'; method = 'POST'; }
@@ -194,7 +194,11 @@ export function createGameClient(options: ClientOptions = {}) {
         return data;
       })()]);
       if (method !== 'DELETE' && (gameId || method === 'POST' && (path === '/api/games' || /^\/api\/training\/[^/]+$/.test(path)))) {
-        validateGame(data, gameId);
+        // Series progression authenticates the previous game and returns a new one.
+        validateGame(data, match?.[2] === 'next' ? undefined : gameId);
+        if (match?.[2] === 'next' && (data.id === gameId || !data.series)) {
+          throw new GameClientError(CLIENT_MESSAGES.malformed, { code: 'BAD_RESPONSE' });
+        }
         rememberGame(data);
       }
       return data as T;

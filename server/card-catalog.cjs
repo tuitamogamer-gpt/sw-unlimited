@@ -17,6 +17,15 @@ const fold = value => String(value || '').normalize('NFKD').replace(/\p{M}/gu, '
 const single = value => typeof value === 'string' ? value : '';
 const integer = (value, fallback, maximum) => /^\d{1,8}$/.test(single(value)) ? Math.min(maximum, Number(value)) : fallback;
 
+function publicCard(card) {
+    const { aliases, idAliases, printings, ...fields } = card;
+    return { ...fields, uuid: `catalog_${card.code}`, unimplemented: !card.engineSupported };
+}
+let workshop;
+function workshopCards() {
+    return workshop ||= { cards: getCardCatalog().cards.filter(c => c.engineSupported && c.deckEligible).map(publicCard) };
+}
+
 function searchCards(query = {}) {
     const data = getCardCatalog();
     if (!indexed) indexed = data.cards.map(card => ({ card, text: fold([
@@ -35,12 +44,9 @@ function searchCards(query = {}) {
             : status === 'unsupported' ? !card.engineSupported : card.engineStatus === status))
         && words.every(word => text.includes(word)));
     return {
-        cards: rows.slice(offset, offset + limit).map(({ card }) => {
-            const { aliases, idAliases, printings, ...publicCard } = card;
-            return { ...publicCard, uuid: `catalog_${card.code}`, unimplemented: !card.engineSupported };
-        }),
+        cards: rows.slice(offset, offset + limit).map(({ card }) => publicCard(card)),
         total: rows.length, offset, limit, summary: data.summary, engineCommit: data.engineCommit, asOf: data.asOf,
     };
 }
 
-module.exports = { getCardCatalog, searchCards };
+module.exports = { getCardCatalog, searchCards, workshopCards };

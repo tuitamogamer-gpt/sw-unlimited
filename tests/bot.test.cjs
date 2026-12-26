@@ -216,6 +216,167 @@ test('a small attacker opens a winning lane for the larger one and ignores unrel
     assert.equal(decide(v).action.cardId, 'bomb', 'A second Sentinel still protects the base.');
 });
 
+test('Grand Admiral attacks with the exposed unit first to survive every visible reply', () => {
+    const v = view();
+    v.players.bot.ground = [
+        card('durable', 'bot', { power: 5, remainingHp: 7 }),
+        card('exposed', 'bot', { power: 2, remainingHp: 2 })
+    ];
+    v.players.human.ground = [card('counter', 'human', { power: 2, remainingHp: 8 })];
+    v.players.human.base.remainingHp = 7;
+    v.legalActions = [action('durable'), action('exposed'), button('pass')];
+    assert.equal(chooseAction(v, { difficulty: 'normal' }).action.cardId, 'durable');
+    const before = structuredClone(v);
+    const decision = decide(v);
+    assert.equal(decision.action.cardId, 'exposed');
+    assert.equal(decision.memory.plan.targetId, 'human-base');
+    assert.equal(decision.memory.plan.steps, 2);
+    assert.deepEqual(v, before);
+    v.players.human.ground[0].power = 8;
+    assert.equal(decide(v).memory.plan.steps, undefined, 'Either second attacker can now be removed.');
+    v.players.human.passed = true;
+    assert.equal(decide(v).memory.plan.steps, 2, 'The opponent has already finished the round.');
+});
+
+test('a three-action finish saves the heavy attacker while stripping a shield and removing a guard', () => {
+    const v = view();
+    v.players.bot.ground = [
+        card('heavy', 'bot', { power: 8 }), card('scout', 'bot', { power: 1 }), card('support')
+    ];
+    v.players.bot.hand = [card('reinforcement', 'bot', { zone: 'hand', power: 9, cost: 4 })];
+    v.players.human.base.remainingHp = 8;
+    v.players.human.ground = [card('guard', 'human', {
+        sentinel: true, power: 1, remainingHp: 3, exhausted: true, upgrades: [{ name: 'Shield' }]
+    })];
+    v.legalActions = [action('heavy'), action('scout'), action('support'), action('reinforcement', 'play')];
+    assert.equal(chooseAction(v, { difficulty: 'normal' }).action.cardId, 'reinforcement');
+    const decision = decide(v);
+    assert.equal(decision.action.cardId, 'scout');
+    assert.equal(decision.memory.plan.steps, 3);
+    assert.equal(decision.memory.plan.targetId, 'guard');
+    assert.match(decision.reason, /shield/);
+    const targeting = structuredClone(v);
+    targeting.prompt = { ...targeting.prompt, id: 'next', type: 'select', title: 'Choose attack target', attackerId: 'scout' };
+    targeting.legalActions = [action('guard')];
+    assert.equal(decide(targeting, decision.memory).action.cardId, 'guard');
+    assert.equal(decision.memory.plan.steps, undefined);
+    v.players.human.ground[0].upgrades.push({ name: 'Shield' });
+    assert.equal(decide(v).action.cardId, 'reinforcement', 'Two shields cannot be removed in time.');
+});
+
+test('a removal event clears the route to the base, carrying the target through a restored decision', () => {
+    const v = view();
+    v.players.bot.ground = [card('attacker', 'bot', { power: 6 })];
+    v.players.bot.hand = [card('removal', 'bot', { type: 'event', zone: 'hand', text: 'Deal 2 damage to a unit.' }),
+        card('reinforcement', 'bot', { zone: 'hand', cost: 4, power: 12 })];
+    v.players.human.ground = [
+        card('guard', 'human', { sentinel: true, remainingHp: 2, exhausted: true }),
+        card('decoy', 'human', { cost: 9, power: 8, remainingHp: 2, exhausted: true })
+    ];
+    v.players.human.base.remainingHp = 6;
+    v.legalActions = [action('reinforcement', 'play'), action('attacker'), action('removal', 'play')];
+    const decision = decide(v);
+    assert.equal(decision.action.cardId, 'removal');
+    assert.equal(decision.memory.plan.targetId, 'guard');
+    const memory = JSON.parse(JSON.stringify(decision.memory));
+    const restricted = JSON.parse(JSON.stringify(decision.memory));
+    v.prompt = { ...v.prompt, id: 'target', type: 'select', title: 'Deal 2 damage to a unit', subtitle: 'removal' };
+    v.legalActions = [action('decoy'), action('guard')];
+    const restored = decide(v, memory);
+    assert.equal(restored.action.cardId, 'guard');
+    assert.equal(restored.memory.plan.steps, undefined);
+    assert.deepEqual(JSON.parse(JSON.stringify(restored)), JSON.parse(JSON.stringify(decide(v, decision.memory))));
+    v.legalActions = [action('decoy')];
+    assert.equal(decide(v, restricted).action.cardId, 'decoy');
+});
+
+test('damage combinations use legal choices, adjusted costs and one shared pool of available resources', () => {
+    const v = view();
+    v.players.bot.hand = [
+        card('a', 'bot', { zone: 'hand', type: 'event', text: 'Deal 2 damage to a base.', cost: 1 }),
+        card('b', 'bot', { zone: 'hand', type: 'event', text: 'Deal 2 damage to a unit or base.', cost: 1 }),
+        card('reinforcement', 'bot', { zone: 'hand', power: 12, cost: 3 })
+    ];
+    v.players.bot.readyResources = 3;
+    v.players.human.base.remainingHp = 4;
+    v.legalActions = v.players.bot.hand.map(c => action(c.uuid, 'play'));
+    v.legalActions[0].abilities[0].cost = 2;
+    v.legalActions[1].abilities[0].cost = 2;
+    assert.equal(decide(v).action.cardId, 'reinforcement');
+    v.players.bot.credits = [{}];
+    const combo = decide(v);
+    assert.equal(combo.memory.plan.steps, 2);
+    assert.equal(combo.memory.plan.targetId, 'human-base');
+    v.legalActions[0].abilities[0].targets = ['bot-base'];
+    assert.equal(decide(v).action.cardId, 'reinforcement', 'A restricted event cannot target the enemy base.');
+    v.legalActions.shift();
+    assert.equal(decide(v).action.cardId, 'reinforcement', 'Unavailable hand cards cannot contribute.');
+});
+
+test('the planner uses only redacted observations, including for a three-action combination', () => {
+    const v = view();
+    v.players.bot.hand = [card('event', 'bot', { zone: 'hand', type: 'event', text: 'Deal 2 damage to a base.' })];
+    v.players.bot.ground = [card('first'), card('second')];
+    v.players.human.base.remainingHp = 8;
+    v.legalActions = [action('event', 'play'), action('first'), action('second')];
+    const expected = decide(v);
+    assert.equal(expected.memory.plan.steps, 3);
+    for (const [source, properties] of [
+        [v, ['game', 'rng', 'seed']], [v.players.human, ['hand', 'resources', 'deck']], [v.players.bot, ['deck']]
+    ]) {
+        for (const key of properties) Object.defineProperty(source, key, { get() { throw new Error('Private field ' + key); } });
+    }
+    assert.deepEqual(decide(v), expected);
+});
+
+test('an enemy Restore or lethal counterattack disrupts an otherwise winning attack and damage event', () => {
+    const v = view();
+    v.players.bot.ground = [card('attacker', 'bot', { power: 3 })];
+    v.players.bot.hand = [card('event', 'bot', { type: 'event', zone: 'hand', text: 'Deal 2 damage to a base.' })];
+    v.players.human.base.remainingHp = 5;
+    v.players.human.base.damage = 25;
+    v.players.human.space = [card('medic', 'human', { zone: 'spaceArena', keywords: ['restore 1'] })];
+    v.legalActions = [action('attacker'), action('event', 'play')];
+    assert.equal(decide(v).memory.plan.steps, undefined);
+    v.players.human.space[0].keywords = [];
+    assert.equal(decide(v).memory.plan.steps, 2);
+    v.players.bot.base.remainingHp = 2;
+    assert.equal(decide(v).memory.plan.steps, undefined);
+});
+
+test('damage to a friendly base and healing text are never mistaken for a finishing event by the planner', () => {
+    const v = view();
+    v.players.human.base.remainingHp = 2;
+    v.players.bot.hand = [
+        card('self', 'bot', { zone: 'hand', type: 'event', text: 'Deal 2 damage to your base. Draw 2 cards.' }),
+        card('heal', 'bot', { zone: 'hand', type: 'event', text: 'Deal 3 damage to a unit. Heal 3 damage from your base.' }),
+        card('reinforcement', 'bot', { zone: 'hand', power: 10 })
+    ];
+    v.legalActions = v.players.bot.hand.map(c => action(c.uuid, 'play'));
+    assert.equal(decide(v).action.cardId, 'reinforcement');
+    v.players.bot.base.remainingHp = 2;
+    v.legalActions = [action('self', 'play'), button('pass')];
+    assert.equal(decide(v).action.arg, 'pass');
+});
+
+test('Grand Admiral uses damage to prevent lethal pressure before developing a more valuable unit', () => {
+    const v = view();
+    v.players.bot.base.remainingHp = 5;
+    v.players.bot.hand = [card('event', 'bot', { zone: 'hand', type: 'event', text: 'Deal 2 damage to a unit.' }),
+        card('reinforcement', 'bot', { zone: 'hand', power: 12 })];
+    v.players.human.ground = [
+        card('threat', 'human', { power: 3, remainingHp: 2 }),
+        card('other', 'human', { power: 2, remainingHp: 5 }),
+        card('decoy', 'human', { power: 9, cost: 9, remainingHp: 2, exhausted: true })
+    ];
+    v.legalActions = [action('event', 'play'), action('reinforcement', 'play')];
+    const decision = decide(v);
+    assert.equal(decision.action.cardId, 'event');
+    v.prompt = { ...v.prompt, id: 'target', type: 'select', title: 'Deal 2 damage to a unit.' };
+    v.legalActions = v.players.human.ground.map(c => action(c.uuid));
+    assert.equal(decide(v, decision.memory).action.cardId, 'threat');
+});
+
 test('Restore can save the base from a lethal reply even across arenas', () => {
     const v = view();
     v.players.bot.base.remainingHp = 3;

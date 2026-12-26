@@ -138,7 +138,7 @@ test('production wrapper serves lightweight metadata before engine initializatio
         assert.equal(failure.headers.get('vercel-cdn-cache-control'), null);
         assert.deepEqual(await failure.json(), { error: 'The game server is currently unavailable. Try again.' });
         const retried = await fetch(origin + '/api/decks');
-        assert.equal(retried.status, 200); assert.equal((await retried.json()).decks.length, 18);
+        assert.equal(retried.status, 200); assert.equal((await retried.json()).decks.length, 20);
         assert.equal(attempts, 2);
         process.stdout.write('lightweight public metadata; retryable uncached initialization failure');
       } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }

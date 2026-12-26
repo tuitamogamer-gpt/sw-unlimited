@@ -198,6 +198,28 @@
         "implemented": 26,
         "missing": []
       }
+    },
+    {
+      "id": "hmw-grand-moff-tarkin",
+      "name": "Grand Moff Tarkin · Homeworlds",
+      "supported": true,
+      "cardCount": 50,
+      "coverage": {
+        "total": 28,
+        "implemented": 28,
+        "missing": []
+      }
+    },
+    {
+      "id": "hmw-chewbacca",
+      "name": "Chewbacca · Homeworlds",
+      "supported": true,
+      "cardCount": 50,
+      "coverage": {
+        "total": 29,
+        "implemented": 29,
+        "missing": []
+      }
     }
   ]
 }

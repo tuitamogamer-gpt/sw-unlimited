@@ -105,8 +105,8 @@ test('an illegal or stale action cannot enter the persisted replay history', { t
   } finally { game.close(); }
 });
 
-test('all 18 starters rebuild identical midgame and final states on a fresh server instance', { timeout: 240_000 }, async t => {
-  assert.equal(decks.length, 18);
+test('all 20 starters rebuild identical midgame and final states on a fresh server instance', { timeout: 240_000 }, async t => {
+  assert.equal(decks.length, 20);
   const coveredActions = new Set();
   for (let index = 0; index < decks.length; index++) {
     await t.test(decks[index].id, async () => {

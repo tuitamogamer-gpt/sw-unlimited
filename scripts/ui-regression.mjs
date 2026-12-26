@@ -71,7 +71,7 @@ try {
   await page.goto(origin, { waitUntil: 'networkidle' });
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   assert.equal(await page.getByRole('button', { name: 'Start battle', exact: true }).count(), 1);
-  assert.equal(await page.locator('.deck-tile').count(), 18);
+  assert.equal(await page.locator('.deck-tile').count(), 20);
   assert.ok(!(await page.locator('body').innerText()).includes('karata'));
   report.englishDefault = true;
   const matchup = () => page.evaluate(() => JSON.parse(localStorage.getItem('swu-command-preferences')));

@@ -53,6 +53,9 @@ const copy: Array<[string, string, ...string[]]> = [
   ['Choose a deck for', 'Izbor špila za'], ['View deck · {name}', 'Pregled špila · {name}'],
   ['Battle speed', 'Brzina bitke'], ['Normal', 'Normalno'], ['Fast', 'Brzo'], ['Instant', 'Odmah'],
   ['Sound effects', 'Zvučni efekti'], ['Audio cues for plays, hits and round changes', 'Zvuk pri igranju karata, pogocima i promeni runde'],
+  ['Waiting for opponent…', 'Čekam protivnika…'],
+  ['Fortify the base and hold the line until deployment', 'Utvrdi bazu i odbrani je do izlaska lidera na teren'],
+  ['Build a wide board and attack units again with exhausted allies', 'Rasporedi više jedinica i ponovo napadni iscrpljenim saveznicima'],
   ['Card previews and damage animations', 'Prikaz karata i animacije štete'],
   ['Skip preview', 'Preskoči prikaz'], ['Skip all', 'Preskoči sve'], ['Next preview', 'Dalje'],
   ['Switch to fan hand', 'Prebaci ruku u lepezu'],
@@ -1202,7 +1205,7 @@ const customDeckCopy: Array<[string, string, ...string[]]> = [
   ['This is an excerpt. Add the remaining cards for a main deck of at least 50 cards.', 'Ovo je deo spiska. Dodaj preostale karte da glavni špil ima najmanje 50 karata.'],
   ['Every card is recognized and its rules are supported.', 'Svaka karta je prepoznata i njena pravila su podržana.'],
   ['An imported Solo Premier deck, validated for solo play.', 'Uvezeni Solo Premier špil, proveren za solo igru.'],
-  ['{count} sideboard cards are stored and validated, but are not used in this single-game match.', '{count} karata iz rezerve je sačuvano i provereno, ali se ne koriste u ovoj pojedinačnoj partiji.'],
+  ['Sideboard · {count} cards. Swap them between games in Best of 3.', 'Rezerva · {count} karata. Zamijeni ih između partija u seriji na dvije pobjede.'],
 
   ['Your collection', 'Tvoja kolekcija'], ['This deck could not be removed.', 'Špil nije mogao biti uklonjen.'],
   ['Start a game with an imported deck recipe.', 'Za početak partije upotrebi uvezeni sastav špila.'],
@@ -1267,7 +1270,7 @@ const customDeckCopy: Array<[string, string, ...string[]]> = [
   ['Card scripts or verified data are unavailable for {card} ({code}).', 'Skripte ili provereni podaci nisu dostupni za {card} ({code}).'],
   ['This deck does not meet the deck-building rules.', 'Ovaj špil ne zadovoljava pravila za sastavljanje špila.'],
   ['Solo Premier uses all available sets; tournament rotation and suspensions are not checked.', 'Solo Premier koristi sve dostupne setove; turnirska rotacija i zabrane karata se ne proveravaju.'],
-  ['Sideboard cards are validated but are not used in this single-game match.', 'Karte u rezervi se proveravaju, ali se ne koriste u ovoj pojedinačnoj partiji.'],
+  ['Sideboard cards are available between games in a best-of-three series.', 'Karte iz rezerve možeš zamijeniti između partija u seriji na dvije pobjede.'],
   ['leader', 'vođa'], ['base', 'baza'], ['deck', 'glavni špil'], ['sideboard', 'rezerva'],
 ];
 

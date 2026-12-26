@@ -50,7 +50,27 @@ tokena koju adapter ponovno validira.
 | --- | --- | --- |
 | `easy` | Cadet / Kadet | Procjenjuje pojedinačne napade i razmjene. U borbi i zaštiti Sentinelom ne zbraja više napada u završnu sekvencu ili obranu baze i ne vrednuje otvaranje arene za ostale napadače. Više varira prioritete među akcijama. |
 | `normal` | Commander / Zapovjednik | Uspoređuje razvoj ploče i taktičke razmjene; procjenjuje zajednički pritisak spremnih jedinica i uklanjanje prijetnje koja prekida završni napad. |
-| `hard` | Grand Admiral / Veliki admiral | Dodaje približnu procjenu korištenja ostatka resursa i mogućeg odgovora jedne spremne protivničke jedinice. |
+| `hard` | Grand Admiral / Veliki admiral | Traži završni niz do tri vlastite akcije s protivničkim odgovorima. Za sljedeće poteze uspoređuje stvarne ponuđene cijene i raspoložive resurse i kredite. |
+
+### Planiranje završnice
+
+`server/bot-planner.cjs` prima sažetak vidljivih jedinica i baza te trenutno
+dozvoljenih napada i jednostavnih događaja koji nanose štetu. Veliki admiral
+prvo provjerava može li pobijediti jednom akcijom, zatim s dvije ili tri.
+Između dviju svojih akcija provjerava što se događa ako protivnik propusti
+potez ili napadne bilo kojom spremnom jedinicom. Nakon svakog takvog odgovora
+mora postojati barem jedan nastavak koji ruši protivničku bazu. Primjerice,
+ranjiva jedinica može napasti prva kako je protivnik ne bi uklonio prije napada.
+Kad protivnik završi rundu, preostale akcije mogu se povezati bez odgovora.
+
+Procjena prati iscrpljivanje, štetu u oba smjera, štitove, arene, Sentinel,
+Saboteur, Restore, Raid i Overwhelm. Jednostavni događaji troše isti raspoloživi
+budžet i svaka se fizička karta može upotrijebiti samo jednom u nizu. Pretraga
+ne predviđa skrivene karte, složene okidače ili kasnije promjene cijena.
+Najviše 1.800 koraka pretrage po odluci zadržava determinističko ponašanje
+pri ponovnom učitavanju. Ako ne nađe završni niz, bot koristi redovnu procjenu.
+Pamti prvi cilj, provjerava nudi li ga engine i ponovno procjenjuje ploču
+na svakom novom potezu.
 
 Kadet i dalje prepoznaje izravan završni napad, uklanja jedinicu koja sama može
 odmah poraziti njegovu bazu te može odigrati Sentinel protiv takve prijetnje.

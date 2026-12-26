@@ -56,7 +56,13 @@ export interface PublicDamageEvent {
   sourceCard?: Card; sourceCards?: Card[]; targetCard: Card; isIndirect?: boolean;
   attack?: { id: string; attacker: Card; defender?: Card; defenders: Card[] };
 }
-export interface GameView {
+export interface SeriesCard { id: string; count: number; name: string; cost?: number }
+export interface MatchDetails {
+  playerDeckId?: string; playerDeckName?: string; opponentDeckId?: string; opponentDeckName?: string;
+  matchFormat?: 'Single' | 'BO3' | 'Draft' | 'Sealed';
+}
+export interface GameView extends MatchDetails {
+  series?: { id: string; gameNumber: number; results: ('win' | 'loss' | 'draw')[]; wins: number; losses: number; done: boolean; main?: SeriesCard[]; reserve?: SeriesCard[] };
   id: string; sessionToken?: string; version: number; phase: string; round: number; initiativePlayerId?: string; initiativeClaimed?: boolean;
   winnerIds: string[]; viewerId: string; players: { human: Player; bot: Player }; prompt: Prompt;
   legalActions: GameAction[]; log: (LogEntry | string)[]; botReason?: string; botThinking?: BotThinking;
@@ -72,6 +78,8 @@ export interface GameView {
 }
 
 export interface CustomDeckRecipe {
+  format?: 'Draft' | 'Sealed';
+  pool?: {id:string; count:number}[];
   custom: true;
   id: string;
   name: string;

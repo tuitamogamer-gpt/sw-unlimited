@@ -96,6 +96,9 @@ isolated build and three Jasmine workers.
 
 ## Remaining upstream coverage gaps
 
+The results below describe the original audit. The [December follow-up](upstream-patches.md#card-interactions-checked-on-26-december-2026)
+enabled the Latts Razzi, Oppo Rancisis and Migrate scenarios.
+
 Eight card cases were already disabled with `xit` in the vendored suite; the
 ninth is an intentionally disabled debugger/performance suite. These scenarios
 were not established as passing by this run:

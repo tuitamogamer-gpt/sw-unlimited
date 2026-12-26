@@ -13,7 +13,7 @@ const CHECK_ONLY = process.argv.includes('--check');
 const write = (file, value) => {
   const expected = JSON.stringify(value, null, 2) + '\n';
   if (CHECK_ONLY) {
-    if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== expected) throw new Error(`Generated artifact is stale: ${path.relative(ROOT, file)}. Run node scripts/sync-card-catalog.cjs`);
+    if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') !== expected) throw new Error(`Generated artifact is stale: ${path.relative(ROOT, file)}. Run node scripts/sync-card-catalog.cjs`);
   } else fs.writeFileSync(file, expected);
 };
 const codeOf = (set, number) => `${String(set).toUpperCase()}_${String(number).padStart(3, '0')}`;
@@ -22,7 +22,7 @@ const apiTypes = (card) => String(card.Type || '').toLowerCase().split(/\s+/).fi
 const identityKey = (name, subtitle, types) => `${nameKey(name)}|${types.includes('base') ? '' : nameKey(subtitle)}|${[...types].sort().join(',')}`;
 const apiKey = (card) => identityKey(card.Name, card.Subtitle, apiTypes(card));
 const asOfFlag = process.argv.indexOf('--as-of');
-const AS_OF = asOfFlag >= 0 ? process.argv[asOfFlag + 1] : '2026-10-08';
+const AS_OF = asOfFlag >= 0 ? process.argv[asOfFlag + 1] : '2026-12-26';
 if (!/^\d{4}-\d{2}-\d{2}$/.test(AS_OF)) throw new Error('--as-of must be YYYY-MM-DD');
 if (process.argv.includes('--refresh')) {
   const result = spawnSync('python', [path.join(__dirname, 'fetch-card-api.py')], { stdio: 'inherit' });
@@ -64,6 +64,34 @@ for (const set of setMetadata) {
   snapshots.push({ set: set.setId, url: `https://api.swu-db.com/cards/${set.setId.toLowerCase()}`, count: response.data.length, sha256: createHash('sha256').update(raw).digest('hex') });
   for (const card of response.data) allPrintings.push({ ...card, code: codeOf(card.Set, card.Number) });
 }
+// Supplement the partial snapshot with identifiers. Only supplied, verified
+// native definitions can confer game support, even for released products.
+const reprints = new Map();
+const reprintIds = new Map();
+const printingTargets = new Map();
+const printingIndex = read(path.join(DATA, 'ic27-index.json'));
+const existing = new Map(allPrintings.map(p => [p.code, p]));
+for (const item of printingIndex.entries) {
+  const normal = codeOf('IC27', item.number);
+  if (item.known) {
+    const original = existing.get(item.known);
+    const id = engineMap[item.known] || (original?.Type === 'Token Upgrade' && original.cid);
+    if (!byEngineId.has(id)) throw new Error('Missing reprint reference ' + item.known);
+    reprintIds.set(normal, id);
+    reprints.set(normal, item.known);
+  }
+  for (const { number, id, variant } of item.variants) {
+    const code = codeOf('IC27', number);
+    printingTargets.set(code, normal);
+    const old = existing.get(code);
+    if (old) {
+      if (old.cid && old.cid !== id) throw new Error('Changed printing ID ' + code);
+      old.cid = id;
+    } else {
+      allPrintings.push({ Set: 'IC27', Number: number, code, cid: id, Type: item.type, VariantType: variant, indexOnly: true });
+    }
+  }
+}
 const allNormals = allPrintings.filter(c => c.VariantType === 'Normal' && setByCode.get(c.Set)?.isBaseSet);
 const normalsByCode = new Map(allNormals.map(c => [c.code, c]));
 const aliasesByIdentityKey = new Map();
@@ -77,6 +105,9 @@ for (const definition of definitions) addIdentityKey(identityKey(definition.titl
 // set code anchors the API spelling to the verified engine identity.
 for (const printing of allNormals) addIdentityKey(apiKey(printing), engineMap[printing.code] || (byEngineId.has(printing.cid) ? printing.cid : null));
 function matchEngine(printing) {
+  const known = reprints.get(printing.code);
+  if (known && !engineMap[printing.code]) return { id: reprintIds.get(printing.code), method: 'verified-reprint' };
+  if (printing.indexOnly && !engineMap[printing.code]) return { id: null, method: 'index-only' };
   const override = reviewedAliases.get(printing.code);
   if (override) {
     if (printing.cid !== override.expectedApiId || !engineMap[override.targetCode]) throw new Error(`Reviewed promo alias changed: ${printing.code}`);
@@ -116,11 +147,11 @@ for (const code of [...normalCodes].sort()) {
     arena: definition?.arena || api?.Arenas?.[0]?.toLowerCase() || null, unique: definition?.unique ?? !!api?.Unique,
     image: api?.FrontArt || null, backImage: api?.BackArt || null, aliases: [code], idAliases: [api?.cid, definition?.id].filter(Boolean), printings: [],
     engineSupported, engineStatus: status, nativeImplemented, implementationType: nativeImplemented ? (registry.has(definition.id) ? 'scripted' : 'generic') : status,
-    dataCompleteness, source: api ? 'swu-db-and-engine' : 'engine', identityMatch: match.method,
+    dataCompleteness, source: api?.indexOnly ? 'printing-index' : api ? 'swu-db-and-engine' : 'engine', identityMatch: match.method,
     deckEligible: !types.includes('token') && ['base','leader','unit','event','upgrade'].some(t => types.includes(t)) && !!engineCode,
     ...releaseInfo(set),
   };
-  if (api && definition && (nameKey(api.Name) !== nameKey(definition.title) || (!types.includes('base') && nameKey(api.Subtitle) !== nameKey(definition.subtitle)))) {
+  if (api && !api.indexOnly && definition && (nameKey(api.Name) !== nameKey(definition.title) || (!types.includes('base') && nameKey(api.Subtitle) !== nameKey(definition.subtitle)))) {
     row.apiName = api.Name; row.apiSubtitle = api.Subtitle || '';
   }
   rows.push(row);
@@ -140,13 +171,13 @@ function assignAlias(target, alias, row, kind) {
   if (target[alias] && target[alias].engineId !== row.engineId) { conflicts.push({ kind, alias, previous: target[alias].engineId, incoming: row.engineId }); return; }
   target[alias] ||= aliasEntry(row);
 }
-for (const row of rows) { assignAlias(byCode, row.code, row, 'code'); for (const id of row.idAliases) assignAlias(byId, id, row, 'id'); }
+for (const row of [...rows].sort((a,b) => Number(reprints.has(a.code)) - Number(reprints.has(b.code)))) { assignAlias(byCode, row.code, row, 'code'); for (const id of row.idAliases) assignAlias(byId, id, row, 'id'); }
 for (const printing of allPrintings) {
   if (printing.FrontArt) { images[printing.code] = printing.FrontArt; images[`${printing.Set}_${printing.Number}`] = printing.FrontArt; }
   if (printing.BackArt) backImages[printing.code] = printing.BackArt;
   const match = matchEngine(printing);
   const candidates = rowsByEngineId.get(match.id) || [];
-  const row = byRowCode.get(printing.code) || candidates.find(r => r.set === printing.Set) || candidates.find(r => !r.preview) || candidates[0];
+  const row = byRowCode.get(printingTargets.get(printing.code) || printing.code) || candidates.find(r => r.set === printing.Set) || candidates.find(r => !r.preview && !reprints.has(r.code)) || candidates[0];
   if (!row) {
     unresolvedPrintings.push({ code: printing.code, id: printing.cid || null, name: printing.Name, subtitle: printing.Subtitle || '', type: printing.Type, variant: printing.VariantType, image: printing.FrontArt || null, reason: match.method });
     continue;
@@ -159,6 +190,14 @@ for (const printing of allPrintings) {
   assignAlias(byCode, printing.code, row, 'code');
   assignAlias(byCode, `${printing.Set}_${printing.Number}`, row, 'code');
   assignAlias(byId, printing.cid, row, 'id');
+}
+for (const [code, source] of reprints) {
+  const row = byRowCode.get(code);
+  const original = byRowCode.get(source);
+  if (!original?.engineSupported || original.engineId !== row.engineId) throw new Error('Invalid reprint ' + code);
+  row.reprintOf = source;
+  row.image ||= original.image;
+  row.backImage ||= original.backImage;
 }
 for (const row of rows) { row.aliases = [...new Set(row.aliases)].sort(); row.idAliases = [...new Set(row.idAliases)].sort(); }
 const countRows = (list) => ({ total: list.length, implemented: list.filter(r => r.engineSupported).length, missing: list.filter(r => !r.engineSupported).length });

@@ -1,21 +1,21 @@
 # Full card inventory, aliases and engine coverage
 
-The catalog is reproducible from the checked-in API snapshots and the pinned Forceteki build. Its research cutoff is **2026-10-08**. Importing a card record does not implement its rules.
+The catalog is reproducible from the checked-in API snapshots and the pinned Forceteki build. Its inventory cutoff is **2026-12-26**. The original API responses are dated 2026-10-08. Importing a card record does not implement its rules.
 
 ## Current scope
 
 | Count | Meaning |
 | --- | --- |
 | 51 | Sets advertised by `https://api.swu-db.com/sets`, including promo products |
-| 10,157 | Actual API printing records downloaded across those sets |
-| 2,600 | Normal set-code records in the browser, including reprints and tokens |
-| 2,579 | Browser records with complete engine data and implemented rules |
-| 21 | Provisional IC27 records unavailable for games |
+| 10,716 | Indexed printing records including 559 new IC27 identifiers |
+| 2,775 | Normal set-code records in the browser, including reprints and tokens |
+| 2,673 | Browser records with complete engine data and implemented rules |
+| 102 | Unavailable IC27 numbers, including 21 provisional definitions |
 | 2,479 | Distinct engine identities, counted once across all reprints |
 | 2,458 | Distinct identities with complete data and implemented rules, including tokens |
 | 2,071 | Registered card implementation classes |
 | 408 | Engine identities handled by generic keyword/vanilla behavior |
-| 10,845 | Accepted card-code aliases, including unpadded and alternate-art codes |
+| 11,392 | Accepted card-code aliases, including unpadded and alternate-art codes |
 
 The browser has one entry for each normal set-code printing; cosmetic foil, hyperspace, showcase and promo versions attach to that entry as aliases and `printings`. Reprints across expansions remain separate browser entries, but their `engineId` is identical. The deck importer must count copies by `engineId`, not by the supplied printing code. Tokens are present for reference with `deckEligible:false`.
 
@@ -23,9 +23,17 @@ The browser has one entry for each normal set-code printing; cosmetic foil, hype
 
 All 51 advertised endpoints were fetched. The `SOROPJ` endpoint currently returns zero records despite advertising two; that source limitation is preserved in the snapshot report. A downloaded inventory cannot prove the API has every published promotional printing.
 
-## Release and preview distinctions
+## Release and data availability
 
-The source set catalog lists Homeworlds (`HMW`) for **2026-10-09** and Icons 2027 (`IC27`) for **2026-11-20**, both after this inventory's cutoff. Every row and set has separate `releaseStatus`, `releaseDate`, and `preview` fields. HMW has complete installed engine definitions and is available as explicitly labeled preview data. Availability does not assert tournament legality or a completed official release.
+Homeworlds and Icons 2027 are released. All 277 Homeworlds rows have engine coverage.
+[Icons 2027](https://www.starwarsunlimited.com/products/icons-2027-edition)
+has [194 numbered cards](https://www.starwarsunlimited.com/news/unlimited-icons)
+and two token entries. The index links 92 reprints and two tokens to
+verified existing definitions. It stores the [printing codes](https://api.swu-db.com/cards/ic27)
+and identifiers without importing new illustrations or rules. The original
+October snapshot contains nine IC27 images. A linked reprint can display
+the earlier card's image. Unmapped entries remain unavailable. Their set
+numbers remain searchable, even if a title has not been supplied.
 
 IC27 contains **21 synthetic engine IDs**, including **19 definitions with mock rules text**. All 21 are `engineSupported:false`, `engineStatus:'missing-data'`, and `dataCompleteness:'provisional'`, even though the compiled native registry recognizes them. Nine have a real API image; missing preview pictures remain null. They can be browsed but must be rejected for game creation. Synthetic identities and mock text are never replaced with guessed card rules.
 
@@ -57,7 +65,7 @@ The starter importer also reads every available snapshot when rebuilding image m
 - `data/card-aliases.json`: `byCode` and `byId` lookups. Values have `{code,engineCode,engineId,engineSupported,deckEligible}`. `engineCode` is a real key accepted by native `Deck`; arbitrary image/foil/promo codes must be normalized through this map first.
 - `data/card-coverage.json`: API snapshot SHA-256 hashes, counts, unavailable rows, unresolved printing records and alias conflicts.
 - `data/card-alias-overrides.json`: small reviewed exceptions with evidence URLs and expected source identity, applied before generic identity matching.
-- `data/card-api/*.json`: all 51 original set responses and the original set catalog.
+- `data/card-api/*.json`: all 51 original set responses and the original set catalog. The IC27 supplement in `data/ic27-index.json` covers 568 variants. Run `npm run cards:index-reprints` to check current identifiers before rebuilding.
 - `data/card-images.json`, `data/card-back-images.json`: exact URLs returned by the API, including every downloaded printing. No URL is synthesized for a missing picture.
 
 Normal rows expose `code`, canonical `id`/`engineId`, `engineCode`, `internalName`, name/subtitle, types, aspects, traits, keywords, stats, rules text, image URLs, `aliases`, `idAliases`, and printing details. The engine's fields are authoritative when API spelling or preview text differs; original divergent API names are retained in `apiName`/`apiSubtitle`.

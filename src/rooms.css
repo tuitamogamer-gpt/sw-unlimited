@@ -1,0 +1,22 @@
+.room-panel, .room-panel form { display:grid; gap:16px; min-width:0 }
+.room-panel p { margin:0; color:var(--text-soft); font-size:15px; line-height:1.45 }
+.room-panel small { color:var(--muted); font-size:13px }
+.room-panel label { display:grid; gap:6px; min-width:0; color:var(--ivory); font-weight:600 }
+.room-panel input, .room-panel select {
+  min-width:0; width:100%; min-height:46px; border:1px solid var(--line-strong);
+  background:#0b1420; color:var(--ivory); border-radius:var(--radius-control); padding:8px 12px;
+  font:500 16px var(--sans);
+}
+.room-panel input { font:600 18px var(--condensed); letter-spacing:.13em }
+.room-tabs { display:grid; grid-template-columns:1fr 1fr; padding:4px; border-radius:8px; background:var(--bg) }
+.room-tabs button { padding:11px 8px; border-radius:5px; color:var(--text-soft); font-weight:600 }
+.room-tabs button[aria-pressed="true"] { background:var(--panel-raised); color:var(--gold-bright); box-shadow:inset 0 0 0 1px #d9b77245 }
+.room-code { display:flex; min-width:0; gap:10px; flex-wrap:wrap }
+.room-code input { flex:1 0 min(100%,215px); text-align:center; font-size:22px; color:var(--gold-bright) }
+.room-code button { flex:1 }
+.room-status, .room-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+.room-status { font-size:17px; color:var(--cyan); font-weight:600 }
+.room-actions { justify-content:space-between; border-top:1px solid var(--line); padding-top:12px }
+.room-panel .room-error, .room-panel .room-leave { color:#ffaaa2 }
+.room-panel .room-error { background:#b839361c; border:1px solid #d9666240; padding:10px; border-radius:6px }
+.room-panel .text-button { min-height:40px }

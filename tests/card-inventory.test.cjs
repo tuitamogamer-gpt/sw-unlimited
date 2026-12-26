@@ -41,15 +41,32 @@ test('foil, promo and reprinted identifiers resolve to the same canonical game i
 });
 
 test('placeholder IC27 definitions are unavailable independently of compiled scripts', () => {
-  const provisional = catalog.cards.filter(card => card.set === 'IC27');
+  const provisional = catalog.cards.filter(card => card.set === 'IC27' && card.dataCompleteness === 'provisional');
   assert.ok(provisional.length > 0);
   for (const card of provisional) {
-    assert.equal(card.preview, true);
+    assert.equal(card.preview, false);
     assert.equal(card.dataCompleteness, 'provisional');
     assert.equal(card.engineSupported, false);
     assert.equal(card.engineStatus, 'missing-data');
   }
-  assert.ok(catalog.cards.some(card => card.set === 'HMW' && card.preview && card.engineSupported));
+  assert.ok(catalog.cards.some(card => card.set === 'HMW' && !card.preview && card.engineSupported));
+});
+
+test('released IC27 numbers resolve only to verified existing identities or stay unavailable', () => {
+  const cards = catalog.cards.filter(card => card.set === 'IC27');
+  assert.equal(cards.length, 196);
+  assert.equal(cards.filter(c => c.types.includes('token')).length, 2);
+  assert.equal(cards.flatMap(c => c.printings).length, 568);
+  assert.ok(cards.some(c => c.engineSupported));
+  for (const card of cards) {
+    assert.equal(card.preview, false);
+    if (card.engineSupported) assert.equal(aliases.byCode[card.reprintOf].engineId, card.engineId);
+    else assert.equal(card.engineStatus, 'missing-data');
+    for (const print of card.printings) {
+      assert.equal(aliases.byCode[print.code].code, card.code);
+      assert.equal(aliases.byId[print.id].engineSupported, card.engineSupported);
+    }
+  }
 });
 
 test('tokens remain browseable but cannot normalize into main-deck game cards', () => {

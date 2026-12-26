@@ -273,7 +273,7 @@ describe('Oppo Rancisis, Ancient Councilor', function() {
             expect(context.player2).toBeActivePlayer();
         });
 
-        xit('Oppo and Clone should not get Restore off of each other', async function () {
+        it('Oppo and Clone should not get Restore off of each other', async function () {
             await contextRef.setupTestAsync({
                 phase: 'action',
                 player1: {

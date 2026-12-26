@@ -28,7 +28,7 @@ if (import.meta.env.DEV) {
       decks: visible('.deck-tile').length,
     };
     const buttons = visible('button:enabled').filter(button => dialog ? dialog.contains(button)
-      : button.matches('.hero-actions button,.prompt-panel button,.playback-controls button,.training-next,.training-exit'));
+      : button.matches('.hero-actions button,.mode-switcher button,.prompt-panel button,.playback-controls button,.training-next,.training-exit'));
     return JSON.stringify({ mode: game ? 'battle' : 'lobby', ...board,
       dialog: dialog?.getAttribute('aria-label'), coordinates: 'CSS px, top left origin, x right, y down',
       buttons: buttons.map(button => {

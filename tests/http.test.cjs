@@ -32,7 +32,7 @@ test('HTTP checkpoints resume on fresh workers and reject unauthorized or stale 
   try {
     const catalog = await first.request('/api/decks');
     assert.equal(catalog.status, 200, 'The exported app initializes its catalog without start().');
-    assert.equal(catalog.data.decks.length, 18);
+    assert.equal(catalog.data.decks.length, 20);
     assert.ok(catalog.data.decks.every(deck => deck.supported));
     const created = await first.request('/api/games', {
       deckId: catalog.data.decks[0].id, opponentDeckId: catalog.data.decks[1].id, difficulty: 'normal',

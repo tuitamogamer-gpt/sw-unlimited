@@ -159,6 +159,13 @@ test('published catalog support flags agree with the complete native registry, i
   let unavailablePreview = 0;
   for (const entry of catalog.cards) {
     const data = byId.get(entry.engineId);
+    if (entry.dataCompleteness === 'missing') {
+      assert.equal(entry.engineId, null);
+      assert.equal(entry.engineSupported, false);
+      assert.equal(entry.deckEligible, false);
+      assert.equal(entry.source, 'printing-index');
+      continue;
+    }
     assert.ok(data, `${entry.code} resolves to actual engine data.`);
     const native = !overrideNotImplementedCards.has(data.id) && (cards.has(data.id) || !Card.checkHasNonKeywordAbilityText(data));
     assert.equal(entry.nativeImplemented, native, `${entry.code} implementation status matches the engine.`);

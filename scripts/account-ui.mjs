@@ -208,7 +208,7 @@ try {
   await page.goto(origin, { waitUntil: 'networkidle' });
   report.asset = await page.locator('script[type="module"][src]').getAttribute('src');
   assert.deepEqual((await account()).user, null);
-  assert.equal(await page.locator('.deck-tile').count(), 18);
+  assert.equal(await page.locator('.deck-tile').count(), 20);
   await fits('Guest lobby 375×667');
   await openAccount();
   assert.ok(await action('guest').isVisible());
@@ -247,7 +247,7 @@ try {
   try {
     await page.reload({ waitUntil: 'networkidle' });
     await page.locator('[data-account-trigger][aria-label="Open account"]:visible').waitFor();
-    await page.waitForFunction(() => document.querySelectorAll('.deck-tile').length === 18);
+    await page.waitForFunction(() => document.querySelectorAll('.deck-tile').length === 20);
     assert.equal((await account()).user?.id, userA.id);
     assert.equal(signedInBootCatalogRequests, 1, 'A signed-in document boot must fetch the public deck catalog only once across the guest-to-owner remount.');
     report.signedInBootCatalogRequests = signedInBootCatalogRequests;

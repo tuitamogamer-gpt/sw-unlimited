@@ -1,0 +1,4115 @@
+{
+  "url": "https://api.swu-db.com/cards/ic27",
+  "entries": [
+    {
+      "number": "001",
+      "type": "Leader",
+      "variants": [
+        {
+          "number": "001",
+          "id": "5222380842",
+          "variant": "Normal"
+        },
+        {
+          "number": "195",
+          "id": "3539638163",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "559",
+          "id": "6963590817",
+          "variant": "Showcase"
+        }
+      ]
+    },
+    {
+      "number": "002",
+      "type": "Leader",
+      "variants": [
+        {
+          "number": "002",
+          "id": "9168764334",
+          "variant": "Normal"
+        },
+        {
+          "number": "196",
+          "id": "3801406621",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "560",
+          "id": "6590030661",
+          "variant": "Showcase"
+        }
+      ]
+    },
+    {
+      "number": "003",
+      "type": "Leader",
+      "variants": [
+        {
+          "number": "003",
+          "id": "4299826378",
+          "variant": "Normal"
+        },
+        {
+          "number": "197",
+          "id": "3088509644",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "561",
+          "id": "0193824319",
+          "variant": "Showcase"
+        }
+      ]
+    },
+    {
+      "number": "004",
+      "type": "Leader",
+      "variants": [
+        {
+          "number": "004",
+          "id": "5193918770",
+          "variant": "Normal"
+        },
+        {
+          "number": "198",
+          "id": "9519749231",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "562",
+          "id": "6131342630",
+          "variant": "Showcase"
+        }
+      ]
+    },
+    {
+      "number": "005",
+      "type": "Leader",
+      "variants": [
+        {
+          "number": "005",
+          "id": "1806895869",
+          "variant": "Normal"
+        },
+        {
+          "number": "199",
+          "id": "2875953476",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "563",
+          "id": "8535995874",
+          "variant": "Showcase"
+        }
+      ]
+    },
+    {
+      "number": "006",
+      "type": "Leader",
+      "variants": [
+        {
+          "number": "006",
+          "id": "9304999994",
+          "variant": "Normal"
+        },
+        {
+          "number": "200",
+          "id": "4239011936",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "564",
+          "id": "8520354242",
+          "variant": "Showcase"
+        }
+      ]
+    },
+    {
+      "number": "007",
+      "type": "Leader",
+      "variants": [
+        {
+          "number": "007",
+          "id": "4854582613",
+          "variant": "Normal"
+        },
+        {
+          "number": "201",
+          "id": "4671107920",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "565",
+          "id": "5683849170",
+          "variant": "Showcase"
+        }
+      ]
+    },
+    {
+      "number": "008",
+      "type": "Leader",
+      "variants": [
+        {
+          "number": "008",
+          "id": "9505461983",
+          "variant": "Normal"
+        },
+        {
+          "number": "202",
+          "id": "1248323798",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "566",
+          "id": "0371862005",
+          "variant": "Showcase"
+        }
+      ]
+    },
+    {
+      "number": "009",
+      "type": "Base",
+      "known": "JTL_019",
+      "variants": [
+        {
+          "number": "009",
+          "id": "4190517999",
+          "variant": "Normal"
+        }
+      ]
+    },
+    {
+      "number": "010",
+      "type": "Base",
+      "known": "SOR_024",
+      "variants": [
+        {
+          "number": "010",
+          "id": "8762863430",
+          "variant": "Normal"
+        }
+      ]
+    },
+    {
+      "number": "011",
+      "type": "Base",
+      "known": "TWI_026",
+      "variants": [
+        {
+          "number": "011",
+          "id": "0098910510",
+          "variant": "Normal"
+        }
+      ]
+    },
+    {
+      "number": "012",
+      "type": "Base",
+      "known": "JTL_030",
+      "variants": [
+        {
+          "number": "012",
+          "id": "8699414647",
+          "variant": "Normal"
+        }
+      ]
+    },
+    {
+      "number": "013",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "013",
+          "id": "1027393252",
+          "variant": "Normal"
+        },
+        {
+          "number": "203",
+          "id": "0175305080",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "381",
+          "id": "2616582263",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "014",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "014",
+          "id": "9423640680",
+          "variant": "Normal"
+        },
+        {
+          "number": "204",
+          "id": "6087159614",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "382",
+          "id": "3591434763",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "015",
+      "type": "Unit",
+      "known": "JTL_033",
+      "variants": [
+        {
+          "number": "015",
+          "id": "4081687314",
+          "variant": "Normal"
+        },
+        {
+          "number": "205",
+          "id": "9502257020",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "383",
+          "id": "4560551638",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "016",
+      "type": "Unit",
+      "known": "TWI_031",
+      "variants": [
+        {
+          "number": "016",
+          "id": "7521702010",
+          "variant": "Normal"
+        },
+        {
+          "number": "206",
+          "id": "3457700682",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "384",
+          "id": "6489918435",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "017",
+      "type": "Unit",
+      "known": "SOR_033",
+      "variants": [
+        {
+          "number": "017",
+          "id": "6282527090",
+          "variant": "Normal"
+        }
+      ]
+    },
+    {
+      "number": "018",
+      "type": "Unit",
+      "known": "LOF_032",
+      "variants": [
+        {
+          "number": "018",
+          "id": "8063006595",
+          "variant": "Normal"
+        },
+        {
+          "number": "207",
+          "id": "2923105507",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "385",
+          "id": "0127614001",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "019",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "019",
+          "id": "6445430167",
+          "variant": "Normal"
+        },
+        {
+          "number": "208",
+          "id": "8592703724",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "386",
+          "id": "7469047130",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "020",
+      "type": "Unit",
+      "known": "IBH_060",
+      "variants": [
+        {
+          "number": "020",
+          "id": "9784707688",
+          "variant": "Normal"
+        },
+        {
+          "number": "209",
+          "id": "3994911161",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "387",
+          "id": "7837334170",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "021",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "021",
+          "id": "6610690494",
+          "variant": "Normal"
+        },
+        {
+          "number": "210",
+          "id": "6471548460",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "388",
+          "id": "9912876127",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "022",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "022",
+          "id": "2284519061",
+          "variant": "Normal"
+        },
+        {
+          "number": "211",
+          "id": "5766717875",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "389",
+          "id": "8969994161",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "023",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "023",
+          "id": "0001065356",
+          "variant": "Normal"
+        },
+        {
+          "number": "212",
+          "id": "1315838156",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "390",
+          "id": "0126242753",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "024",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "024",
+          "id": "3850988543",
+          "variant": "Normal"
+        },
+        {
+          "number": "213",
+          "id": "0162388708",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "391",
+          "id": "8082053393",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "025",
+      "type": "Unit",
+      "known": "IBH_099",
+      "variants": [
+        {
+          "number": "025",
+          "id": "8223192715",
+          "variant": "Normal"
+        },
+        {
+          "number": "214",
+          "id": "5974143782",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "392",
+          "id": "6537508963",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "026",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "026",
+          "id": "4502531237",
+          "variant": "Normal"
+        },
+        {
+          "number": "215",
+          "id": "5352441819",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "393",
+          "id": "0448157504",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "027",
+      "type": "Unit",
+      "known": "SOR_039",
+      "variants": [
+        {
+          "number": "027",
+          "id": "4901911688",
+          "variant": "Normal"
+        },
+        {
+          "number": "216",
+          "id": "5951799926",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "394",
+          "id": "1745903876",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "028",
+      "type": "Unit",
+      "known": "IBH_072",
+      "variants": [
+        {
+          "number": "028",
+          "id": "4059807389",
+          "variant": "Normal"
+        },
+        {
+          "number": "217",
+          "id": "8262009039",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "395",
+          "id": "2535054358",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "029",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "029",
+          "id": "0013137056",
+          "variant": "Normal"
+        },
+        {
+          "number": "218",
+          "id": "4219656919",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "396",
+          "id": "2522416941",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "030",
+      "type": "Event",
+      "known": "TWI_041",
+      "variants": [
+        {
+          "number": "030",
+          "id": "8534827800",
+          "variant": "Normal"
+        },
+        {
+          "number": "219",
+          "id": "6700113070",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "397",
+          "id": "5655277634",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "031",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "031",
+          "id": "7360388305",
+          "variant": "Normal"
+        },
+        {
+          "number": "220",
+          "id": "7623779852",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "398",
+          "id": "4074891822",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "032",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "032",
+          "id": "5724294131",
+          "variant": "Normal"
+        },
+        {
+          "number": "221",
+          "id": "8769105641",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "399",
+          "id": "7195742019",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "033",
+      "type": "Unit",
+      "known": "SHD_040",
+      "variants": [
+        {
+          "number": "033",
+          "id": "3653144526",
+          "variant": "Normal"
+        },
+        {
+          "number": "222",
+          "id": "2465045522",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "400",
+          "id": "7802789101",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "034",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "034",
+          "id": "6216319341",
+          "variant": "Normal"
+        },
+        {
+          "number": "223",
+          "id": "2605215681",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "401",
+          "id": "4496981883",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "035",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "035",
+          "id": "6032765584",
+          "variant": "Normal"
+        },
+        {
+          "number": "224",
+          "id": "7861258120",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "402",
+          "id": "0097608297",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "036",
+      "type": "Unit",
+      "known": "SHD_042",
+      "variants": [
+        {
+          "number": "036",
+          "id": "4612155016",
+          "variant": "Normal"
+        },
+        {
+          "number": "225",
+          "id": "7029012352",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "403",
+          "id": "0249081518",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "037",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "037",
+          "id": "9947579372",
+          "variant": "Normal"
+        },
+        {
+          "number": "226",
+          "id": "6396690108",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "404",
+          "id": "6554392544",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "038",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "038",
+          "id": "1700178112",
+          "variant": "Normal"
+        },
+        {
+          "number": "227",
+          "id": "1012200973",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "405",
+          "id": "1858118404",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "039",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "039",
+          "id": "5141629783",
+          "variant": "Normal"
+        },
+        {
+          "number": "228",
+          "id": "3848563019",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "406",
+          "id": "6624792481",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "040",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "040",
+          "id": "9201483058",
+          "variant": "Normal"
+        },
+        {
+          "number": "229",
+          "id": "3294024619",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "407",
+          "id": "1182443094",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "041",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "041",
+          "id": "0382017405",
+          "variant": "Normal"
+        },
+        {
+          "number": "230",
+          "id": "3488895945",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "408",
+          "id": "1369508778",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "042",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "042",
+          "id": "5262885755",
+          "variant": "Normal"
+        },
+        {
+          "number": "231",
+          "id": "5119459259",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "409",
+          "id": "8090218753",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "043",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "043",
+          "id": "3727912584",
+          "variant": "Normal"
+        },
+        {
+          "number": "232",
+          "id": "7681696124",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "410",
+          "id": "0569905657",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "044",
+      "type": "Event",
+      "known": "TWI_052",
+      "variants": [
+        {
+          "number": "044",
+          "id": "5077204015",
+          "variant": "Normal"
+        },
+        {
+          "number": "233",
+          "id": "8105670758",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "411",
+          "id": "4023576357",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "045",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "045",
+          "id": "6888483740",
+          "variant": "Normal"
+        },
+        {
+          "number": "234",
+          "id": "1732566844",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "412",
+          "id": "8669554136",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "046",
+      "type": "Event",
+      "variants": [
+        {
+          "number": "046",
+          "id": "1949461850",
+          "variant": "Normal"
+        },
+        {
+          "number": "235",
+          "id": "9593844431",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "413",
+          "id": "2208274014",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "047",
+      "type": "Unit",
+      "known": "SHD_055",
+      "variants": [
+        {
+          "number": "047",
+          "id": "0181796972",
+          "variant": "Normal"
+        },
+        {
+          "number": "236",
+          "id": "0271409690",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "414",
+          "id": "1297494459",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "048",
+      "type": "Unit",
+      "known": "JTL_060",
+      "variants": [
+        {
+          "number": "048",
+          "id": "9573986327",
+          "variant": "Normal"
+        },
+        {
+          "number": "237",
+          "id": "9671064307",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "415",
+          "id": "0919133800",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "049",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "049",
+          "id": "6667477538",
+          "variant": "Normal"
+        },
+        {
+          "number": "238",
+          "id": "1393847623",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "416",
+          "id": "1283606695",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "050",
+      "type": "Unit",
+      "known": "SEC_063",
+      "variants": [
+        {
+          "number": "050",
+          "id": "5321974082",
+          "variant": "Normal"
+        },
+        {
+          "number": "239",
+          "id": "6964115851",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "417",
+          "id": "2607467624",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "051",
+      "type": "Unit",
+      "known": "JTL_069",
+      "variants": [
+        {
+          "number": "051",
+          "id": "1648703603",
+          "variant": "Normal"
+        },
+        {
+          "number": "240",
+          "id": "1740540581",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "418",
+          "id": "2923095656",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "052",
+      "type": "Upgrade",
+      "known": "SOR_069",
+      "variants": [
+        {
+          "number": "052",
+          "id": "2423559680",
+          "variant": "Normal"
+        },
+        {
+          "number": "241",
+          "id": "5178733968",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "419",
+          "id": "2886964261",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "053",
+      "type": "Upgrade",
+      "known": "SEC_071",
+      "variants": [
+        {
+          "number": "053",
+          "id": "0247885995",
+          "variant": "Normal"
+        },
+        {
+          "number": "242",
+          "id": "0002599513",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "420",
+          "id": "6987757145",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "054",
+      "type": "Event",
+      "known": "SOR_073",
+      "variants": [
+        {
+          "number": "054",
+          "id": "6126414694",
+          "variant": "Normal"
+        },
+        {
+          "number": "243",
+          "id": "7752832533",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "421",
+          "id": "1966688938",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "055",
+      "type": "Event",
+      "known": "LAW_130",
+      "variants": [
+        {
+          "number": "055",
+          "id": "6382982090",
+          "variant": "Normal"
+        },
+        {
+          "number": "244",
+          "id": "2902123365",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "422",
+          "id": "2690048718",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "056",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "056",
+          "id": "4904273447",
+          "variant": "Normal"
+        },
+        {
+          "number": "245",
+          "id": "2466974909",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "423",
+          "id": "9132118539",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "057",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "057",
+          "id": "3516825740",
+          "variant": "Normal"
+        },
+        {
+          "number": "246",
+          "id": "3100439384",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "424",
+          "id": "6467684355",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "058",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "058",
+          "id": "7057410179",
+          "variant": "Normal"
+        },
+        {
+          "number": "247",
+          "id": "9873434089",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "425",
+          "id": "8003327011",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "059",
+      "type": "Unit",
+      "known": "LOF_080",
+      "variants": [
+        {
+          "number": "059",
+          "id": "2800851908",
+          "variant": "Normal"
+        },
+        {
+          "number": "248",
+          "id": "5393925894",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "426",
+          "id": "1746198322",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "060",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "060",
+          "id": "1252725992",
+          "variant": "Normal"
+        },
+        {
+          "number": "249",
+          "id": "2927620138",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "427",
+          "id": "3743017462",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "061",
+      "type": "Unit",
+      "known": "LOF_084",
+      "variants": [
+        {
+          "number": "061",
+          "id": "4659624749",
+          "variant": "Normal"
+        },
+        {
+          "number": "250",
+          "id": "5436770229",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "428",
+          "id": "4002166138",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "062",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "062",
+          "id": "5516959671",
+          "variant": "Normal"
+        },
+        {
+          "number": "251",
+          "id": "2857658160",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "429",
+          "id": "1404359580",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "063",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "063",
+          "id": "7011917463",
+          "variant": "Normal"
+        },
+        {
+          "number": "252",
+          "id": "1590747740",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "430",
+          "id": "8681543104",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "064",
+      "type": "Unit",
+      "known": "JTL_088",
+      "variants": [
+        {
+          "number": "064",
+          "id": "9368352042",
+          "variant": "Normal"
+        },
+        {
+          "number": "253",
+          "id": "5276371887",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "431",
+          "id": "1700261196",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "065",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "065",
+          "id": "2753084051",
+          "variant": "Normal"
+        },
+        {
+          "number": "254",
+          "id": "2008311334",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "432",
+          "id": "5817582381",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "066",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "066",
+          "id": "7414147681",
+          "variant": "Normal"
+        },
+        {
+          "number": "255",
+          "id": "2219442087",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "433",
+          "id": "8319104179",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "067",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "067",
+          "id": "8149559202",
+          "variant": "Normal"
+        },
+        {
+          "number": "256",
+          "id": "9775860150",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "434",
+          "id": "5266915651",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "068",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "068",
+          "id": "7201656838",
+          "variant": "Normal"
+        },
+        {
+          "number": "257",
+          "id": "3345235891",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "435",
+          "id": "4082692436",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "069",
+      "type": "Event",
+      "known": "JTL_091",
+      "variants": [
+        {
+          "number": "069",
+          "id": "8383078308",
+          "variant": "Normal"
+        },
+        {
+          "number": "258",
+          "id": "5522830151",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "436",
+          "id": "5964223829",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "070",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "070",
+          "id": "3544731718",
+          "variant": "Normal"
+        },
+        {
+          "number": "259",
+          "id": "0690550270",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "437",
+          "id": "7339375574",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "071",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "071",
+          "id": "2971364981",
+          "variant": "Normal"
+        },
+        {
+          "number": "260",
+          "id": "8959490884",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "438",
+          "id": "8175482967",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "072",
+      "type": "Unit",
+      "known": "LOF_095",
+      "variants": [
+        {
+          "number": "072",
+          "id": "0314849010",
+          "variant": "Normal"
+        },
+        {
+          "number": "261",
+          "id": "5490689174",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "439",
+          "id": "3622711083",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "073",
+      "type": "Unit",
+      "known": "JTL_095",
+      "variants": [
+        {
+          "number": "073",
+          "id": "4400736678",
+          "variant": "Normal"
+        },
+        {
+          "number": "262",
+          "id": "3044274530",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "440",
+          "id": "4910400308",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "074",
+      "type": "Unit",
+      "known": "TWI_093",
+      "variants": [
+        {
+          "number": "074",
+          "id": "7955043646",
+          "variant": "Normal"
+        },
+        {
+          "number": "263",
+          "id": "0142235618",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "441",
+          "id": "8734904699",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "075",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "075",
+          "id": "6147099585",
+          "variant": "Normal"
+        },
+        {
+          "number": "264",
+          "id": "1616718315",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "442",
+          "id": "3291875926",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "076",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "076",
+          "id": "6942187067",
+          "variant": "Normal"
+        },
+        {
+          "number": "265",
+          "id": "3961644226",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "443",
+          "id": "7977657545",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "077",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "077",
+          "id": "2478948732",
+          "variant": "Normal"
+        },
+        {
+          "number": "266",
+          "id": "9524703582",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "444",
+          "id": "9588739362",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "078",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "078",
+          "id": "8575319998",
+          "variant": "Normal"
+        },
+        {
+          "number": "267",
+          "id": "0743284003",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "445",
+          "id": "7985904180",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "079",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "079",
+          "id": "6150462824",
+          "variant": "Normal"
+        },
+        {
+          "number": "268",
+          "id": "2645714946",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "446",
+          "id": "1843573551",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "080",
+      "type": "Unit",
+      "known": "IBH_014",
+      "variants": [
+        {
+          "number": "080",
+          "id": "4156311388",
+          "variant": "Normal"
+        },
+        {
+          "number": "269",
+          "id": "7110878631",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "447",
+          "id": "4327305684",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "081",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "081",
+          "id": "9809711307",
+          "variant": "Normal"
+        },
+        {
+          "number": "270",
+          "id": "6873908064",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "448",
+          "id": "6726739572",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "082",
+      "type": "Unit",
+      "known": "IBH_020",
+      "variants": [
+        {
+          "number": "082",
+          "id": "9267887613",
+          "variant": "Normal"
+        },
+        {
+          "number": "271",
+          "id": "0355582623",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "449",
+          "id": "7222966043",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "083",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "083",
+          "id": "4366601154",
+          "variant": "Normal"
+        },
+        {
+          "number": "272",
+          "id": "8456247909",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "450",
+          "id": "5567464079",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "084",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "084",
+          "id": "5865630947",
+          "variant": "Normal"
+        },
+        {
+          "number": "273",
+          "id": "2176642125",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "451",
+          "id": "8073925517",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "085",
+      "type": "Upgrade",
+      "known": "SHD_104",
+      "variants": [
+        {
+          "number": "085",
+          "id": "9173476547",
+          "variant": "Normal"
+        },
+        {
+          "number": "274",
+          "id": "5265856060",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "452",
+          "id": "0188098935",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "086",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "086",
+          "id": "6849688480",
+          "variant": "Normal"
+        },
+        {
+          "number": "275",
+          "id": "0707947378",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "453",
+          "id": "4588934435",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "087",
+      "type": "Event",
+      "variants": [
+        {
+          "number": "087",
+          "id": "3426175825",
+          "variant": "Normal"
+        },
+        {
+          "number": "276",
+          "id": "1470048208",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "454",
+          "id": "4250090168",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "088",
+      "type": "Unit",
+      "known": "SEC_108",
+      "variants": [
+        {
+          "number": "088",
+          "id": "6011651176",
+          "variant": "Normal"
+        },
+        {
+          "number": "277",
+          "id": "5762978732",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "455",
+          "id": "1862460678",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "089",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "089",
+          "id": "6618585456",
+          "variant": "Normal"
+        },
+        {
+          "number": "278",
+          "id": "4547936927",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "456",
+          "id": "9110086523",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "090",
+      "type": "Unit",
+      "known": "SOR_113",
+      "variants": [
+        {
+          "number": "090",
+          "id": "5179713320",
+          "variant": "Normal"
+        },
+        {
+          "number": "279",
+          "id": "6560651068",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "457",
+          "id": "5024434397",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "091",
+      "type": "Unit",
+      "known": "ASH_129",
+      "variants": [
+        {
+          "number": "091",
+          "id": "5108262914",
+          "variant": "Normal"
+        },
+        {
+          "number": "280",
+          "id": "5950880048",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "458",
+          "id": "6783183003",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "092",
+      "type": "Unit",
+      "known": "JTL_119",
+      "variants": [
+        {
+          "number": "092",
+          "id": "9860323521",
+          "variant": "Normal"
+        },
+        {
+          "number": "281",
+          "id": "4123798271",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "459",
+          "id": "9402617184",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "093",
+      "type": "Upgrade",
+      "known": "SOR_120",
+      "variants": [
+        {
+          "number": "093",
+          "id": "9291950452",
+          "variant": "Normal"
+        },
+        {
+          "number": "282",
+          "id": "1413983233",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "460",
+          "id": "4215414049",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "094",
+      "type": "Event",
+      "known": "JTL_123",
+      "variants": [
+        {
+          "number": "094",
+          "id": "4175181730",
+          "variant": "Normal"
+        },
+        {
+          "number": "283",
+          "id": "1808165432",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "461",
+          "id": "4867021430",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "095",
+      "type": "Event",
+      "known": "JTL_124",
+      "variants": [
+        {
+          "number": "095",
+          "id": "5046757347",
+          "variant": "Normal"
+        },
+        {
+          "number": "284",
+          "id": "6089146263",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "462",
+          "id": "0359980773",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "096",
+      "type": "Event",
+      "known": "SHD_130",
+      "variants": [
+        {
+          "number": "096",
+          "id": "5166213438",
+          "variant": "Normal"
+        },
+        {
+          "number": "285",
+          "id": "2903477914",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "463",
+          "id": "3345116185",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "097",
+      "type": "Unit",
+      "known": "SOR_128",
+      "variants": [
+        {
+          "number": "097",
+          "id": "2276437630",
+          "variant": "Normal"
+        },
+        {
+          "number": "286",
+          "id": "6359934875",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "464",
+          "id": "9428193315",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "098",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "098",
+          "id": "0277841277",
+          "variant": "Normal"
+        },
+        {
+          "number": "287",
+          "id": "2253819950",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "465",
+          "id": "0163290484",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "099",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "099",
+          "id": "0454689845",
+          "variant": "Normal"
+        },
+        {
+          "number": "288",
+          "id": "1844518827",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "466",
+          "id": "6978289311",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "100",
+      "type": "Unit",
+      "known": "JTL_135",
+      "variants": [
+        {
+          "number": "100",
+          "id": "6954923933",
+          "variant": "Normal"
+        },
+        {
+          "number": "289",
+          "id": "4773263812",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "467",
+          "id": "5213645670",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "101",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "101",
+          "id": "0237606783",
+          "variant": "Normal"
+        },
+        {
+          "number": "290",
+          "id": "6239733206",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "468",
+          "id": "4267813500",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "102",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "102",
+          "id": "0244364164",
+          "variant": "Normal"
+        },
+        {
+          "number": "291",
+          "id": "9573345890",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "469",
+          "id": "5564471073",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "103",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "103",
+          "id": "4369298974",
+          "variant": "Normal"
+        },
+        {
+          "number": "292",
+          "id": "9527299399",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "470",
+          "id": "1724845591",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "104",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "104",
+          "id": "6795762729",
+          "variant": "Normal"
+        },
+        {
+          "number": "293",
+          "id": "9047749357",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "471",
+          "id": "8836334639",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "105",
+      "type": "Unit",
+      "known": "IBH_068",
+      "variants": [
+        {
+          "number": "105",
+          "id": "3103633053",
+          "variant": "Normal"
+        },
+        {
+          "number": "294",
+          "id": "2378280992",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "472",
+          "id": "9488829950",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "106",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "106",
+          "id": "5671275617",
+          "variant": "Normal"
+        },
+        {
+          "number": "295",
+          "id": "2748709949",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "473",
+          "id": "5994873033",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "107",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "107",
+          "id": "9635375462",
+          "variant": "Normal"
+        },
+        {
+          "number": "296",
+          "id": "7094867863",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "474",
+          "id": "7336519181",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "108",
+      "type": "Unit",
+      "known": "TWI_137",
+      "variants": [
+        {
+          "number": "108",
+          "id": "1549722975",
+          "variant": "Normal"
+        },
+        {
+          "number": "297",
+          "id": "3014230922",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "475",
+          "id": "7421585519",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "109",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "109",
+          "id": "3491132056",
+          "variant": "Normal"
+        },
+        {
+          "number": "298",
+          "id": "8818572470",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "476",
+          "id": "7113881907",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "110",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "110",
+          "id": "9197227181",
+          "variant": "Normal"
+        },
+        {
+          "number": "299",
+          "id": "3906973159",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "477",
+          "id": "5092955615",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "111",
+      "type": "Upgrade",
+      "known": "LOF_139",
+      "variants": [
+        {
+          "number": "111",
+          "id": "4472752510",
+          "variant": "Normal"
+        },
+        {
+          "number": "300",
+          "id": "7990025524",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "478",
+          "id": "4074209552",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "112",
+      "type": "Unit",
+      "known": "SEC_146",
+      "variants": [
+        {
+          "number": "112",
+          "id": "5533714969",
+          "variant": "Normal"
+        },
+        {
+          "number": "301",
+          "id": "6268771824",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "479",
+          "id": "7798448498",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "113",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "113",
+          "id": "7270673616",
+          "variant": "Normal"
+        },
+        {
+          "number": "302",
+          "id": "1595552336",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "480",
+          "id": "4527634972",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "114",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "114",
+          "id": "4823727897",
+          "variant": "Normal"
+        },
+        {
+          "number": "303",
+          "id": "0085094034",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "481",
+          "id": "6048688083",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "115",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "115",
+          "id": "9667531439",
+          "variant": "Normal"
+        },
+        {
+          "number": "304",
+          "id": "5354384660",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "482",
+          "id": "8384326121",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "116",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "116",
+          "id": "6750448471",
+          "variant": "Normal"
+        },
+        {
+          "number": "305",
+          "id": "6695614383",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "483",
+          "id": "2573672090",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "117",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "117",
+          "id": "2585779194",
+          "variant": "Normal"
+        },
+        {
+          "number": "306",
+          "id": "2903900558",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "484",
+          "id": "4742823818",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "118",
+      "type": "Unit",
+      "known": "LOF_145",
+      "variants": [
+        {
+          "number": "118",
+          "id": "0492613334",
+          "variant": "Normal"
+        },
+        {
+          "number": "307",
+          "id": "0012721498",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "485",
+          "id": "8503046842",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "119",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "119",
+          "id": "9636502171",
+          "variant": "Normal"
+        },
+        {
+          "number": "308",
+          "id": "4953112222",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "486",
+          "id": "6144868169",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "120",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "120",
+          "id": "9049217087",
+          "variant": "Normal"
+        },
+        {
+          "number": "309",
+          "id": "2927104896",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "487",
+          "id": "9461619044",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "121",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "121",
+          "id": "9619036194",
+          "variant": "Normal"
+        },
+        {
+          "number": "310",
+          "id": "3382353519",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "488",
+          "id": "6556620628",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "122",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "122",
+          "id": "6105987112",
+          "variant": "Normal"
+        },
+        {
+          "number": "311",
+          "id": "8878658718",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "489",
+          "id": "4666031302",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "123",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "123",
+          "id": "6456752301",
+          "variant": "Normal"
+        },
+        {
+          "number": "312",
+          "id": "2313244414",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "490",
+          "id": "2209785727",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "124",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "124",
+          "id": "7949467778",
+          "variant": "Normal"
+        },
+        {
+          "number": "313",
+          "id": "8282614711",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "491",
+          "id": "9489408648",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "125",
+      "type": "Event",
+      "known": "TWI_153",
+      "variants": [
+        {
+          "number": "125",
+          "id": "9872045346",
+          "variant": "Normal"
+        },
+        {
+          "number": "314",
+          "id": "5736294981",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "492",
+          "id": "9084671603",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "126",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "126",
+          "id": "4213870054",
+          "variant": "Normal"
+        },
+        {
+          "number": "315",
+          "id": "7840705361",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "493",
+          "id": "4090525632",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "127",
+      "type": "Event",
+      "variants": [
+        {
+          "number": "127",
+          "id": "1574377955",
+          "variant": "Normal"
+        },
+        {
+          "number": "316",
+          "id": "8960752458",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "494",
+          "id": "8280343892",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "128",
+      "type": "Unit",
+      "known": "SEC_160",
+      "variants": [
+        {
+          "number": "128",
+          "id": "1403427577",
+          "variant": "Normal"
+        },
+        {
+          "number": "317",
+          "id": "3340704749",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "495",
+          "id": "8727043961",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "129",
+      "type": "Unit",
+      "known": "LOF_155",
+      "variants": [
+        {
+          "number": "129",
+          "id": "5920718646",
+          "variant": "Normal"
+        },
+        {
+          "number": "318",
+          "id": "2887826006",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "496",
+          "id": "3771898976",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "130",
+      "type": "Unit",
+      "known": "LOF_157",
+      "variants": [
+        {
+          "number": "130",
+          "id": "7991234838",
+          "variant": "Normal"
+        },
+        {
+          "number": "319",
+          "id": "0287077499",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "497",
+          "id": "4587288107",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "131",
+      "type": "Unit",
+      "known": "JTL_164",
+      "variants": [
+        {
+          "number": "131",
+          "id": "8130981340",
+          "variant": "Normal"
+        },
+        {
+          "number": "320",
+          "id": "3678035284",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "498",
+          "id": "5596985833",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "132",
+      "type": "Unit",
+      "known": "JTL_168",
+      "variants": [
+        {
+          "number": "132",
+          "id": "5368797197",
+          "variant": "Normal"
+        },
+        {
+          "number": "321",
+          "id": "0921248654",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "499",
+          "id": "4384245219",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "133",
+      "type": "Upgrade",
+      "known": "SOR_166",
+      "variants": [
+        {
+          "number": "133",
+          "id": "0402371430",
+          "variant": "Normal"
+        },
+        {
+          "number": "322",
+          "id": "9870278980",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "500",
+          "id": "0670336313",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "134",
+      "type": "Event",
+      "known": "SHD_179",
+      "variants": [
+        {
+          "number": "134",
+          "id": "1051674089",
+          "variant": "Normal"
+        },
+        {
+          "number": "323",
+          "id": "8790449979",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "501",
+          "id": "4302628857",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "135",
+      "type": "Event",
+      "known": "SOR_170",
+      "variants": [
+        {
+          "number": "135",
+          "id": "6032995770",
+          "variant": "Normal"
+        },
+        {
+          "number": "324",
+          "id": "4889533816",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "502",
+          "id": "0470754516",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "136",
+      "type": "Event",
+      "known": "SOR_172",
+      "variants": [
+        {
+          "number": "136",
+          "id": "0856155738",
+          "variant": "Normal"
+        },
+        {
+          "number": "325",
+          "id": "6163910052",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "503",
+          "id": "6776069922",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "137",
+      "type": "Unit",
+      "known": "SHD_183",
+      "variants": [
+        {
+          "number": "137",
+          "id": "4523984107",
+          "variant": "Normal"
+        },
+        {
+          "number": "326",
+          "id": "2887899486",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "504",
+          "id": "8192816699",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "138",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "138",
+          "id": "1716199588",
+          "variant": "Normal"
+        },
+        {
+          "number": "327",
+          "id": "9436264993",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "505",
+          "id": "5219771593",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "139",
+      "type": "Unit",
+      "known": "SOR_177",
+      "variants": [
+        {
+          "number": "139",
+          "id": "4981006528",
+          "variant": "Normal"
+        },
+        {
+          "number": "328",
+          "id": "4384916974",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "506",
+          "id": "6880046758",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "140",
+      "type": "Unit",
+      "known": "TWI_180",
+      "variants": [
+        {
+          "number": "140",
+          "id": "3489059749",
+          "variant": "Normal"
+        },
+        {
+          "number": "329",
+          "id": "3115364777",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "507",
+          "id": "6958931014",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "141",
+      "type": "Unit",
+      "known": "LOF_181",
+      "variants": [
+        {
+          "number": "141",
+          "id": "2567637644",
+          "variant": "Normal"
+        },
+        {
+          "number": "330",
+          "id": "2047902890",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "508",
+          "id": "7216754876",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "142",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "142",
+          "id": "6318254463",
+          "variant": "Normal"
+        },
+        {
+          "number": "331",
+          "id": "9107572368",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "509",
+          "id": "1452372401",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "143",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "143",
+          "id": "7874824511",
+          "variant": "Normal"
+        },
+        {
+          "number": "332",
+          "id": "1734758747",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "510",
+          "id": "8711255990",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "144",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "144",
+          "id": "1635708242",
+          "variant": "Normal"
+        },
+        {
+          "number": "333",
+          "id": "3484302864",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "511",
+          "id": "8726519342",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "145",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "145",
+          "id": "7809131432",
+          "variant": "Normal"
+        },
+        {
+          "number": "334",
+          "id": "4675280748",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "512",
+          "id": "5244066219",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "146",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "146",
+          "id": "9812640874",
+          "variant": "Normal"
+        },
+        {
+          "number": "335",
+          "id": "7280171842",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "513",
+          "id": "3201728986",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "147",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "147",
+          "id": "2692357957",
+          "variant": "Normal"
+        },
+        {
+          "number": "336",
+          "id": "6856000572",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "514",
+          "id": "9316671335",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "148",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "148",
+          "id": "5815548376",
+          "variant": "Normal"
+        },
+        {
+          "number": "337",
+          "id": "2218622382",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "515",
+          "id": "0637422604",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "149",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "149",
+          "id": "9343717289",
+          "variant": "Normal"
+        },
+        {
+          "number": "338",
+          "id": "1047210541",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "516",
+          "id": "0483605804",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "150",
+      "type": "Upgrade",
+      "known": "SHD_193",
+      "variants": [
+        {
+          "number": "150",
+          "id": "2760615863",
+          "variant": "Normal"
+        },
+        {
+          "number": "339",
+          "id": "2529432425",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "517",
+          "id": "4923059904",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "151",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "151",
+          "id": "8572632099",
+          "variant": "Normal"
+        },
+        {
+          "number": "340",
+          "id": "3262507127",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "518",
+          "id": "1637588286",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "152",
+      "type": "Unit",
+      "known": "SEC_199",
+      "variants": [
+        {
+          "number": "152",
+          "id": "0394692613",
+          "variant": "Normal"
+        },
+        {
+          "number": "341",
+          "id": "6283699125",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "519",
+          "id": "4710716233",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "153",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "153",
+          "id": "2932798344",
+          "variant": "Normal"
+        },
+        {
+          "number": "342",
+          "id": "4024421371",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "520",
+          "id": "2943256060",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "154",
+      "type": "Unit",
+      "known": "SHD_196",
+      "variants": [
+        {
+          "number": "154",
+          "id": "0121713502",
+          "variant": "Normal"
+        },
+        {
+          "number": "343",
+          "id": "9245207668",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "521",
+          "id": "4581111689",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "155",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "155",
+          "id": "7512736633",
+          "variant": "Normal"
+        },
+        {
+          "number": "344",
+          "id": "8592977767",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "522",
+          "id": "2854578535",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "156",
+      "type": "Unit",
+      "known": "LOF_194",
+      "variants": [
+        {
+          "number": "156",
+          "id": "8786746201",
+          "variant": "Normal"
+        },
+        {
+          "number": "345",
+          "id": "0047391138",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "523",
+          "id": "7618374313",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "157",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "157",
+          "id": "6675670985",
+          "variant": "Normal"
+        },
+        {
+          "number": "346",
+          "id": "8524915985",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "524",
+          "id": "4177583875",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "158",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "158",
+          "id": "9667389021",
+          "variant": "Normal"
+        },
+        {
+          "number": "347",
+          "id": "4749291898",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "525",
+          "id": "7618861393",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "159",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "159",
+          "id": "8471993239",
+          "variant": "Normal"
+        },
+        {
+          "number": "348",
+          "id": "6093663731",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "526",
+          "id": "8120589406",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "160",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "160",
+          "id": "7886772997",
+          "variant": "Normal"
+        },
+        {
+          "number": "349",
+          "id": "9514871379",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "527",
+          "id": "7445893192",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "161",
+      "type": "Unit",
+      "known": "IBH_010",
+      "variants": [
+        {
+          "number": "161",
+          "id": "5482241413",
+          "variant": "Normal"
+        },
+        {
+          "number": "350",
+          "id": "0902795258",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "528",
+          "id": "4052033305",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "162",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "162",
+          "id": "1399684333",
+          "variant": "Normal"
+        },
+        {
+          "number": "351",
+          "id": "6233654452",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "529",
+          "id": "6649360437",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "163",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "163",
+          "id": "0828881322",
+          "variant": "Normal"
+        },
+        {
+          "number": "352",
+          "id": "9675728484",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "530",
+          "id": "4718943463",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "164",
+      "type": "Unit",
+      "known": "IBH_031",
+      "variants": [
+        {
+          "number": "164",
+          "id": "5983227789",
+          "variant": "Normal"
+        },
+        {
+          "number": "353",
+          "id": "1852018547",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "531",
+          "id": "2199975710",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "165",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "165",
+          "id": "1939202085",
+          "variant": "Normal"
+        },
+        {
+          "number": "354",
+          "id": "1550479928",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "532",
+          "id": "3920982152",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "166",
+      "type": "Event",
+      "variants": [
+        {
+          "number": "166",
+          "id": "6468588697",
+          "variant": "Normal"
+        },
+        {
+          "number": "355",
+          "id": "6074981957",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "533",
+          "id": "3449856078",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "167",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "167",
+          "id": "9103994720",
+          "variant": "Normal"
+        },
+        {
+          "number": "356",
+          "id": "4862002055",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "534",
+          "id": "7327956632",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "168",
+      "type": "Event",
+      "variants": [
+        {
+          "number": "168",
+          "id": "0897893150",
+          "variant": "Normal"
+        },
+        {
+          "number": "357",
+          "id": "6234610893",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "535",
+          "id": "0250796375",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "169",
+      "type": "Unit",
+      "known": "SEC_213",
+      "variants": [
+        {
+          "number": "169",
+          "id": "4077517356",
+          "variant": "Normal"
+        },
+        {
+          "number": "358",
+          "id": "0377936891",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "536",
+          "id": "4684492325",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "170",
+      "type": "Unit",
+      "known": "TWI_207",
+      "variants": [
+        {
+          "number": "170",
+          "id": "6103504787",
+          "variant": "Normal"
+        },
+        {
+          "number": "359",
+          "id": "9450073042",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "537",
+          "id": "0409628816",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "171",
+      "type": "Unit",
+      "known": "SOR_210",
+      "variants": [
+        {
+          "number": "171",
+          "id": "4858080758",
+          "variant": "Normal"
+        },
+        {
+          "number": "360",
+          "id": "8428760053",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "538",
+          "id": "8136466631",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "172",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "172",
+          "id": "0299359158",
+          "variant": "Normal"
+        },
+        {
+          "number": "361",
+          "id": "7112967116",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "539",
+          "id": "3925615232",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "173",
+      "type": "Unit",
+      "known": "TWI_214",
+      "variants": [
+        {
+          "number": "173",
+          "id": "7279203169",
+          "variant": "Normal"
+        },
+        {
+          "number": "362",
+          "id": "0405269900",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "540",
+          "id": "0360131642",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "174",
+      "type": "Upgrade",
+      "known": "ASH_228",
+      "variants": [
+        {
+          "number": "174",
+          "id": "8263817866",
+          "variant": "Normal"
+        },
+        {
+          "number": "363",
+          "id": "4008951665",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "541",
+          "id": "4359496193",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "175",
+      "type": "Event",
+      "known": "SOR_217",
+      "variants": [
+        {
+          "number": "175",
+          "id": "5321847735",
+          "variant": "Normal"
+        },
+        {
+          "number": "364",
+          "id": "4748918709",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "542",
+          "id": "9565019903",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "176",
+      "type": "Event",
+      "known": "TWI_224",
+      "variants": [
+        {
+          "number": "176",
+          "id": "8682221000",
+          "variant": "Normal"
+        },
+        {
+          "number": "365",
+          "id": "6042208132",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "543",
+          "id": "4128100612",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "177",
+      "type": "Event",
+      "known": "LOF_223",
+      "variants": [
+        {
+          "number": "177",
+          "id": "0290849106",
+          "variant": "Normal"
+        },
+        {
+          "number": "366",
+          "id": "3603108298",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "544",
+          "id": "2734774679",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "178",
+      "type": "Unit",
+      "known": "SOR_225",
+      "variants": [
+        {
+          "number": "178",
+          "id": "6606298560",
+          "variant": "Normal"
+        },
+        {
+          "number": "367",
+          "id": "9745984917",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "545",
+          "id": "0964372094",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "179",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "179",
+          "id": "6623286145",
+          "variant": "Normal"
+        },
+        {
+          "number": "368",
+          "id": "3000984221",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "546",
+          "id": "4645751094",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "180",
+      "type": "Unit",
+      "known": "TWI_230",
+      "variants": [
+        {
+          "number": "180",
+          "id": "3188278432",
+          "variant": "Normal"
+        },
+        {
+          "number": "369",
+          "id": "3863155253",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "547",
+          "id": "4914211995",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "181",
+      "type": "Unit",
+      "known": "JTL_241",
+      "variants": [
+        {
+          "number": "181",
+          "id": "8591503730",
+          "variant": "Normal"
+        },
+        {
+          "number": "370",
+          "id": "4485311528",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "548",
+          "id": "8249640756",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "182",
+      "type": "Unit",
+      "known": "LOF_235",
+      "variants": [
+        {
+          "number": "182",
+          "id": "1555798401",
+          "variant": "Normal"
+        }
+      ]
+    },
+    {
+      "number": "183",
+      "type": "Unit",
+      "known": "SOR_232",
+      "variants": [
+        {
+          "number": "183",
+          "id": "5043055740",
+          "variant": "Normal"
+        },
+        {
+          "number": "371",
+          "id": "8810486574",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "549",
+          "id": "1015810735",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "184",
+      "type": "Event",
+      "known": "LOF_239",
+      "variants": [
+        {
+          "number": "184",
+          "id": "0275935652",
+          "variant": "Normal"
+        },
+        {
+          "number": "372",
+          "id": "2502985489",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "550",
+          "id": "5775601950",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "185",
+      "type": "Event",
+      "known": "SOR_233",
+      "variants": [
+        {
+          "number": "185",
+          "id": "8505513279",
+          "variant": "Normal"
+        },
+        {
+          "number": "373",
+          "id": "5411505630",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "551",
+          "id": "8294994313",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "186",
+      "type": "Unit",
+      "known": "SOR_236",
+      "variants": [
+        {
+          "number": "186",
+          "id": "4440494124",
+          "variant": "Normal"
+        }
+      ]
+    },
+    {
+      "number": "187",
+      "type": "Unit",
+      "variants": [
+        {
+          "number": "187",
+          "id": "5969823765",
+          "variant": "Normal"
+        },
+        {
+          "number": "374",
+          "id": "7968451152",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "552",
+          "id": "3680588548",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "188",
+      "type": "Unit",
+      "known": "SOR_238",
+      "variants": [
+        {
+          "number": "188",
+          "id": "7914619760",
+          "variant": "Normal"
+        }
+      ]
+    },
+    {
+      "number": "189",
+      "type": "Unit",
+      "known": "TWI_241",
+      "variants": [
+        {
+          "number": "189",
+          "id": "0920325462",
+          "variant": "Normal"
+        },
+        {
+          "number": "375",
+          "id": "5378074665",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "553",
+          "id": "2533726553",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "190",
+      "type": "Unit",
+      "known": "JTL_248",
+      "variants": [
+        {
+          "number": "190",
+          "id": "7394231638",
+          "variant": "Normal"
+        },
+        {
+          "number": "376",
+          "id": "9877085217",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "554",
+          "id": "3679143987",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "191",
+      "type": "Unit",
+      "known": "LOF_250",
+      "variants": [
+        {
+          "number": "191",
+          "id": "8573085938",
+          "variant": "Normal"
+        },
+        {
+          "number": "377",
+          "id": "5182103034",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "555",
+          "id": "5868256096",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "192",
+      "type": "Unit",
+      "known": "TWI_244",
+      "variants": [
+        {
+          "number": "192",
+          "id": "0856603950",
+          "variant": "Normal"
+        },
+        {
+          "number": "378",
+          "id": "4567814388",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "556",
+          "id": "9465858780",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "193",
+      "type": "Event",
+      "known": "JTL_253",
+      "variants": [
+        {
+          "number": "193",
+          "id": "5510913079",
+          "variant": "Normal"
+        },
+        {
+          "number": "379",
+          "id": "3629715563",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "557",
+          "id": "2285736257",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "194",
+      "type": "Event",
+      "known": "SOR_246",
+      "variants": [
+        {
+          "number": "194",
+          "id": "8497215865",
+          "variant": "Normal"
+        },
+        {
+          "number": "380",
+          "id": "5505405999",
+          "variant": "Hyperspace"
+        },
+        {
+          "number": "558",
+          "id": "5231480555",
+          "variant": "Hyperspace Foil"
+        }
+      ]
+    },
+    {
+      "number": "T01",
+      "type": "Token Upgrade",
+      "known": "SOR_T01",
+      "variants": [
+        {
+          "number": "T01",
+          "id": "9636269394",
+          "variant": "Normal"
+        }
+      ]
+    },
+    {
+      "number": "T02",
+      "type": "Token Upgrade",
+      "known": "SOR_T02",
+      "variants": [
+        {
+          "number": "T02",
+          "id": "8266111522",
+          "variant": "Normal"
+        }
+      ]
+    }
+  ]
+}

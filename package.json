@@ -12,6 +12,10 @@
     "start": "node server/index.cjs",
     "engine:setup": "node scripts/setup-engine.mjs",
     "test": "node --test tests/*.test.cjs",
+    "test:card-interactions": "node scripts/card-interactions.cjs",
+    "test:series-ui": "node scripts/series-ui.mjs",
+    "test:rooms-ui": "node tests/rooms-ui.cjs",
+    "test:workshop-ui": "node tests/workshop-ui.mjs",
     "test:scenery-ui": "node scripts/scenery-ui.mjs",
     "test:ui": "node scripts/ui-regression.mjs",
     "test:custom-ui": "node scripts/custom-decks-ui.mjs",
@@ -29,6 +33,7 @@
     "test:cloud-ui": "node scripts/account-cloud-ui.mjs",
     "test:smoke": "node scripts/smoke.cjs",
     "cards:check": "node scripts/report-coverage.cjs",
+    "cards:index-reprints": "node scripts/index-reprints.cjs",
     "cards:catalog-check": "node scripts/sync-card-catalog.cjs --check",
     "cards:sync": "node scripts/sync-card-catalog.cjs",
     "cards:refresh": "node scripts/sync-card-catalog.cjs --refresh"

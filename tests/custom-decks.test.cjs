@@ -125,7 +125,7 @@ test('official construction exceptions and a legal sideboard survive the import 
   assert.equal(legal.status, 200, legal.errors.join('; '));
   assert.equal(legal.deck.sideboardCount, 2);
   assert.equal(legal.deck.recipe.sideboard[0].count, 2);
-  assert.ok(legal.warnings.some(message => /not used/.test(message)));
+  assert.ok(legal.warnings.some(message => /between games/.test(message)));
 });
 
 test('public SWUDB URLs use only the fixed export origin, never follow redirects and have bounded payloads', async () => {

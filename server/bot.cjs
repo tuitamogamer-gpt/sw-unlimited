@@ -1,5 +1,7 @@
 'use strict';
 
+const { findFinish } = require('./bot-planner.cjs');
+
 /**
  * A deterministic, information-limited SWU policy. The engine is the rules authority:
  * every command is taken from legalActions, except its validated distribution payload.
@@ -11,7 +13,7 @@ const DIFFICULTIES = Object.freeze({
     hard: { name: 'Grand Admiral', tactics: 1.25, planning: true, coordination: true, variance: 0 }
 });
 
-const CARD_FIELDS = ['uuid', 'id', 'code', 'name', 'subtitle', 'cost', 'power', 'hp', 'damage',
+const CARD_FIELDS = ['uuid', 'id', 'code', 'name', 'subtitle', 'cost', 'playCost', 'power', 'hp', 'damage',
     'remainingHp', 'exhausted', 'zone', 'controllerId', 'ownerId', 'text', 'type', 'sentinel',
     'cannotBeAttacked', 'selected', 'selectable', 'isAttacker', 'epicDeployActionSpent', 'hidden', 'arena', 'unique', 'attackPower'];
 const list = (value) => Array.isArray(value) ? value : [];
@@ -176,6 +178,77 @@ function incoming(state, config, defenders, attackers = units(state.enemy)) {
     return potentialDamage(attackers, defenders, config.coordination);
 }
 
+function playCost(card, ability) {
+    return Math.max(0, num(ability?.cost ?? card.playCost ?? card.cost));
+}
+
+// Restrict lookahead to unambiguous effects. In particular "your base" and
+// healing a base later in the text are never damage to the opposing base.
+function damageEvent(card, ability) {
+    if (lower(card.type) !== 'event' || card.zone !== 'hand') return null;
+    const match = lower(card.text).trim().match(
+        /^deal (\d+) damage to (?:a|an(?: enemy)?) (?:(ground|space|non-vehicle) )?(unit or base|unit|base)( and exhaust it)?\.?$/
+    );
+    if (!match) return null;
+    return {
+        id: card.uuid, cost: playCost(card, ability), damage: Number(match[1]),
+        unit: match[3].includes('unit'), base: match[3].includes('base'),
+        arena: match[2] === 'non-vehicle' ? null : match[2], nonVehicle: match[2] === 'non-vehicle',
+        exhaust: !!match[4], targets: ability.targets
+    };
+}
+
+function combatSide(player, attacks, events = []) {
+    const hp = remaining(player.base);
+    return {
+        id: player.base.uuid, hp, maxHp: hp + num(player.base.damage),
+        budget: player.readyResources + player.creditCount, events,
+        units: units(player).map(card => ({
+            id: card.uuid, arena: lane(card), hp: remaining(card), attack: damageValue(card),
+            power: Math.max(0, num(card.power)), shields: shields(card),
+            ready: !card.exhausted && (!attacks || attacks.has(card.uuid)),
+            targets: attacks?.get(card.uuid)?.targets, protected: !!card.cannotBeAttacked,
+            vehicle: card.traits.some(trait => lower(trait) === 'vehicle'),
+            restore: keyword(card, 'restore'), guard: !!keyword(card, 'sentinel'),
+            saboteur: !!keyword(card, 'saboteur'), overwhelm: !!keyword(card, 'overwhelm')
+        }))
+    };
+}
+
+function planFinish(state, cards, memory) {
+    if (!state.me.base || !state.enemy.base) return null;
+    const attacks = new Map();
+    const events = [];
+    const plays = new Map();
+    for (const action of state.legalActions) {
+        if (action.type !== 'card' || memory.boardAttempts?.[actionKey(action)] || memory.attempts?.[actionKey(action)]) continue;
+        const card = cards.get(action.cardId);
+        if (!card) continue;
+        const attack = action.abilities.find(ability => ability.type === 'attack');
+        if (attack) attacks.set(card.uuid, attack);
+        const play = action.abilities.find(ability => ability.type === 'play');
+        const event = play && damageEvent(card, play);
+        if (event) {
+            events.push(event);
+            plays.set(card.uuid, play);
+        }
+    }
+    if (attacks.size + events.length < 2) return null;
+    const me = combatSide(state.me, attacks, events);
+    const enemy = combatSide(state.enemy, enemyDone(state) ? new Map() : null);
+    const move = findFinish(me, enemy);
+    if (!move || move.depth === 1) return null; // Direct wins already have priority.
+    const cardId = (move.unit || move.event).id;
+    const ability = move.unit ? attacks.get(cardId) : plays.get(cardId);
+    const targetId = move.target?.id || enemy.id;
+    const reason = move.event
+        ? move.target ? 'Using removal against a major threat.' : 'Using damage that can finish the game.'
+        : move.target?.shields && !move.unit.saboteur ? 'Removing a shield to prepare the next attack.'
+            : move.target?.guard ? 'Removing a Sentinel to open an attack lane.'
+                : 'Starting a sequence of attacks that can defeat the base.';
+    return { cardId, ability, targetId, reason, steps: move.depth };
+}
+
 function evaluateAttack(attacker, target, state, config) {
     const ownUnits = units(state.me);
     const enemyUnits = units(state.enemy);
@@ -305,8 +378,12 @@ function mulliganChoice(state, actions) {
 function curveFollowup(excluded, state, budget) {
     const dp = Array(Math.max(0, Math.floor(budget)) + 1).fill(0);
     for (const card of state.me.hand) {
-        const cost = Math.max(0, Math.floor(num(card.cost)));
-        if (card.uuid === excluded || cost > budget) continue;
+        if (card.uuid === excluded) continue;
+        const action = state.legalActions.find(entry => entry.cardId === card.uuid);
+        const plays = action?.abilities.filter(ability => ability.type === 'play') || [];
+        if (!plays.length) continue;
+        const cost = Math.min(...plays.map(ability => playCost(card, ability)));
+        if (!Number.isSafeInteger(cost) || cost > budget) continue;
         for (let total = dp.length - 1; total >= cost; total--) {
             dp[total] = Math.max(dp[total], dp[total - cost] + Math.min(10, handValue(card, state) * 0.28));
         }
@@ -315,7 +392,7 @@ function curveFollowup(excluded, state, budget) {
 }
 
 function playValue(card, ability, state, config) {
-    const cost = num(ability?.cost, num(card.cost));
+    const cost = config.planning ? playCost(card, ability) : num(ability?.cost, num(card.cost));
     const enemyUnits = units(state.enemy);
     const ownUnits = units(state.me);
     const text = lower(card.text);
@@ -345,18 +422,35 @@ function playValue(card, ability, state, config) {
         reason = 'Upgrading a unit to improve its attack or survival.';
     } else {
         const damage = num(text.match(/deal (\d+) damage/)?.[1]);
-        if (damage && /base/.test(text) && damage >= remaining(state.enemy.base)) {
+        if (config.planning && /^deal \d+ damage to your base\b/.test(text.trim()) && damage >= remaining(state.me.base)) {
+            return { score: -1000, reason: 'Minimizing the loss from a required choice.' };
+        }
+        const burn = text.trim().match(/^deal (\d+) damage to (?:a|an enemy) (?:unit or )?base\b/);
+        const reachesBase = config.planning ? !!burn && (!ability?.targets?.length || ability.targets.includes(state.enemy.base?.uuid))
+            : /base/.test(text);
+        const finishingDamage = reachesBase ? damage : 0;
+        if (finishingDamage && finishingDamage >= remaining(state.enemy.base)) {
             score += 10000; reason = 'Using damage that can finish the game.';
         } else if (damage) {
-            const kills = enemyUnits.filter((unit) => remaining(unit) <= damage);
-            score += kills.length ? Math.max(...kills.map(unitValue)) * 0.9 : enemyUnits.length ? damage : -10;
-            reason = 'Using removal against a major threat.';
+            const event = config.planning && ability && damageEvent(card, ability);
+            const kills = enemyUnits.filter(unit => (!config.planning || !shields(unit)) && remaining(unit) <= damage
+                && (!event || (event.unit && (!event.arena || event.arena === lane(unit))
+                    && (!event.nonVehicle || !unit.traits.some(trait => lower(trait) === 'vehicle'))
+                    && (!event.targets.length || event.targets.includes(unit.uuid)))));
+            const canDamage = enemyUnits.length || (config.planning && reachesBase);
+            score += kills.length ? Math.max(...kills.map(unitValue)) * 0.9 : canDamage ? damage : -10;
+            reason = config.planning && reachesBase && !kills.length ? 'Putting pressure on the enemy base.' : 'Using removal against a major threat.';
+            if (event && incoming(state, config, ownUnits) >= remaining(state.me.base)
+                && kills.some(target => incoming(state, config, ownUnits, enemyUnits.filter(unit => unit !== target)) < remaining(state.me.base))) {
+                score += 175;
+                reason = 'Removing a threat to stop a lethal attack.';
+            }
         }
         if (/defeat|capture|return.*hand/.test(text)) score += enemyUnits.length ? Math.max(...enemyUnits.map(unitValue)) * 0.6 : -8;
         if (/draw/.test(text)) { score += state.me.hand.length <= 3 ? 9 : 3; reason = 'Refilling my hand for the next actions.'; }
         if (/heal|restore/.test(text)) score += num(state.me.base?.damage) >= 10 ? 9 : -3;
     }
-    if (config.planning) score += curveFollowup(card.uuid, state, state.me.readyResources - cost);
+    if (config.planning) score += curveFollowup(card.uuid, state, state.me.readyResources + state.me.creditCount - cost);
     return { score, reason };
 }
 
@@ -426,6 +520,18 @@ function targetValue(card, state, config, cards, memory) {
     const own = isOwn(card, state);
     const attacker = cards.get(state.prompt.attackerId)
         || (/(?:attack|defender)/i.test(`${state.prompt.title} ${state.prompt.subtitle}`) && cards.get(memory.plan?.cardId));
+    // Commit only the first target, and only when the current legal prompt
+    // still belongs to the planned action. Later decisions always re-plan.
+    const plan = memory.plan;
+    if (config.planning && !own && plan?.steps && plan.targetId === card.uuid && state.prompt.type === 'select'
+        && !state.prompt.selectedCardIds.length) {
+        const attackTarget = plan.ability.type === 'attack' && attacker?.uuid === plan.cardId;
+        const source = cards.get(plan.cardId);
+        const damageTarget = plan.ability.type === 'play' && !attacker && source
+            && (state.prompt.subtitle ? lower(state.prompt.subtitle) === lower(source.name)
+                : /^deal \d+ damage to\b/i.test(str(state.prompt.title)));
+        if (attackTarget || damageTarget) return { score: 5000, reason: plan.reason, plannedTarget: true };
+    }
     if (attacker && !own) return evaluateAttack(attacker, card, state, config);
     if (own && card.zone === 'hand' && /play.*(?:unit|card).*from your hand/i.test(memory.plan?.ability?.title || '')) {
         return { score: num(card.cost) <= state.me.readyResources + state.me.creditCount ? handValue(card, state) + 20 : -80,
@@ -441,7 +547,9 @@ function targetValue(card, state, config, cards, memory) {
         // A large shielded unit is usually a poor target for a damage event.
         // A removal effect that actually says "defeat" still ignores shields.
         const score = unitValue(card) + (card.exhausted ? 0 : damageValue(card) * 1.4);
-        return { score: lethal ? score + (threat ? 1000 : 50) : Math.min(score, shields(card) ? 3 : 20),
+        const preventsLethal = config.planning && lethal && incoming(state, config, units(state.me)) >= remaining(state.me.base)
+            && incoming(state, config, units(state.me), units(state.enemy).filter(unit => unit.uuid !== card.uuid)) < remaining(state.me.base);
+        return { score: lethal ? score + (threat || preventsLethal ? 1000 : 50) : Math.min(score, shields(card) ? 3 : 20),
             reason: 'Targeting the greatest enemy threat.' };
     }
     if (/resource|discard.*(?:hand|card)|choose.*discard|sacrifice|defeat (?:a|one|another).*friendly/.test(promptText)) {
@@ -627,11 +735,17 @@ function chooseAction(view, options = {}) {
         if (action) choice = { action, score: 0, reason: harmful ? 'Choosing the lowest required cost.' : 'Choosing the largest legal effect.' };
     }
     if (!choice) {
+        const finish = config.planning && state.prompt.type === 'actionWindow' ? planFinish(state, cards, memory) : null;
         const ranked = actions.map((action, index) => {
             let result;
             const cardId = action.cardId || (action.type === 'button' && cards.has(action.arg) ? action.arg : null);
             const card = cards.get(cardId);
-            if (state.prompt.type === 'actionWindow') result = actionWindowChoice(action, state, config, cards);
+            if (state.prompt.type === 'actionWindow') {
+                result = actionWindowChoice(action, state, config, cards);
+                if (finish && finish.cardId === cardId && result.score < 5000) {
+                    result = { score: 5000, reason: finish.reason, plan: finish };
+                }
+            }
             else if (card && action.type === 'perCard') {
                 result = buttonValue(action, state, config, cards, memory);
                 const value = handValue(card, state);
@@ -670,6 +784,7 @@ function chooseAction(view, options = {}) {
         memory.boardAttempts[key] = (memory.boardAttempts[key] || 0) + 1;
     }
     if (choice.plan) memory.plan = choice.plan;
+    if (choice.plannedTarget) delete memory.plan.steps;
     const decision = {
         action: choice.action, reason: choice.reason, difficulty,
         score: recordedScore(choice.score), alternatives: choice.alternatives || [], memory

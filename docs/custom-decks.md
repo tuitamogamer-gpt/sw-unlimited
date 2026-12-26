@@ -57,9 +57,42 @@ import and replay work; they are application limits rather than printed rules.
 
 All available sets can be used in Solo Premier, including explicitly labeled
 complete preview cards. Tournament rotation and suspensions are not checked.
-This application plays a single game, so sideboards are validated and retained
-for export but never swapped into the deck during a match. Twin Suns' two-leader
-multiplayer format is not supported.
+Single games use the main deck. **Best of 3** permits one-for-one sideboard swaps
+between games. The server checks the remaining copies in both piles before
+applying any changes and validates the resulting list. The original saved
+deck is unchanged. Twin Suns' two-leader multiplayer format is not supported.
+
+## Visual builder and limited practice
+
+The deck builder reads the supported, non-token rows from
+`GET /api/cards/workshop`. Copy a deck or choose a leader and base. Add or
+remove cards, fill remaining slots automatically, then validate and save.
+Repeated printings count together for construction limits.
+
+Draft simulates four seats with a leader round and three rounds of 14 picks.
+Sealed opens six practice packs for each seat. The simulation samples from a
+single set, with no commercial rarity distribution. Both sides get base
+choices. The app constructs a separate opponent from that seat's pool.
+The client supplies the practice pools. These are casual sessions without a
+server-certified draft history.
+
+For these modes, send `limited: true` on both import and game creation,
+and include `format` (Draft or Sealed) and `pool` entries in each recipe.
+Both players must use the same format. The pool includes leaders and bases,
+is limited to 200 supported cards, and is checked by identity against the
+submitted list. The main deck needs at least 30 cards. Copies are restricted
+by pool availability and sideboards are empty. These games use the normal
+encrypted checkpoint with the compact pool embedded.
+
+## Series and history
+
+Start with `bestOfThree: true` on `POST /api/games` for a constructed match.
+After a completed game, `POST /api/games/:id/next` accepts the last session
+token and an array of `swaps` with `out` and `in` card codes. A new checkpoint
+holds the updated list, original deck ID and running score. Two wins or
+three games finish the series. Draws award neither side a point.
+Each finished solo game is one history item. Statistics use up to 50
+retained reviews. Deleting a review removes it from these aggregates.
 
 ## API and saved games
 

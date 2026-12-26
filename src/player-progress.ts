@@ -1,9 +1,9 @@
 import type { AccountStorage } from './account/storage';
 import { MATCH_HISTORY_KEY, TRAINING_PROGRESS_KEY } from './account/cloud-saves';
-import type { GameView } from './types';
+import type { GameView, MatchDetails } from './types';
 import type { MatchReviewData } from './components/MatchReview';
 
-export interface SavedBattle {
+export interface SavedBattle extends MatchDetails {
   gameId: string;
   review: MatchReviewData;
   playerLeader: string;
@@ -51,6 +51,8 @@ export function rememberBattle(storage: AccountStorage, game: GameView): SavedBa
   const existing = previous.find(item => item.gameId === game.id);
   const saved: SavedBattle = {
     gameId: game.id, review: game.review,
+    playerDeckId: game.playerDeckId, playerDeckName: game.playerDeckName, opponentDeckId: game.opponentDeckId,
+    opponentDeckName: game.opponentDeckName, matchFormat: game.matchFormat,
     playerLeader: game.players.human.leader.name || '', opponentLeader: game.players.bot.leader.name || '',
     difficulty: game.difficulty || 'normal', startedAt: game.startedAt || existing?.startedAt || Date.now(),
     completedAt: game.finishedAt || existing?.completedAt || Date.now(),

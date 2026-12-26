@@ -12,7 +12,7 @@ page.on('pageerror', error => errors.push(error.message));
 await mkdir('docs/screenshots', { recursive: true });
 try {
   await page.goto(origin, { waitUntil: 'networkidle' });
-  assert.equal(await page.locator('.deck-tile').count(), 18);
+  assert.equal(await page.locator('.deck-tile').count(), 20);
   await page.screenshot({ path: 'docs/screenshots/command.png' });
   await page.getByRole('button', { name: 'Start battle', exact: true }).click();
   await page.locator('.game-shell').waitFor();

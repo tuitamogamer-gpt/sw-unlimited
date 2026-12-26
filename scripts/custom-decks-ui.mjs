@@ -183,7 +183,7 @@ async function playAction(action) {
 try {
   await page.goto(origin, { waitUntil: 'networkidle' });
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
-  assert.equal(await page.locator('.deck-tile').count(), 18, 'All starter decks remain available');
+  assert.equal(await page.locator('.deck-tile').count(), 20, 'All starter decks remain available');
 
   // Filter and inspect a genuinely non-starter card, then return to the same search.
   await page.getByRole('button', { name: 'Card library', exact: true }).first().click();

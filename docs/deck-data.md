@@ -1,8 +1,8 @@
 # Starter deck inventory and reproducible imports
 
-Research date: **8 October 2026**. The application includes **18 complete 1v1 decks**: two each from Spark of Rebellion (SOR), Shadows of the Galaxy (SHD), Twilight of the Republic (TWI), Jump to Lightspeed (JTL), Legends of the Force (LOF), Secrets of Power (SEC), A Lawless Time (LAW), Ashes of the Empire (ASH), and Intro Battle: Hoth (IBH). Every list contains exactly one leader, one base and 50 main-deck cards; maximum three copies of a name/subtitle combination.
+Updated **26 December 2026**. The application includes **20 complete 1v1 decks**: two each from Spark of Rebellion (SOR), Shadows of the Galaxy (SHD), Twilight of the Republic (TWI), Jump to Lightspeed (JTL), Legends of the Force (LOF), Secrets of Power (SEC), A Lawless Time (LAW), Ashes of the Empire (ASH), Homeworlds (HMW), and Intro Battle: Hoth (IBH). Every list contains exactly one leader, one base and 50 main-deck cards; maximum three copies of a name/subtitle combination.
 
-Twin Suns preconstructed products are excluded because they use two leaders and multiplayer rules. Homeworlds was presented as a preview set at research time and is not included in the released starter inventory.
+Twin Suns preconstructed products are excluded because they use two leaders and multiplayer rules. The two Homeworlds lists reuse the card definitions in the original October snapshot.
 
 ## Data files and rebuilding
 
@@ -33,6 +33,7 @@ The image maps use actual returned URLs rather than fabricated CDN paths. IBH's 
 | SEC Padmé / Chancellor Palpatine | [FFG Disclosing Plots](https://starwarsunlimited.com/articles/disclosing-plots) | `docs/sources/sec-decklists.png` |
 | LAW Leia / Jabba | [FFG Aspects and Credits](https://starwarsunlimited.com/articles/aspects-and-credits) | `docs/sources/law-decklists.png` |
 | ASH Emperor Palpatine / Luke | [FFG A Fated Confrontation](https://starwarsunlimited.com/articles/a-fated-confrontation) | `docs/sources/ash-decklists.png` |
+| HMW Tarkin / Chewbacca | [Official spotlight](https://www.starwarsunlimited.com/news/defend-and-destroy), [independent inventory](https://sw-unlimited-db.com/community/homeworlds-spotlight-lists/) | Quantities and local identifiers in `data/starter-recipes.json` |
 | IBH Leia / Vader | [Official product](https://starwarsunlimited.com/products/intro-battle-hoth), [numbered card inventory](https://api.swu-db.com/cards/ibh), [independent full lists](https://lasergamingshop.com/2025/10/26/learn-to-play-star-wars-unlimited-with-intro-battle-hoth/) | `data/card-api/ibh.json` |
 
 For SHD through ASH, the official article's full deck-list image was downloaded, inspected visually, and transcribed. Names, quantities, leader/base identity, and totals were checked against the API. OCR was used only as a reading aid; it is not the importer and is not trusted for card numbers. SOR has a primary product/rules source but its full quantities are independently published community decklists, so its provenance is explicitly different from the archived FFG images. These are the printed product lists, not upgrades or optimized replacements.

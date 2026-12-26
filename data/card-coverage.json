@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "asOf": "2026-10-08",
+  "asOf": "2026-12-26",
   "engineCommit": "1f0e9783c4743acdc67df0c4ab3f3610a349c32a",
   "summary": {
-    "total": 2600,
-    "implemented": 2579,
-    "missing": 21,
+    "total": 2775,
+    "implemented": 2673,
+    "missing": 102,
     "sets": [
       {
         "code": "ASH",
@@ -24,8 +24,8 @@
         "implemented": 277,
         "missing": 0,
         "releaseDate": "2026-10-09",
-        "releaseStatus": "preview",
-        "preview": true
+        "releaseStatus": "released",
+        "preview": false
       },
       {
         "code": "IBH",
@@ -40,12 +40,12 @@
       {
         "code": "IC27",
         "name": "Icons 2027",
-        "total": 21,
-        "implemented": 0,
-        "missing": 21,
+        "total": 196,
+        "implemented": 94,
+        "missing": 102,
         "releaseDate": "2026-11-20",
-        "releaseStatus": "preview",
-        "preview": true
+        "releaseStatus": "released",
+        "preview": false
       },
       {
         "code": "JTL",
@@ -138,20 +138,20 @@
       "generic": 408
     },
     "apiSets": 51,
-    "apiPrintings": 10157,
-    "aliasedCodes": 10845,
+    "apiPrintings": 10716,
+    "aliasedCodes": 11392,
     "unresolvedPrintings": 0,
     "images": 10833,
     "aliasConflicts": 0,
     "released": {
-      "total": 2302,
-      "implemented": 2302,
-      "missing": 0
+      "total": 2775,
+      "implemented": 2673,
+      "missing": 102
     },
     "preview": {
-      "total": 298,
-      "implemented": 277,
-      "missing": 21
+      "total": 0,
+      "implemented": 0,
+      "missing": 0
     }
   },
   "snapshots": [
@@ -471,6 +471,48 @@
       "nativeImplemented": true
     },
     {
+      "code": "IC27_002",
+      "name": "IC27_002",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_003",
+      "name": "IC27_003",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_004",
+      "name": "IC27_004",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_005",
+      "name": "IC27_005",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_006",
+      "name": "IC27_006",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_007",
+      "name": "IC27_007",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
       "code": "IC27_008",
       "name": "Princess Leia",
       "status": "missing-data",
@@ -478,11 +520,46 @@
       "nativeImplemented": true
     },
     {
+      "code": "IC27_013",
+      "name": "IC27_013",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_014",
+      "name": "IC27_014",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_019",
+      "name": "IC27_019",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_021",
+      "name": "IC27_021",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
       "code": "IC27_022",
       "name": "Moff Gideon",
       "status": "missing-data",
       "dataCompleteness": "provisional",
       "nativeImplemented": true
+    },
+    {
+      "code": "IC27_023",
+      "name": "IC27_023",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
     },
     {
       "code": "IC27_024",
@@ -499,11 +576,46 @@
       "nativeImplemented": true
     },
     {
+      "code": "IC27_029",
+      "name": "IC27_029",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_031",
+      "name": "IC27_031",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_032",
+      "name": "IC27_032",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
       "code": "IC27_034",
       "name": "Obi-Wan's Interceptor",
       "status": "missing-data",
       "dataCompleteness": "provisional",
       "nativeImplemented": true
+    },
+    {
+      "code": "IC27_035",
+      "name": "IC27_035",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_037",
+      "name": "IC27_037",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
     },
     {
       "code": "IC27_038",
@@ -513,11 +625,116 @@
       "nativeImplemented": true
     },
     {
+      "code": "IC27_039",
+      "name": "IC27_039",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_040",
+      "name": "IC27_040",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
       "code": "IC27_041",
       "name": "Captain Rex",
       "status": "missing-data",
       "dataCompleteness": "provisional",
       "nativeImplemented": true
+    },
+    {
+      "code": "IC27_042",
+      "name": "IC27_042",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_043",
+      "name": "IC27_043",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_045",
+      "name": "IC27_045",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_046",
+      "name": "IC27_046",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_049",
+      "name": "IC27_049",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_056",
+      "name": "IC27_056",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_057",
+      "name": "IC27_057",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_058",
+      "name": "IC27_058",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_060",
+      "name": "IC27_060",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_062",
+      "name": "IC27_062",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_063",
+      "name": "IC27_063",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_065",
+      "name": "IC27_065",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_066",
+      "name": "IC27_066",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
     },
     {
       "code": "IC27_067",
@@ -527,11 +744,46 @@
       "nativeImplemented": true
     },
     {
+      "code": "IC27_068",
+      "name": "IC27_068",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_070",
+      "name": "IC27_070",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
       "code": "IC27_071",
       "name": "Avar Kriss",
       "status": "missing-data",
       "dataCompleteness": "provisional",
       "nativeImplemented": true
+    },
+    {
+      "code": "IC27_075",
+      "name": "IC27_075",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_076",
+      "name": "IC27_076",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_077",
+      "name": "IC27_077",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
     },
     {
       "code": "IC27_078",
@@ -548,6 +800,76 @@
       "nativeImplemented": true
     },
     {
+      "code": "IC27_081",
+      "name": "IC27_081",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_083",
+      "name": "IC27_083",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_084",
+      "name": "IC27_084",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_086",
+      "name": "IC27_086",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_087",
+      "name": "IC27_087",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_089",
+      "name": "IC27_089",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_098",
+      "name": "IC27_098",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_099",
+      "name": "IC27_099",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_101",
+      "name": "IC27_101",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_102",
+      "name": "IC27_102",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
       "code": "IC27_103",
       "name": "Grand Inquisitor",
       "status": "missing-data",
@@ -562,11 +884,158 @@
       "nativeImplemented": true
     },
     {
+      "code": "IC27_106",
+      "name": "IC27_106",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_107",
+      "name": "IC27_107",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_109",
+      "name": "IC27_109",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_110",
+      "name": "IC27_110",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_113",
+      "name": "IC27_113",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_114",
+      "name": "IC27_114",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_115",
+      "name": "IC27_115",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_116",
+      "name": "IC27_116",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_117",
+      "name": "IC27_117",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_119",
+      "name": "IC27_119",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_120",
+      "name": "IC27_120",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
       "code": "IC27_121",
       "name": "Kanan Jarrus",
       "status": "missing-data",
       "dataCompleteness": "provisional",
       "nativeImplemented": true
+    },
+    {
+      "code": "IC27_122",
+      "name": "IC27_122",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_123",
+      "name": "IC27_123",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_124",
+      "name": "IC27_124",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_126",
+      "name": "IC27_126",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_127",
+      "name": "IC27_127",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_138",
+      "name": "IC27_138",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_142",
+      "name": "IC27_142",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_143",
+      "name": "IC27_143",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_144",
+      "name": "IC27_144",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_145",
+      "name": "IC27_145",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
     },
     {
       "code": "IC27_146",
@@ -576,11 +1045,95 @@
       "nativeImplemented": true
     },
     {
+      "code": "IC27_147",
+      "name": "IC27_147",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_148",
+      "name": "IC27_148",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_149",
+      "name": "IC27_149",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_151",
+      "name": "IC27_151",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_153",
+      "name": "IC27_153",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_155",
+      "name": "IC27_155",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_157",
+      "name": "IC27_157",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
       "code": "IC27_158",
       "name": "Millennium Falcon",
       "status": "missing-data",
       "dataCompleteness": "provisional",
       "nativeImplemented": true
+    },
+    {
+      "code": "IC27_159",
+      "name": "IC27_159",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_160",
+      "name": "IC27_160",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_162",
+      "name": "IC27_162",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_163",
+      "name": "IC27_163",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_165",
+      "name": "IC27_165",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
     },
     {
       "code": "IC27_166",
@@ -602,6 +1155,20 @@
       "status": "missing-data",
       "dataCompleteness": "provisional",
       "nativeImplemented": true
+    },
+    {
+      "code": "IC27_172",
+      "name": "IC27_172",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
+    },
+    {
+      "code": "IC27_179",
+      "name": "IC27_179",
+      "status": "missing-data",
+      "dataCompleteness": "missing",
+      "nativeImplemented": false
     },
     {
       "code": "IC27_187",

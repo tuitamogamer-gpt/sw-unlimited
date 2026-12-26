@@ -1,6 +1,6 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Lightbulb, ShieldCheck, GraduationCap, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, CircleHelp, Crosshair, Crown, ExternalLink, Eye, Flag, Layers3, LoaderCircle, Maximize2, Minus, Orbit, Plus, Radio, RotateCcw, Settings2, Shield, Swords, Target, X, Zap, Download, Trash2, Upload } from 'lucide-react';
+import { ChartNoAxesColumn, Layers, PackageOpen, PanelsTopLeft, Trophy, Users, Lightbulb, ShieldCheck, GraduationCap, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, CircleHelp, Crosshair, Crown, ExternalLink, Eye, Flag, Layers3, LoaderCircle, Maximize2, Minus, Orbit, Plus, Radio, RotateCcw, Settings2, Shield, Swords, Target, X, Zap, Download, Trash2, Upload } from 'lucide-react';
 import type { Card, Deck, GameAction, GameView, Player, PromptButton, ImportedDeck, SavedCustomDeck, PublicPlayEvent } from './types';
 import { t, useLanguage, translatePrompt as translate, phaseName } from './i18n';
 import { createGameClient, SESSION_KEY } from './game-client';
@@ -30,6 +30,11 @@ import { CUSTOM_DECKS_KEY, readCustomDecks, upsertCustomDeck, removeStoredCustom
 import './components/custom-decks.css';
 import { TrainingSelector, TrainingGuidance } from './components/Training';
 import type { TrainingLesson } from './components/Training';
+import { DeckWorkshop } from './DeckWorkshop';
+import { RoomDialog, useRooms } from './RoomDialog';
+import { BattleStats } from './components/BattleStats';
+import type { Swap } from './components/Series';
+import './modes.css';
 import { BattleResult } from './components/BattleResult';
 import { MatchReview, MatchReviewSummary } from './components/MatchReview';
 import type { MatchReviewData } from './components/MatchReview';
@@ -48,6 +53,8 @@ import type { HandView } from './components/HandTray';
 type Source = { title?: string; name?: string; url: string; description?: string; kind?: string };
 type ArenaReveal = { id: string; arena: 'ground' | 'space' } | null;
 type Drawer = 'rules' | 'sources' | 'settings' | null;
+const OnlineContext = createContext(false);
+type Launch = { bestOfThree?: boolean; limited?: [ImportedDeck, ImportedDeck] };
 const modalStack: symbol[] = [];
 let modalBodyOverflow = '';
 const PREFERENCES_KEY = 'swu-command-preferences';
@@ -152,6 +159,12 @@ function CommandApp({ account, storage, client, cloud, cloudStatus, onCloudRefre
   const [completedLessons, setCompletedLessons] = useState(() => readCompletedLessons(storage));
   const [battleHistory, setBattleHistory] = useState(() => readBattleHistory(storage));
   const [review, setReview] = useState<MatchReviewData | null>(null);
+  const sr = language === 'sr';
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [workshop, setWorkshop] = useState<'Builder' | 'Draft' | 'Sealed' | null>(null);
+  const [pendingLaunch, setPendingLaunch] = useState<Launch>({});
+  const closeStats = useCallback(() => setStatsOpen(false), []);
+  const closeWorkshop = useCallback(() => setWorkshop(null), []);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [pendingLesson, setPendingLesson] = useState<string | null>(null);
   const closeReview = useCallback(() => setReview(null), []);
@@ -287,6 +300,13 @@ function CommandApp({ account, storage, client, cloud, cloudStatus, onCloudRefre
     }
   };
   const acceptGame = (view: GameView, resetFeedback = false) => { rememberGame(view); if (resetFeedback) setFeedbackEpoch(value => value + 1); showGameFrame(view); setSavedSession(view.id); setConnectionNotice(checkpointNotice(view.id) || ''); };
+  const rooms = useRooms({ scope: account.user?.id || 'guest',
+    onView: view => {
+      if (!game) { setFinishedDismissed(false); setError(''); setConnectionNotice(''); setFeedbackEpoch(v => v+1); }
+      showGameFrame(view);
+    },
+    onExit: () => { closeInspect(); setGame(null); },
+  });
   const closeNewGame = useCallback(() => setNewGameOpen(false), []);
   // Once the mission panel scrolls away, a compact launch bar keeps the matchup and Start within reach.
   const missionPanel = useRef<HTMLDivElement>(null);
@@ -315,12 +335,32 @@ function CommandApp({ account, storage, client, cloud, cloudStatus, onCloudRefre
     const timer = window.setTimeout(() => setConnectionNotice(current => current === connectionNotice ? '' : current), 6000);
     return () => window.clearTimeout(timer);
   }, [connectionNotice]);
-  const startGame = async () => {
+  const startGame = async (launch: Launch = {}) => {
     if (!deckId || !opponentDeckId || requestPending.current || account.loading || account.authBusy) return;
     requestPending.current = true;
     setBusy(true); setError(''); setConnectionNotice(''); setNewGameOpen(false); setFinishedDismissed(false);
-    try { const previous = game?.id || savedSession; const playerRecipe = customDecks.find(deck => deck.id === deckId)?.recipe; const opponentRecipe = customDecks.find(deck => deck.id === opponentDeckId)?.recipe; const next = await api<GameView>('/api/games', { ...(playerRecipe ? { playerDeck: playerRecipe } : { deckId }), ...(opponentRecipe ? { opponentDeck: opponentRecipe } : { opponentDeckId }), difficulty }); acceptGame(next); if (previous && previous !== next.id) void api(`/api/games/${encodeURIComponent(previous)}`, {}, 'DELETE').catch(() => {}).finally(() => forgetGame(previous)); window.scrollTo({ top: 0 }); }
+    try {
+      const previous = game?.id || savedSession;
+      const playerRecipe = launch.limited?.[0].recipe || customDecks.find(deck => deck.id === deckId)?.recipe;
+      const opponentRecipe = launch.limited?.[1].recipe || customDecks.find(deck => deck.id === opponentDeckId)?.recipe;
+      const next = await api<GameView>('/api/games', {
+        ...(playerRecipe ? { playerDeck: playerRecipe } : { deckId }), ...(opponentRecipe ? { opponentDeck: opponentRecipe } : { opponentDeckId }),
+        difficulty, ...(launch.bestOfThree && { bestOfThree: true }), ...(launch.limited && { limited: true }),
+      });
+      acceptGame(next, true); closeWorkshop(); setPendingLaunch({});
+      if (previous && previous !== next.id) void api(`/api/games/${encodeURIComponent(previous)}`, {}, 'DELETE').catch(() => {}).finally(() => forgetGame(previous));
+      window.scrollTo({ top: 0 });
+    }
     catch (e) { setError((e as Error).message); } finally { requestPending.current = false; setBusy(false); }
+  };
+  const nextGame = async (swaps: Swap[]) => {
+    if (!game || requestPending.current) return;
+    requestPending.current = true; setBusy(true);
+    try {
+      const next = await api<GameView>(`/api/games/${encodeURIComponent(game.id)}/next`, { swaps });
+      acceptGame(next, true); setFinishedDismissed(false); setReview(null);
+      forgetGame(game.id);
+    } finally { requestPending.current = false; setBusy(false); }
   };
   const startTraining = async (lessonId: string) => {
     if (requestPending.current || account.loading || account.authBusy) return;
@@ -356,6 +396,7 @@ function CommandApp({ account, storage, client, cloud, cloudStatus, onCloudRefre
     finally { requestPending.current = false; setBusy(false); }
   };
   const act = async (action: GameAction) => {
+    if (rooms.active) return rooms.act(action);
     if (!game || requestPending.current) return;
     requestPending.current = true;
     setBusy(true); setError('');
@@ -367,7 +408,17 @@ function CommandApp({ account, storage, client, cloud, cloudStatus, onCloudRefre
     try { const result = await mutateGame(game, 'bot'); if (await present(game, result.view, result.restored, showGameFrame)) { acceptGame(result.view, result.restored); setConnectionNotice(result.notice || ''); } }
     catch (e) { setError((e as Error).message); } finally { requestPending.current = false; setBusy(false); }
   };
-  const requestNewGame = async () => { setPendingLesson(null); if (game ? !game.winnerIds.length && game.training?.status !== 'complete' : !!savedSession) setNewGameOpen(true); else await startGame(); };
+  const requestLaunch = async (launch: Launch) => {
+    setPendingLesson(null); setPendingLaunch(launch);
+    if (game ? !game.winnerIds.length && game.training?.status !== 'complete' : !!savedSession) setNewGameOpen(true);
+    else await startGame(launch);
+  };
+  const requestNewGame = async () => {
+    if (rooms.active) { closeResult(); rooms.open(); return; }
+    if (game?.series && game.winnerIds.length && !game.series.done) { setFinishedDismissed(false); return; }
+    if (game?.matchFormat === 'Draft' || game?.matchFormat === 'Sealed') { setGame(null); setWorkshop(game.matchFormat); return; }
+    await requestLaunch({bestOfThree: !!game?.series});
+  };
   const reconnect = async () => {
     if (requestPending.current || !(game?.id || savedSession)) return;
     requestPending.current = true; setBusy(true); setError('');
@@ -381,7 +432,7 @@ function CommandApp({ account, storage, client, cloud, cloudStatus, onCloudRefre
     setCustomDecks(next);
     if (seat === 'human') { setDeckId(stored.id); setSlot('human'); }
     if (seat === 'bot') { setOpponentDeckId(stored.id); setSlot('bot'); }
-    setImportOpen(false);
+    setImportOpen(false); closeWorkshop();
     setConnectionNotice('Deck saved to your collection.');
   };
   const removeCustomDeck = () => {
@@ -420,7 +471,7 @@ function CommandApp({ account, storage, client, cloud, cloudStatus, onCloudRefre
     setFavorites(current => current.includes(id) ? current.filter(key => key !== id) : [...current, id].slice(-100));
   };
   const launchDisabled = busy || account.loading || account.authBusy || loading || !selected || !opponent || selected?.supported === false || opponent?.supported === false;
-  return <DuelContext.Provider value={duel}><div data-game-content data-world={world} data-speed={battleSpeed} inert={!!preview || !!damagePreview || (!game && busy)} className={`app ${game ? 'in-game' : ''} ${compact ? 'compact' : ''} ${duel ? 'is-dueling' : ''} ${!game && missionPassed ? 'has-mission-dock' : ''}`}>
+  return <OnlineContext.Provider value={rooms.active}><DuelContext.Provider value={duel}><div data-game-content data-world={world} data-speed={battleSpeed} inert={!!preview || !!damagePreview || (!game && busy)} className={`app ${game ? 'in-game' : ''} ${compact ? 'compact' : ''} ${duel ? 'is-dueling' : ''} ${!game && missionPassed ? 'has-mission-dock' : ''}`}>
     {!game && <header className="site-header"><button className="brand-button" onClick={scrollToTop} aria-label={t('Back to top')}><Brand /></button><nav aria-label={t("Glavna navigacija")}><button className={`nav-link ${!missionPassed ? 'active' : ''}`} aria-current={!missionPassed ? 'location' : undefined} aria-label={t('Zapovjedništvo')} title={t('Zapovjedništvo')} onClick={scrollToTop}><Swords size={16} /><span>{t("Zapovjedništvo")}</span></button>
       <button className={`nav-link ${missionPassed && !trainingVisible ? 'active' : ''}`} aria-current={missionPassed && !trainingVisible ? 'location' : undefined} aria-label={t('Decks')} title={t('Decks')} onClick={() => jumpTo('deck-library')}><Layers3 size={16} /><span>{t('Decks')}</span></button>
       <button className={`nav-link ${missionPassed && trainingVisible ? 'active' : ''}`} aria-current={missionPassed && trainingVisible ? 'location' : undefined} aria-label={t('Training')} title={t('Training')} onClick={() => jumpTo('training')}><GraduationCap size={17} /><span>{t('Training')}</span></button>
@@ -428,7 +479,7 @@ function CommandApp({ account, storage, client, cloud, cloudStatus, onCloudRefre
     </nav><div className="header-right"><AccountButton account={account} onClick={() => setAccountOpen(true)} disabled={busy} /><select className="language-select" aria-label={t('Language')} value={language} onChange={event => setLanguage(event.target.value as 'en' | 'sr')}><option value="en">{t("EN")}</option><option value="sr">{t("SR")}</option></select><span className="system-status" data-state={loading ? 'connecting' : decks.length ? 'online' : 'offline'}><i /> {t(loading ? 'CONNECTING' : decks.length ? 'SUSTAV AKTIVAN' : 'OFFLINE')}</span><IconButton label={t("Postavke")} onClick={() => setDrawer('settings')}><Settings2 size={18} /></IconButton></div></header>}
     <div className="toast-stack">{error && <div className="error-banner" role="alert"><CircleHelp size={18} /><span>{t(error)}</span>{game && <button className="reconnect-button" disabled={busy} onClick={() => void reconnect()}>{t('Reconnect')}</button>}<button onClick={() => setError('')} aria-label={t("Zatvori obavijest")}><X size={18} /></button></div>}
     {connectionNotice && <div className="connection-notice" role="status"><Radio size={16} /><span>{t(connectionNotice)}</span><button onClick={() => setConnectionNotice('')} aria-label={t('Dismiss')}><X size={17} /></button></div>}</div>
-    {game ? <GameTable key={game.id} handView={handView} setHandView={setHandView} game={game} feedbackEpoch={feedbackEpoch} presentationRevision={presentationRevision} arenaReveal={arenaReveal} busy={busy} act={act} inspect={openInspect} showLog={showLog} setShowLog={setShowLog} restart={requestNewGame} continueBot={continueBot} back={() => setGame(null)} help={() => setDrawer('rules')} settings={() => setDrawer('settings')} nextTraining={startTraining} openReview={() => game.review && setReview(game.review)} accountControl={<AccountButton account={account} onClick={() => setAccountOpen(true)} disabled={busy} compact />} /> : <main className="lobby">
+    {game ? <GameTable key={game.id} handView={handView} setHandView={setHandView} game={game} feedbackEpoch={feedbackEpoch} presentationRevision={presentationRevision} arenaReveal={arenaReveal} busy={busy || rooms.busy} act={act} inspect={openInspect} showLog={showLog} setShowLog={setShowLog} restart={requestNewGame} continueBot={continueBot} back={rooms.active ? rooms.open : () => setGame(null)} help={() => setDrawer('rules')} settings={() => setDrawer('settings')} nextTraining={startTraining} openReview={() => game.review && setReview(game.review)} accountControl={<AccountButton account={account} onClick={() => setAccountOpen(true)} disabled={busy} compact />} /> : <main className="lobby">
       <div ref={missionPanel} className="launch-area">
         <LobbySky paused={skyPaused} onPause={setSkyPaused} />
         <MatchSetup selected={selected} opponent={opponent} slot={slot} chooseSlot={chooseSlot}
@@ -438,6 +489,14 @@ function CommandApp({ account, storage, client, cloud, cloudStatus, onCloudRefre
           busy={busy || account.loading || account.authBusy} launchDisabled={launchDisabled}
           inspectDeck={(deck, seat) => { setSlot(seat); setInspectDeck(deck); }} />
       </div>
+      <nav className="mode-switcher" aria-label={sr ? 'Režimi igre i alati' : 'Game modes and tools'}>
+        <button disabled={loading} onClick={() => setWorkshop('Builder')}><PanelsTopLeft />{sr ? 'Napravi špil' : 'Deck builder'}</button>
+        <button disabled={launchDisabled} onClick={() => void requestLaunch({ bestOfThree: true })}><Trophy />{sr ? 'Na dvije pobjede' : 'Best of 3'}</button>
+        <button disabled={loading} onClick={() => setWorkshop('Draft')}><Layers />Draft</button>
+        <button disabled={loading} onClick={() => setWorkshop('Sealed')}><PackageOpen />Sealed</button>
+        <button disabled={loading} onClick={rooms.open}><Users />{rooms.saved ? (sr ? 'Nastavi online' : 'Resume room') : (sr ? 'Igraj s prijateljem' : 'Play a friend')}</button>
+        <button onClick={() => setStatsOpen(true)}><ChartNoAxesColumn />{sr ? 'Statistika' : 'Statistics'}</button>
+      </nav>
       <section id="deck-library" className="deck-library" aria-labelledby="library-title">
         <div className="section-heading">
           <h2 id="library-title">{t('Deck archive')}<span>{decks.length + customDecks.length}</span></h2>
@@ -488,22 +547,28 @@ function CommandApp({ account, storage, client, cloud, cloudStatus, onCloudRefre
     </div>
     <div className="setting-row"><span><strong>{t("Kompaktne karte")}</strong><small>{t("Više prostora za velike arene.")}</small></span><button className={`toggle ${compact ? 'on' : ''}`} role="switch" aria-checked={compact} aria-label={t("Kompaktne karte")} onClick={() => setCompact(!compact)}><i /></button></div><div className="setting-row"><span><strong>{t("Dnevnik partije")}</strong><small>{t("Prikaži poteze uz bojište.")}</small></span><button className={`toggle ${showLog ? 'on' : ''}`} role="switch" aria-checked={showLog} aria-label={t("Dnevnik partije")} onClick={() => setShowLog(!showLog)}><i /></button></div><div className="notice"><Radio size={17} /><span>{t("Partija se šifrirano pamti u ovom pregledniku do šest sati od početka. Možeš je nastaviti nakon osvježavanja stranice. Koristi jednu karticu preglednika po partiji.")}</span></div></section></div>}</Modal>}
     {review && <Modal title={t('Battle review')} close={closeReview} wide><div className="modal-body"><MatchReview review={review} /></div></Modal>}
+    {statsOpen && <Modal title={sr ? 'Statistika' : 'Statistics'} close={closeStats} wide><BattleStats history={battleHistory} /></Modal>}
     {historyOpen && <Modal title={t('Battle history')} close={closeHistory} wide><div className="modal-body">{historyRows(true)}</div></Modal>}
-    {newGameOpen && <Modal title={t('Start a new game?')} close={closeNewGame}><div className="modal-body"><p>{t('Your current saved game will be replaced. Keep playing to return to it.')}</p><div className="claim-actions"><button className="secondary-button" onClick={closeNewGame}>{t('Keep playing')}</button><button className="primary-button" disabled={busy} onClick={() => void (pendingLesson ? startTraining(pendingLesson) : startGame())}>{t('Start new game')}</button></div></div></Modal>}
+    {workshop && <Modal title={workshop === 'Builder' ? (sr ? 'Napravi špil' : 'Deck builder') : workshop} close={closeWorkshop} wide>
+      <DeckWorkshop decks={allDecks} initialMode={workshop} initialSeat={slot} onInspect={openInspect} onSave={saveCustomDeck}
+        onLimited={(human, bot) => requestLaunch({limited:[human, bot]})} />
+    </Modal>}
+    {newGameOpen && <Modal title={t('Start a new game?')} close={closeNewGame}><div className="modal-body"><p>{t('Your current saved game will be replaced. Keep playing to return to it.')}</p><div className="claim-actions"><button className="secondary-button" onClick={closeNewGame}>{t('Keep playing')}</button><button className="primary-button" disabled={busy} onClick={() => void (pendingLesson ? startTraining(pendingLesson) : startGame(pendingLaunch))}>{t('Start new game')}</button></div></div></Modal>}
     {catalogOpen && <Modal title={t('Card library')} close={closeCatalog} wide><CardCatalog onInspect={openInspect} /></Modal>}
     {importOpen && <Modal title={t('Import a deck')} close={closeImport} wide><CustomDeckImport initialSeat={slot} onSave={saveCustomDeck} onInspect={openInspect} /></Modal>}
     {removeDeck && <Modal title={t('Remove custom deck?')} close={closeRemoveDeck}><div className="modal-body custom-remove-confirmation"><Trash2 size={29} /><p>{t('This removes {name} from this browser. Any saved game can still be resumed.', { name: removeDeck.name })}</p><div className="claim-actions"><button type="button" className="secondary-button" onClick={closeRemoveDeck}>{t('Keep deck')}</button><button type="button" className="primary-button" onClick={removeCustomDeck}>{t('Remove deck')}</button></div></div></Modal>}
     {inspectDeck && <Modal title={inspectDeck.name} close={closeDeck} wide><DeckInspector deck={inspectDeck} onInspect={openInspect} onSelect={() => { slot === 'human' ? setDeckId(inspectDeck.id) : setOpponentDeckId(inspectDeck.id); setInspectDeck(null); }} selected={(slot === 'human' ? deckId : opponentDeckId) === inspectDeck.id} busy={busy} /></Modal>}
-    {inspectedCard && <Modal title={inspectedCard.name || t('Card details')} close={closeInspect} wide><CardInspector card={inspectedCard} onInspect={inspectRelated} onBack={inspectHistory.length ? previousInspect : undefined} action={game ? findCardAction(game, inspectedCard) : undefined} onAction={action => { const legal = game?.legalActions.find(candidate => candidate.type === action.type && candidate.cardId === action.cardId && candidate.promptId === action.promptId && candidate.arg === action.arg); closeInspect(); if (legal) void act(legal); }} busy={busy} /></Modal>}
+    {inspectedCard && <Modal title={inspectedCard.name || t('Card details')} close={closeInspect} wide><CardInspector card={inspectedCard} onInspect={inspectRelated} onBack={inspectHistory.length ? previousInspect : undefined} action={game ? findCardAction(game, inspectedCard) : undefined} onAction={action => { const legal = game?.legalActions.find(candidate => candidate.type === action.type && candidate.cardId === action.cardId && candidate.promptId === action.promptId && candidate.arg === action.arg); closeInspect(); if (legal) void act(legal); }} busy={busy || rooms.busy} /></Modal>}
     {game && !preview && !damagePreview && game.winnerIds?.length > 0 && !finishedDismissed && <Modal title={game.winnerIds.length > 1 ? t('Neriješen ishod') : game.winnerIds.includes('human') ? t('Misija uspješno završena') : t('Defeat')} close={closeResult}>
-      <BattleResult game={game} busy={busy} close={closeResult} restart={requestNewGame}
+      <BattleResult key={game.id} game={game} busy={busy} close={closeResult} restart={requestNewGame} next={nextGame}
         review={() => { closeResult(); setReview(game.review || null); }} />
     </Modal>}
+    <RoomDialog rooms={rooms} decks={allDecks} selectedId={deckId} language={language} Modal={Modal} />
   </div>
   {!game && busy && <div className="preparing-match" data-world={world} role="status">
     <div><Orbit size={46} strokeWidth={1.2} /><strong>{t('Preparing battlefield…')}</strong></div>
   </div>}
-  {preview && <OpponentPlayPreview key={preview.id} card={preview.card} kind={preview.kind} sequenceKey={preview.id} durationMs={previewMs} onReady={() => onPreviewReady(preview.id)} />}{damagePreview && <DamagePresentation durationMs={damageMs} events={damagePreview} survivorIds={survivorIds} closing={damageClosing} viewerId={game?.viewerId} />}{playback && <PlaybackControls {...playback} />}</DuelContext.Provider>;
+  {preview && <OpponentPlayPreview key={preview.id} card={preview.card} kind={preview.kind} sequenceKey={preview.id} durationMs={previewMs} onReady={() => onPreviewReady(preview.id)} />}{damagePreview && <DamagePresentation durationMs={damageMs} events={damagePreview} survivorIds={survivorIds} closing={damageClosing} viewerId={game?.viewerId} />}{playback && <PlaybackControls {...playback} />}</DuelContext.Provider></OnlineContext.Provider>;
 }
 
 function GameTable({ handView, setHandView, game, feedbackEpoch, presentationRevision, arenaReveal, busy, act, inspect, showLog, setShowLog, restart, continueBot, back, help, settings, nextTraining, openReview, accountControl }: { handView: HandView; setHandView: (mode: HandView) => void; game: GameView; feedbackEpoch: number; presentationRevision: number; arenaReveal: ArenaReveal; busy: boolean; act: (a: GameAction) => Promise<void>; inspect: (card: Card) => void; showLog: boolean; setShowLog: (show: boolean) => void; restart: () => Promise<void>; continueBot: () => Promise<void>; back: () => void; help: () => void; settings: () => void; nextTraining: (id: string) => Promise<void>; openReview: () => void; accountControl: ReactNode }) {
@@ -567,11 +632,12 @@ function GameTable({ handView, setHandView, game, feedbackEpoch, presentationRev
   const currentReason = game.botReason || game.botThinking?.reason || game.ai?.reason || game.ai?.lastDecision?.reason || game.botHistory?.at(-1)?.reason;
   const ended = game.winnerIds?.length > 0;
   const legalInArena = (arena: 'ground' | 'space') => [...human[arena], ...bot[arena]].filter(card => !!cardAction(card)).length;
-  const renderLog = () => <><div className="ai-status"><div className="ai-icon"><Crosshair size={22} /></div><div><span className="eyebrow">{t('AI OPPONENT')}</span><h3>{t(DIFFICULTIES.find(d => d.id === game.difficulty)?.label || 'Commander')}</h3></div><span className="signal-dot enemy-dot" /></div><div className="ai-reason"><span className="eyebrow">{t('LATEST DECISION')}</span><p>{t(currentReason || (busy ? 'Evaluating the battlefield…' : 'The AI weighs base damage, tempo, threats, and favorable trades.'))}</p></div><BattleLog key={game.id} log={game.log} /></>;
+  const online = useContext(OnlineContext);
+  const renderLog = () => online ? <BattleLog key={game.id} log={game.log} /> : <><div className="ai-status"><div className="ai-icon"><Crosshair size={22} /></div><div><span className="eyebrow">{t('AI OPPONENT')}</span><h3>{t(DIFFICULTIES.find(d => d.id === game.difficulty)?.label || 'Commander')}</h3></div><span className="signal-dot enemy-dot" /></div><div className="ai-reason"><span className="eyebrow">{t('LATEST DECISION')}</span><p>{t(currentReason || (busy ? 'Evaluating the battlefield…' : 'The AI weighs base damage, tempo, threats, and favorable trades.'))}</p></div><BattleLog key={game.id} log={game.log} /></>;
   return <BattleFeedbackContext.Provider value={feedback}><main className={`game-shell ${showLog ? '' : 'without-log'}`} data-stage={stage} data-hand-view={handView}>
-    <div className="game-topbar"><button className="text-button" onClick={back} aria-label={t('Back to command')}><ArrowLeft size={15} /><span>{t('Command')}</span></button><div className="round-label"><span>{t('ROUND')}</span><strong key={roundRise} className={roundRise ? 'is-raised' : undefined}>{String(game.round || 1).padStart(2, '0')}</strong><i /><span>{phaseName(game.phase)}</span></div><div className="game-tools">
+    <div className="game-topbar"><button className="text-button" onClick={back} aria-label={t('Back to command')}><ArrowLeft size={15} /><span>{t('Command')}</span></button><div className="round-label"><span>{t('ROUND')}</span><strong key={roundRise} className={roundRise ? 'is-raised' : undefined}>{String(game.round || 1).padStart(2, '0')}</strong><i /><span>{phaseName(game.phase)}</span>{game.series && <b className="score-chip">BO3 · {game.series.wins}–{game.series.losses}</b>}</div><div className="game-tools">
         {suggestion && <IconButton label={t('Tactical hint')} className="hint-tool" onClick={() => setHintOpen(true)} disabled={busy}><Lightbulb size={17} /></IconButton>}
-        {accountControl}<button className="icon-button mobile-log-button" aria-label={t('Battle log')} onClick={() => setLogOpen(true)}><Radio size={16} /></button><IconButton className="desktop-log-button" label={showLog ? t('Hide battle log') : t('Show battle log')} onClick={() => setShowLog(!showLog)}><Radio size={17} /></IconButton><IconButton label={t('How to play')} onClick={help}><CircleHelp size={16} /></IconButton><select className="language-select" aria-label={t('Language')} value={language} onChange={event => setLanguage(event.target.value as 'en' | 'sr')}><option value="en">{t("EN")}</option><option value="sr">{t("SR")}</option></select><IconButton className="battle-settings" label={t('Postavke')} onClick={settings}><Settings2 size={16} /></IconButton><IconButton className="desktop-log-button" label={t('Start a new game')} onClick={() => void restart()} disabled={busy}><RotateCcw size={16} /></IconButton></div></div>
+        {accountControl}<button className="icon-button mobile-log-button" aria-label={t('Battle log')} onClick={() => setLogOpen(true)}><Radio size={16} /></button><IconButton className="desktop-log-button" label={showLog ? t('Hide battle log') : t('Show battle log')} onClick={() => setShowLog(!showLog)}><Radio size={17} /></IconButton><IconButton label={t('How to play')} onClick={help}><CircleHelp size={16} /></IconButton><select className="language-select" aria-label={t('Language')} value={language} onChange={event => setLanguage(event.target.value as 'en' | 'sr')}><option value="en">{t("EN")}</option><option value="sr">{t("SR")}</option></select><IconButton className="battle-settings" label={t('Postavke')} onClick={settings}><Settings2 size={16} /></IconButton><IconButton className="desktop-log-button" label={online ? (language === 'sr' ? 'Soba' : 'Room') : t('Start a new game')} onClick={() => void restart()} disabled={busy}><RotateCcw size={16} /></IconButton></div></div>
     <div className="battle-layout"><div className="battlefield">
       <div className="commander-row opponent-row"><PlayerPanel player={bot} enemy inspect={inspect} cardAction={cardAction} onCard={handleCard} busy={busy} /><div className="commander-meta"><div className="opponent-hand" aria-label={t('Opponent hand: {count} cards', { count: bot.handCount })}>{Array.from({ length: Math.min(bot.handCount, 7) }, (_, i) => <div className="card-back" key={i}><Orbit size={21} strokeWidth={1} /></div>)}<span>{bot.handCount} {t('IN HAND')}</span></div><div className="resource-mini"><Zap size={14} /><strong>{bot.readyResources}<small>{t("/")}{bot.resourceCount}</small></strong><span>{t('RESOURCES')}</span></div><PilePanel player={bot} enemy open={setPile} /></div><Initiative game={game} player={bot} /></div>
       <div className="arena-tabs" role="tablist" aria-label={t('Battle arena')}>
@@ -604,7 +670,7 @@ function GameTable({ handView, setHandView, game, feedbackEpoch, presentationRev
         resourceSelection={game.prompt.resourceSelection} busy={busy} message={feedback.message} openLog={() => setLogOpen(true)}
         renderCard={(card, i, closeHand) => <GameCard hoverPreview={handView !== 'fan'} key={card.uuid || i} card={card} mode="hand" canAct={!!cardAction(card)} action={cardAction(card)} stage={stage} readyResources={human.readyResources}
           onClick={() => { if (stage === 'action' && cardAction(card)) closeHand(); handleCard(card); }} inspect={() => inspect(card)} busy={busy} />} />
-      <div className="command-dock">{game.training?.status === 'complete' ? <TrainingGuidance training={game.training} onExit={back} onNext={id => void nextTraining(id)} busy={busy} /> : <><TokenControls game={game} busy={busy} act={act} inspect={inspect} /><PromptPanel game={game} busy={busy} act={act} cards={allCards} inspect={inspect} notice={cardNotice} clearNotice={() => setCardNotice('')} /></>}{game.review && <MatchReviewSummary review={game.review} onOpen={openReview} />}{game.warnings?.length ? <button className="secondary-button bot-recovery" disabled={busy} onClick={() => void continueBot()}><RotateCcw size={14} />{t('Continue AI turn')}</button> : null}</div>
+      <div className="command-dock">{game.training?.status === 'complete' ? <TrainingGuidance training={game.training} onExit={back} onNext={id => void nextTraining(id)} busy={busy} /> : <><TokenControls game={game} busy={busy} act={act} inspect={inspect} /><PromptPanel game={game} busy={busy} act={act} cards={allCards} inspect={inspect} notice={cardNotice} clearNotice={() => setCardNotice('')} /></>}{game.review && <MatchReviewSummary review={game.review} onOpen={openReview} />}{game.series && ended && !game.series.done && <button className="secondary-button" onClick={restart}>{language === 'sr' ? 'Nastavi seriju' : 'Continue series'}</button>}{!online && game.warnings?.length ? <button className="secondary-button bot-recovery" disabled={busy} onClick={() => void continueBot()}><RotateCcw size={14} />{t('Continue AI turn')}</button> : null}</div>
     </div>{showLog && <aside className="command-sidebar"><div className="sidebar-title"><span className="eyebrow">{t('TACTICAL CENTER')}</span><Radio size={15} /></div>{renderLog()}<div className="sidebar-footer"><Shield size={14} /><span>{t(ended ? 'Game complete' : 'Rules enforced by the game engine')}</span></div></aside>}</div>
     {hintOpen && hint && suggestion && <Modal eyebrow="YOUR TURN" title={t('Tactical hint')} close={closeHint}>
       <div className="modal-body hint-body">
@@ -649,7 +715,8 @@ function PlayerPanel({ player, enemy = false, inspect, cardAction, onCard, busy 
   const baseRise = useRise(base?.damage || 0);
   const threshold = leader?.cost;
   const progress = !leader?.deployed && !!threshold && player.resourceCount < threshold && !leader?.exhausted;
-  return <div className={`player-panel ${enemy ? 'enemy' : 'friendly'} ${player.active ? 'player-active' : ''}`}><div className="player-name"><span className={enemy ? 'enemy-dot' : 'friendly-dot'} /><span>{t(enemy ? 'AI OPPONENT' : 'YOUR COMMAND')}</span>{player.active && <small>{t('ACTIVE')}</small>}</div><div className="player-cards"><div className={`leader-mini ${leader?.exhausted ? 'is-exhausted' : ''} ${leader?.deployed ? 'is-deployed' : ''} ${leader && cardAction(leader) ? 'is-legal' : ''}`}><button {...bindCardHover(leader)} data-card-id={leader?.uuid} onClick={() => leader && onCard(leader)} disabled={busy || !leader} aria-label={leader?.name || t('Leader')} aria-description={leader && cardAction(leader) ? t(cardAction(leader)?.intent === 'deploy' ? 'DEPLOY' : 'ABILITY') : leader?.deployed ? t('DEPLOYED') : leader?.exhausted ? t('EXHAUSTED') : undefined}><span className="leader-art"><CardImage card={leader} decorative leaderArt /></span><span className="leader-copy"><small>{progress ? <span className="deploy-progress" title={t('Deploy threshold')}><Zap size={10} />{player.resourceCount}/{threshold}</span> : t(leader?.deployed ? 'DEPLOYED' : leader?.exhausted ? 'EXHAUSTED' : 'LEADER')}</small><strong>{leader?.name || t('Leader')}</strong></span>{leader && cardAction(leader) && <em className="leader-action-hint">{t(cardAction(leader)?.intent === 'deploy' ? 'DEPLOY' : 'ABILITY')}</em>}</button>{leader && <IconButton label={t('Inspect {name}', { name: leader.name || '' })} onClick={() => inspect(leader)}><Maximize2 size={11} /></IconButton>}{!leader?.deployed && <DuelMark cardId={leader?.uuid} />}</div><button {...bindCardHover(base)} data-card-id={base?.uuid} className={`base-panel ${remaining <= maximum / 4 ? 'base-critical' : ''} ${base && cardAction(base) ? 'is-legal' : ''} ${feedback.damaged.has(base.uuid) ? 'is-damaged' : ''} ${feedback.healed.has(base.uuid) ? 'is-healed' : ''}`} onClick={() => base && onCard(base)} disabled={busy || !base} aria-description={base && cardAction(base) ? t('TARGET BASE') : undefined} aria-label={t('{name}, {hp} of {max} health', { name: base?.name || t('Base'), hp: remaining, max: maximum })}><span className="base-art"><CardImage card={base} decorative /></span><span className="base-content"><span className="base-name"><Shield size={12} /><span>{base?.name || t('BASE')}</span></span><span key={baseRise} className={`base-health${baseRise ? ' is-lowered' : ''}`}><strong>{remaining}</strong><span>{t("/ ")}{maximum}</span></span><span className="health-track"><i style={{ width: `${Math.max(0, Math.min(100, remaining / maximum * 100))}%` }} /></span>{base && cardAction(base) && <span className="base-target-label"><Crosshair size={10} />{t('TARGET BASE')}</span>}</span><CardEffects cardId={base.uuid} /><DuelMark cardId={base.uuid} /></button></div></div>;
+  const online = useContext(OnlineContext);
+  return <div className={`player-panel ${enemy ? 'enemy' : 'friendly'} ${player.active ? 'player-active' : ''}`}><div className="player-name"><span className={enemy ? 'enemy-dot' : 'friendly-dot'} /><span>{t(enemy ? online ? 'Opponent' : 'AI OPPONENT' : 'YOUR COMMAND')}</span>{player.active && <small>{t('ACTIVE')}</small>}</div><div className="player-cards"><div className={`leader-mini ${leader?.exhausted ? 'is-exhausted' : ''} ${leader?.deployed ? 'is-deployed' : ''} ${leader && cardAction(leader) ? 'is-legal' : ''}`}><button {...bindCardHover(leader)} data-card-id={leader?.uuid} onClick={() => leader && onCard(leader)} disabled={busy || !leader} aria-label={leader?.name || t('Leader')} aria-description={leader && cardAction(leader) ? t(cardAction(leader)?.intent === 'deploy' ? 'DEPLOY' : 'ABILITY') : leader?.deployed ? t('DEPLOYED') : leader?.exhausted ? t('EXHAUSTED') : undefined}><span className="leader-art"><CardImage card={leader} decorative leaderArt /></span><span className="leader-copy"><small>{progress ? <span className="deploy-progress" title={t('Deploy threshold')}><Zap size={10} />{player.resourceCount}/{threshold}</span> : t(leader?.deployed ? 'DEPLOYED' : leader?.exhausted ? 'EXHAUSTED' : 'LEADER')}</small><strong>{leader?.name || t('Leader')}</strong></span>{leader && cardAction(leader) && <em className="leader-action-hint">{t(cardAction(leader)?.intent === 'deploy' ? 'DEPLOY' : 'ABILITY')}</em>}</button>{leader && <IconButton label={t('Inspect {name}', { name: leader.name || '' })} onClick={() => inspect(leader)}><Maximize2 size={11} /></IconButton>}{!leader?.deployed && <DuelMark cardId={leader?.uuid} />}</div><button {...bindCardHover(base)} data-card-id={base?.uuid} className={`base-panel ${remaining <= maximum / 4 ? 'base-critical' : ''} ${base && cardAction(base) ? 'is-legal' : ''} ${feedback.damaged.has(base.uuid) ? 'is-damaged' : ''} ${feedback.healed.has(base.uuid) ? 'is-healed' : ''}`} onClick={() => base && onCard(base)} disabled={busy || !base} aria-description={base && cardAction(base) ? t('TARGET BASE') : undefined} aria-label={t('{name}, {hp} of {max} health', { name: base?.name || t('Base'), hp: remaining, max: maximum })}><span className="base-art"><CardImage card={base} decorative /></span><span className="base-content"><span className="base-name"><Shield size={12} /><span>{base?.name || t('BASE')}</span></span><span key={baseRise} className={`base-health${baseRise ? ' is-lowered' : ''}`}><strong>{remaining}</strong><span>{t("/ ")}{maximum}</span></span><span className="health-track"><i style={{ width: `${Math.max(0, Math.min(100, remaining / maximum * 100))}%` }} /></span>{base && cardAction(base) && <span className="base-target-label"><Crosshair size={10} />{t('TARGET BASE')}</span>}</span><CardEffects cardId={base.uuid} /><DuelMark cardId={base.uuid} /></button></div></div>;
 }
 function PilePanel({ player, enemy = false, open }: { player: Player; enemy?: boolean; open: (p: { title: string; cards: Card[] }) => void }) { return <div className="pile-panel"><div className="pile-stat" title={t('Cards in deck')}><Layers3 size={16} /><strong>{player.deckCount}</strong><span>{t('DECK')}</span></div><button className="pile-stat" onClick={() => open({ title: t(enemy ? 'Opponent discard pile' : 'Your discard pile'), cards: player.discard })}><Layers3 size={16} /><strong>{player.discard.length}</strong><span>{t('DISCARD')}</span></button></div>; }
 function Initiative({ game, player }: { game: GameView; player: Player }) { const gained = useRise(player.hasInitiative ? 1 : 0); return <div className={`initiative ${player.hasInitiative ? 'held' : ''}`} title={t(player.hasInitiative ? 'Has initiative' : 'No initiative')}><div key={gained} className={gained && player.hasInitiative ? 'is-gained' : undefined}><Crosshair size={23} /></div><span>{t('INITIATIVE')}</span><small>{player.hasInitiative ? t(game.initiativeClaimed ? 'CLAIMED' : 'READY') : '—'}</small></div>; }
@@ -660,13 +727,14 @@ function laneItems(cards: Card[], ghosts: DefeatGhostEntry[]): ({ card: Card; gh
   return items;
 }
 function ArenaCounts({ id, friendly, enemy, count, stage }: { id?: string; friendly: number; enemy: number; count: number; stage: string }) {
+  const online = useContext(OnlineContext);
   const highlight = count > 0 && (stage === 'target' || stage === 'action');
   const actions = t(stage === 'target' ? 'Available targets: {count}' : 'Available actions: {count}', { count });
   const details = [t('Your units: {count}', { count: friendly }), t('Opponent units: {count}', { count: enemy }), highlight && actions].filter(Boolean).join('. ');
   return <span className="arena-counts" role="group" id={id} aria-label={details} title={details}>
     {highlight && <span className="arena-options">{stage === 'target' ? <Crosshair size={12} /> : <Zap size={12} />}{count}</span>}
     <span className="arena-count-friendly">{t('You')} <b>{friendly}</b></span>
-    <span className="arena-count-enemy">AI <b>{enemy}</b></span>
+    <span className="arena-count-enemy">{online ? 'P2' : 'AI'} <b>{enemy}</b></span>
   </span>;
 }
 
