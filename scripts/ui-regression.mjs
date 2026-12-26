@@ -220,6 +220,19 @@ try {
     await checkViewport('round two');
     await page.screenshot({ path: `${output}/battle-${size.width}.png` });
   }
+  // The same live entries power the sidebar and the phone dialog. Filtering
+  // should preserve the game and leave a reliable way back to the newest move.
+  const roundFilter = page.getByRole('combobox', { name: 'Filter battle log by round' });
+  const log = page.getByRole('log', { name: 'Battle log' });
+  const logCount = await log.locator('.log-entry,.log-phase').count();
+  assert.equal(logCount, view.log.length);
+  await roundFilter.selectOption('1');
+  assert.deepEqual(await log.locator('.log-phase b').allTextContents(), ['Round 1', 'Round 1']);
+  await page.locator('.command-sidebar .log-latest').click();
+  assert.equal(await roundFilter.inputValue(), '');
+  assert.equal(await log.locator('.log-entry,.log-phase').count(), logCount);
+  assert.equal(await log.evaluate(node => node.scrollTop), 0);
+  report.battleLog = true;
   await page.getByRole('button', { name: 'Start a new game', exact: true }).click();
   const confirmation = page.getByRole('dialog', { name: 'Start a new game?', exact: true });
   await confirmation.waitFor();
@@ -232,6 +245,12 @@ try {
   assert.equal(await page.locator('html').getAttribute('lang'), 'sr-Latn');
   assert.match(await page.locator('.prompt-panel').innerText(), /Tvoja akcija|TVOJ POTEZ/i);
   await checkViewport('Serbian interface');
+  await page.locator('.mobile-log-button').click();
+  const mobileLog = page.getByRole('dialog', { name: 'Dnevnik bitke', exact: true });
+  await mobileLog.getByRole('combobox', { name: 'Filtriraj dnevnik po rundi' }).selectOption('1');
+  assert.deepEqual(await mobileLog.locator('.log-phase b').allTextContents(), ['Runda 1', 'Runda 1']);
+  await page.keyboard.press('Escape');
+  await mobileLog.waitFor({ state: 'hidden' });
   const id = view.id, version = view.version;
   await page.reload({ waitUntil: 'networkidle' });
   assert.equal(await page.locator('html').getAttribute('lang'), 'sr-Latn');

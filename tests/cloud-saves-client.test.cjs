@@ -93,7 +93,7 @@ test('a second device loads its account decks, settings and signed checkpoint be
   const service = server(), first = device(service);
   await first.client.load();
   upsertCustomDeck(deck('fleet', 'Rebel Fleet'), first.client.storage);
-  first.client.storage.setItem(PREFS, JSON.stringify({ deckId: 'custom-fleet', difficulty: 'easy', compact: true, handView: 'fan', battleSpeed: 'fast', soundEffects: false }));
+  first.client.storage.setItem(PREFS, JSON.stringify({ deckId: 'custom-fleet', difficulty: 'easy', compact: true, handView: 'fan', battleSpeed: 'fast', soundEffects: false, world: 'canyon', skyPaused: true, favorites: ['sor-luke-skywalker'] }));
   checkpoint(first.client.storage, 'game_A', 7);
   await first.client.flush();
   const writes = patchCalls(service).length;
@@ -104,6 +104,9 @@ test('a second device loads its account decks, settings and signed checkpoint be
   assert.equal(JSON.parse(second.storage.getItem(PREFS)).handView, 'fan');
   assert.equal(JSON.parse(second.storage.getItem(PREFS)).battleSpeed, 'fast');
   assert.equal(JSON.parse(second.storage.getItem(PREFS)).soundEffects, false);
+  assert.equal(JSON.parse(second.storage.getItem(PREFS)).world, 'canyon');
+  assert.equal(JSON.parse(second.storage.getItem(PREFS)).skyPaused, true);
+  assert.deepEqual(JSON.parse(second.storage.getItem(PREFS)).favorites, ['sor-luke-skywalker']);
   assert.deepEqual(JSON.parse(second.storage.getItem(checkpointKey('game_A'))), { id: 'game_A', version: 7, sessionToken: 'swu1.game_A-turn-7' });
   await second.client.flush();
   assert.equal(patchCalls(service).length, writes, 'Hydrating an account never replaces cloud settings with mount defaults.');

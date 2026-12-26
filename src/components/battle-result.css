@@ -1,0 +1,40 @@
+.victory-content[data-outcome] {
+  --result-image: url(/horizon.webp);
+  background: linear-gradient(#07101a55,#0e1925 48%),var(--result-image) 50% 0 / 100% auto no-repeat;
+}
+.victory-content[data-outcome=loss] { --result-image:url(/ground.webp) }
+[data-world=glacier] .victory-content[data-outcome=loss] { --result-image:url(/glacier.webp) }
+.victory-content[data-outcome=draw] { --result-image:url(/aurora.webp) }
+.victory-content[data-outcome=draw] .victory-symbol { color:#9ed7ed; border-color:#739fc9 }
+.victory-content .victory-symbol {
+  height:80px; width:80px; margin-bottom:14px; background:#060d18e6;
+  box-shadow:0 0 0 5px #0813227a,0 0 40px #0009;
+}
+.victory-content[data-outcome]>.eyebrow { color:#d5e4ec; text-shadow:0 1px 4px #000 }
+.victory-content[data-outcome]>h2 { font-weight:600; margin:5px 0 18px; text-shadow:0 2px 10px #000 }
+.final-bases {
+  display:grid; grid-template-columns:1fr 1fr; width:100%; gap:10px;
+  align-items:stretch; margin-bottom:12px;
+}
+.final-bases>div {
+  padding:10px; border-radius:var(--radius-card); border:1px solid #71c9d450;
+  background:linear-gradient(180deg,#71c9d417,#71c9d405); color:#9de6f7;
+}
+.final-bases .opposing {
+  color:#ffb3a7; border-color:#df867350; background:linear-gradient(180deg,#df867317,#df867305);
+}
+.final-bases span:first-child { font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase }
+.final-bases strong { display:flex; gap:5px; justify-content:center; align-items:center; font:600 28px/1.2 var(--condensed) }
+.final-bases small { font-size:15px; margin-top:6px }
+.final-bases span:last-child { display:block; font-size:12px; color:#c7d6e2; line-height:1.25; overflow-wrap:anywhere }
+.victory-content .match-review-summary { color:#f9df9f; border-color:#e7b95d5e; background:#211f17 }
+.victory-content .match-review-summary:hover { border-color:var(--gold); background:#342f22 }
+.victory-content .match-review-summary>svg,.victory-content .match-review-summary small { color:#ddcda6 }
+.victory-content .primary-button { width:100%; margin-top:18px }
+@media(max-width:560px),(max-height:700px) {
+  .victory-content[data-outcome] { padding:18px }
+  .victory-content .victory-symbol { height:54px; width:54px; margin:3px 0 8px }
+  .victory-symbol>svg { width:30px }
+  .victory-content[data-outcome]>h2 { font-size:24px; margin-bottom:12px }
+  .final-bases>div { padding:8px }
+}

@@ -59,12 +59,12 @@ test('battle pace and sound settings persist together and reject malformed value
   try {
     let version = 0;
     for (const battleSpeed of ['fast', 'instant', 'normal']) {
-      const value = { battleSpeed, soundEffects: battleSpeed === 'fast' };
+      const value = { battleSpeed, soundEffects: battleSpeed === 'fast', world: battleSpeed === 'normal' ? 'canyon' : 'glacier', skyPaused: battleSpeed === 'instant', favorites: ['sor-luke-skywalker'] };
       const saved = await instance.request(undefined, mutation(value, version++));
       assert.equal(saved.status, 200);
       assert.deepEqual((await instance.request()).data.preferences.value, value);
     }
-    for (const value of [{ battleSpeed: 'slow' }, { battleSpeed: 2 }, { battleSpeed: null }, { soundEffects: 'off' }, { soundEffects: 0 }]) {
+    for (const value of [{ battleSpeed: 'slow' }, { battleSpeed: 2 }, { battleSpeed: null }, { soundEffects: 'off' }, { soundEffects: 0 }, { world: 'bad' }, { skyPaused: 1 }, { favorites: null }, { favorites: [1] }, { favorites: ['bad id'] }, { favorites: Array(101).fill('sor-luke-skywalker') }]) {
       assert.equal((await instance.request(undefined, mutation(value, version))).status, 400);
     }
     assert.equal((await instance.request()).data.preferences.version, version);

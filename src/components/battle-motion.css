@@ -52,6 +52,26 @@
 .card-fx-enter{--fx-color:#c8eddf;--fx-wash:#78c9c338}
 .card-fx-enter>.card-fx-ring{animation:swu-entry-rim .58s ease-out}
 .card-fx-enter:after{inset:0;background:linear-gradient(118deg,transparent 24%,#dff8ff3b 44%,transparent 61%);animation:swu-card-sheen .55s ease-out}
+/* A brief flare follows the leading edge as a card lands in its arena. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-speed]:not([data-speed=instant]) .game-card .card-fx-enter::before {
+    content: '';
+    position: absolute;
+    left: -8%;
+    right: -8%;
+    top: -3px;
+    height: 7px;
+    background: radial-gradient(ellipse closest-side, white, var(--fx-color) 30%, transparent);
+    animation: swu-land .58s ease-out both;
+  }
+  .game-card.enemy-card .card-fx-enter::before { top: auto; bottom: -3px; }
+  .game-card.is-leader-unit .card-fx-enter::before { animation-duration: .74s; }
+}
+@keyframes swu-land {
+  0%, 30% { opacity: 0; transform: scaleX(.2); }
+  45% { opacity: 1; transform: scaleX(.84); }
+  100% { opacity: 0; transform: scaleX(1.1) scaleY(.2); }
+}
 .card-fx-attach{--fx-color:#bcacf0;--fx-wash:#957ddd40}
 .card-fx-attach>.card-fx-ring{animation:swu-entry-rim .54s ease-out}
 .card-fx-attach .card-fx-label{top:41%;color:#e4dbff;animation:swu-label-show 1.8s ease-out both}
@@ -79,6 +99,7 @@
 .card-duel{--duel-ring:#ffd98a;--duel-glow:#ffc965e6;--duel-wash:#ffd58a66;position:absolute;inset:0;z-index:9;border:2px solid var(--duel-ring);border-radius:inherit;box-shadow:0 0 18px var(--duel-glow),inset 0 0 16px var(--duel-wash);opacity:0;pointer-events:none!important;animation:swu-duel-mark 1600ms ease-out both}
 .card-duel-hit{--duel-ring:#ffa08f;--duel-glow:#ff6b55e6;--duel-wash:#ff7a6680;animation-name:swu-duel-mark-hit}
 .card-duel-clash{animation-name:swu-duel-mark-clash}
+[data-speed=fast] .card-duel{animation-duration:800ms}
 .game-card.has-status-pocket>.card-duel{border-radius:4px}
 /* Outlines of legal choices belong to a decision that was already made; while
    its result plays out only the two participants stay marked. */
@@ -100,6 +121,7 @@
 }
 .defeat-ghost-face{position:absolute;inset:0 0 calc(clamp(12px,calc(var(--unit-height) * .1),18px) + 2px);overflow:hidden;border:1px solid #e08a7a;border-radius:6px;background:#101c27;box-shadow:0 0 14px #ff6b5566;transform-origin:50% 80%;animation:swu-ghost-fall .76s cubic-bezier(.3,0,.6,1) both}
 .defeat-ghost-face>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 34%}
+.defeat-ghost-face>.inspector-art-fallback{width:100%;height:100%;min-height:0}
 .defeat-ghost-flash{position:absolute;inset:0 0 calc(clamp(12px,calc(var(--unit-height) * .1),18px) + 2px);border-radius:6px;background:radial-gradient(circle at 50% 40%,#fff3e0e6,#ff8a6a99 45%,transparent 80%);mix-blend-mode:screen;opacity:0;animation:swu-ghost-flash .76s ease-out both}
 .defeat-ghost-mark{position:absolute;inset:0;margin:auto;color:#ffb3a6;filter:drop-shadow(0 2px 4px #000);opacity:0;animation:swu-ghost-mark .76s ease-out both}
 

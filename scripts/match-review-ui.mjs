@@ -143,6 +143,9 @@ try {
     assert.deepEqual(received.warnings, []);
     const victory = page.locator('.modal:has(.victory-content)');
     await victory.waitFor();
+    const hp = Object.values(received.players).map(player => Math.max(0, player.base.remainingHp ?? (player.base.hp - player.base.damage)));
+    assert.deepEqual((await victory.locator('.final-bases strong').allTextContents()).map(text => parseInt(text, 10)), hp);
+    await page.screenshot({ path: `${output}/${language}-result.png`, animations: 'disabled' });
     await victory.getByRole('button', { name: language === 'sr' ? /Pregledaj ovu bitku/ : /Review this battle/ }).click();
     const before = await verifyReview(saved, language);
     await verifyLayout(`${language}-${viewport.width}x${viewport.height}`);

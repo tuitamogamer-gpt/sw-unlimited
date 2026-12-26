@@ -14,10 +14,13 @@ const inputError = message => storeError(400, 'ACCOUNT_INPUT', message || 'Inval
 
 function preferences(value) {
   if (value === null) return null;
-  if (!hasOnly(value, ['deckId', 'opponentDeckId', 'difficulty', 'compact', 'showLog', 'language', 'handView', 'battleSpeed', 'soundEffects'])
+  if (!hasOnly(value, ['deckId', 'opponentDeckId', 'difficulty', 'compact', 'showLog', 'language', 'handView', 'battleSpeed', 'soundEffects', 'world', 'skyPaused', 'favorites'])
     || ['deckId', 'opponentDeckId'].some(key => value[key] !== undefined && (typeof value[key] !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(value[key])))
     || value.difficulty !== undefined && !['easy', 'normal', 'hard'].includes(value.difficulty)
-    || ['compact', 'showLog', 'soundEffects'].some(key => value[key] !== undefined && typeof value[key] !== 'boolean')
+    || value.favorites !== undefined && (!Array.isArray(value.favorites) || value.favorites.length > 100
+      || value.favorites.some(id => typeof id !== 'string' || !/^[\w-]{1,128}$/.test(id)))
+    || value.world !== undefined && !['canyon', 'glacier'].includes(value.world)
+    || ['compact', 'showLog', 'soundEffects', 'skyPaused'].some(key => value[key] !== undefined && typeof value[key] !== 'boolean')
     || value.battleSpeed !== undefined && !['normal', 'fast', 'instant'].includes(value.battleSpeed)
     || value.language !== undefined && !['en', 'sr'].includes(value.language)
     || value.handView !== undefined && !['classic', 'fan'].includes(value.handView)) throw inputError('Invalid saved preferences.');

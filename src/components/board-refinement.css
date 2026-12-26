@@ -1,0 +1,290 @@
+/* Keep the illustrated playmat visible under the table instruments. */
+.game-shell .arena-label {
+  color: #dbe9f2;
+  font-weight: 600;
+  letter-spacing: .105em;
+}
+
+.game-shell .arena-label > svg { color: #efc785; }
+.game-shell .arena-space .arena-label > svg { color: #9bcdfa; }
+.game-shell .arena-side:focus-visible { outline: 2px solid #91e2ed; }
+.game-shell .player-active .player-name::before { display: none; }
+.game-shell .player-name small { letter-spacing: .06em; }
+.game-shell .friendly-row .player-name small { color: #a5f3f7; }
+.game-shell .player-name { font-weight: 600; }
+.game-shell :is(.base-health, .resource-mini, .pile-panel, .round-label) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Match the two arenas' desktop readouts with the mobile tabs. */
+.game-shell .arena-counts,
+.game-shell .arena-counts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.game-shell .arena-counts { gap: 8px; }
+.game-shell .arena-counts b { font: 600 15px/1 var(--condensed); }
+.game-shell .arena-counts .arena-count-enemy {
+  border-inline-start: 1px solid #91b3c84f;
+  padding-inline-start: 8px;
+}
+.game-shell .arena-label .arena-counts { margin-left: auto; }
+.game-shell .arena-options {
+  color: #91eff3;
+  background: #0617228a;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.game-shell[data-stage="target"] .arena-options { color: #ffda8d; }
+.game-shell .arena:has(.arena-options) .arena-label { box-shadow: inset 3px 0 #7bd6df; }
+.game-shell[data-stage="target"] .arena:has(.arena-options) .arena-label { box-shadow: inset 3px 0 #eec574; }
+.game-shell .arena-tabs > button:has(.arena-options):not(.active) { border-color: #61aebd; }
+.game-shell[data-stage="target"] .arena-tabs > button:has(.arena-options):not(.active) { border-color: #eec574; }
+.game-shell .arena-tabs > button > span:first-of-type { font-size: 12px; font-weight: 600; }
+@media (max-width: 780px), (max-height: 520px) {
+  .game-shell .arena-counts,
+  .game-shell .arena-counts > span { font-size: 10px; gap: 3px; }
+  .game-shell .arena-counts b { font-size: 13px; }
+  .game-shell .arena-counts .arena-count-enemy { padding-inline-start: 4px; }
+}
+@media (max-width: 359px) {
+  .game-shell .arena-tabs > button { gap: 4px; }
+  .game-shell .arena-tabs > button:has(.arena-options) > svg { display: none; }
+}
+@media (min-width: 600px) and (max-width: 780px) and (max-height: 520px) {
+  .game-shell .arena-label > svg { display: none; }
+  .game-shell .arena-label { font-size: 8px; letter-spacing: .05em; padding-inline: 6px; }
+}
+
+/* Scroll only the affected lane. Arrow buttons stay clear of the end cards. */
+.game-shell .arena-lane { display: flex; position: relative; flex: 1; min-height: 0; }
+.game-shell .arena-lane .arena-side { min-width: 0; }
+.game-shell .lane-scroll {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  min-height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #8bbccc;
+  border-radius: 5px;
+  background: #091827f2;
+  color: #c6f5ff;
+  box-shadow: 0 2px 9px #020710aa;
+  z-index: 3;
+}
+.game-shell .lane-scroll.previous { left: 2px; }
+.game-shell .lane-scroll.next { right: 2px; }
+.game-shell .lane-scroll:disabled { visibility: hidden; }
+.game-shell .lane-scroll:hover { border-color: var(--gold); color: var(--gold); }
+.game-shell .arena-side:has(.unit-card:focus-within) { scroll-padding-inline: 30px; }
+
+/* Resolve the short-screen layouts using the actual lane and base sizes.
+   A compact unit keeps its name, counters, art and action in separate zones. */
+.game-shell .base-panel { container: base / size; }
+.game-shell .base-panel .base-target-label {
+  background: #211803e6;
+  color: #ffe5aa;
+  border-radius: 3px;
+  padding: 2px 4px;
+}
+@container base (height < 54px) {
+  .game-shell .base-content { padding-block: 3px; }
+  .game-shell .base-health { margin-bottom: 2px; }
+  .game-shell .base-panel .base-health strong { font-size: clamp(19px, 50cqh, 25px); }
+  .game-shell .base-name { line-height: 1; }
+}
+@container base (width < 120px) {
+  .game-shell .base-panel.is-legal .base-target-label { font-family: var(--condensed); font-weight: 600; }
+  .game-shell .base-panel.is-legal .base-target-label svg { display: none; }
+}
+@container base (width < 86px) {
+  .game-shell .base-panel.is-legal .base-target-label { max-width: 46%; text-align: right; line-height: 1; }
+  .game-shell .base-panel .base-health strong { font-size: 21px; }
+  .game-shell .base-name > svg { display: none; }
+}
+.game-shell .arena-side { container-name: lane; }
+@container lane (height < 126px) {
+  .game-shell .arena-side > .unit-card { min-width: 87px; }
+  .game-shell .arena-side > .defeat-ghost { --ghost-width: max(87px, calc(var(--unit-height) * .715)); }
+  .game-shell .game-card.has-status-pocket .card-face > .game-card-name { font-size: 12px; }
+  .game-shell .game-card.has-status-pocket .card-face > .unit-stats { font-size: 13px; }
+}
+@container lane (height < 100px) {
+  .game-shell .arena-side > .unit-card { min-width: 128px; }
+  .game-shell .arena-side > .defeat-ghost { --ghost-width: 128px; }
+  .game-shell .game-card.has-status-pocket {
+    --status-pocket-height: 14px;
+    --unit-stat-height: 17px;
+  }
+  .game-shell .game-card.has-status-pocket .card-status-pocket { flex-direction: row; }
+  .game-shell .game-card.has-status-pocket .card-status-pocket > .card-action-label { font-size: 9px; letter-spacing: 0; }
+  .game-shell .game-card.has-status-pocket .card-exhausted-token { font-size: 9px; padding: 0 3px; }
+  .game-shell .game-card.has-status-pocket .card-face > img {
+    width: 39%;
+    left: 0;
+    top: 0;
+    position: absolute;
+    transform: scale(1.95);
+    transform-origin: 50% 25%;
+  }
+  .game-shell .game-card.has-status-pocket .card-face > .game-card-shade {
+    background: linear-gradient(90deg, transparent 20%, #091724ee 38%, #071320 60%);
+  }
+  .game-shell .game-card.has-status-pocket .card-face > .game-card-name {
+    inset: 2px 23px var(--unit-stat-height) 37%;
+    align-content: center;
+    font-size: 11px;
+    max-height: none;
+    line-height: 1;
+  }
+  .game-shell .game-card.has-status-pocket .card-face > .unit-stats { left: 37%; width: auto; }
+  .game-shell .game-card.has-status-pocket .unit-stats > span { line-height: 1; }
+  .game-shell .game-card.has-status-pocket .card-inspect { width: 23px; height: 23px; top: 0; right: 0; }
+  .game-shell .game-card.has-status-pocket .card-inspect:before { inset: 1px; }
+  .game-shell .game-card.has-status-pocket .card-inspect svg { width: 11px; height: 11px; }
+  .game-shell .game-card.has-status-pocket > .upgrade-badge { top: auto; bottom: 16px; left: 0; right: auto; }
+  .game-shell .game-card.has-status-pocket .upgrade-badge > span { border-radius: 0 3px 3px 0; }
+}
+@container lane (height < 62px) {
+  .game-shell .game-card.has-status-pocket .card-face > .game-card-name {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    inset-block-start: 2px;
+    bottom: auto;
+  }
+}
+@container lane (height < 52px) {
+  .game-shell .game-card.has-status-pocket { --unit-stat-height: 14px; }
+  .game-shell .game-card.has-status-pocket .card-face > .unit-stats { font-size: 11px; }
+}
+@media (max-width: 599px) and (max-height: 630px) {
+  .game-shell .command-dock { max-height: 20dvh; }
+  .game-shell .prompt-main { padding: 4px 7px; gap: 4px; }
+  .game-shell .prompt-copy > h3 { font-size: 16px; margin-block: 2px; }
+  .game-shell .prompt-copy .context-banner { font-size: 10px; }
+  .game-shell .prompt-buttons button { min-height: 34px; }
+  .game-shell .commander-row { padding-block: 3px; }
+  .game-shell .base-panel, .game-shell .leader-mini { height: 43px; }
+  .game-shell .arena-side { padding-block: 3px; }
+}
+
+/* Each phase and side gets a distinct marker. The event text stays selectable. */
+.game-shell .command-sidebar {
+  padding-inline: clamp(10px, 1vw, 18px);
+  border-inline-end: 1px solid var(--hair);
+}
+.game-shell .log-heading {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-start;
+  min-height: 35px;
+  padding-bottom: 7px;
+}
+.game-shell .log-heading h3 { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.game-shell .log-heading > span {
+  color: #a5b9c5;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+.game-shell .log-heading select,
+.game-shell .log-latest {
+  color: #cee1ed;
+  border: 1px solid #425d70;
+  border-radius: 5px;
+  background-color: #122434;
+  min-height: 28px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+}
+.game-shell .log-heading select {
+  min-width: 0;
+  margin-left: auto;
+  padding-inline: 6px;
+}
+.game-shell .log-heading select:not(:has(option:first-child:checked)) { color: var(--gold); border-color: #b29658; }
+.game-shell .log-latest { display: grid; place-items: center; padding: 0 6px; color: var(--gold); }
+.game-shell .log-heading :is(button, select):hover { border-color: var(--gold); }
+.game-shell .game-log { overscroll-behavior: contain; outline-offset: -2px; }
+.game-shell .log-phase {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 5px;
+  color: #a9becc;
+  background: linear-gradient(90deg, #1d3648aa, #1d364828);
+  border-block: 1px solid #b4d2ee19;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.game-shell .log-phase b { color: #f0ce86; }
+.game-shell .log-entry {
+  padding: 9px 4px;
+  gap: 8px;
+  --symbol: #9daebe;
+}
+.game-shell .log-entry[data-side="friendly"] { --symbol: #86d7e6; }
+.game-shell .log-entry[data-side="opponent"] { --symbol: #f1a49f; }
+.game-shell .log-symbol {
+  flex: 0 0 15px;
+  display: grid;
+  place-items: center;
+  height: 1.5em;
+  font-size: var(--type-note);
+  color: var(--symbol);
+}
+.game-shell .log-symbol .log-marker { background: currentColor; width: 5px; height: 5px; margin: 0; }
+.game-shell .log-entry.latest { box-shadow: inset 2px 0 0 var(--gold); background: #d4a44210; }
+.game-shell .log-entry.latest p { color: #fff7db; font-weight: 500; }
+@media (min-width: 721px) and (max-width: 1100px) {
+  .game-shell .command-sidebar .log-heading h3 { font-size: 12px; }
+  .game-shell .command-sidebar .log-heading select { padding-inline: 2px; font-size: 11px; }
+}
+.game-shell .battle-log-overlay .log-heading select { min-height: 34px; }
+.game-shell .battle-log-overlay .log-heading { min-height: 42px; }
+@media (max-height: 520px) {
+  .game-shell .battle-log-overlay {
+    padding: 8px 14px;
+    height: calc(90dvh - 95px);
+    max-height: none;
+  }
+  .game-shell .battle-log-overlay .ai-status { display: none; }
+  .game-shell .battle-log-overlay .ai-reason { flex: none; margin: 0 0 6px; padding: 7px; overflow-y: auto; max-height: 23dvh; }
+  .game-shell .modal .battle-log-overlay .game-log { flex: 1 1 0; min-height: 0; }
+}
+@media (min-width: 560px) and (max-height: 520px) {
+  .game-shell .battle-log-overlay {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .game-shell .battle-log-overlay .ai-reason {
+    grid-row: 1 / 3;
+    align-self: start;
+    max-height: 100%;
+  }
+}
+/* Reserve the upper-right corner for Inspect, even on short laptop displays. */
+.game-shell .leader-mini { container-type: size }
+@container leader (min-width: 150px) and (max-height: 57px) {
+  .leader-copy { padding: 5px 0 2px }
+  .leader-copy > strong { display: block; white-space: nowrap; font-size: 13px }
+}
+@container leader (max-width: 149px) and (max-height: 48px) {
+  .leader-copy { bottom: 2px }
+  .leader-copy > strong { font-size: 12px }
+}

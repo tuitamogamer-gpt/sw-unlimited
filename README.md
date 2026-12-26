@@ -11,6 +11,7 @@ retain their official English wording.
 
 [Mobile deck selection](docs/screenshots/command-mobile.png) ·
 [Mobile battle](docs/screenshots/battle-mobile.png) ·
+[Combat damage](docs/screenshots/combat.png) ·
 [Background artwork and prompts](docs/visual-assets.md)
 
 ## Included decks
@@ -62,6 +63,12 @@ leader card to inspect its list. The two buttons in the deck archive let you
 switch between your seat and the opponent while browsing. Search also matches
 the set code, leader subtitle and playstyle.
 
+Use the star on a starter or Spotlight deck to add it to **Favorites**.
+The star beside **All decks** shows your favorites. Search accepts words
+in any order, including leader names, set names, bases and aspects. For
+example, `amidala padme` finds Padmé Amidala. Select either leader in the
+floating launch bar to change whose deck you are choosing.
+
 Use **Swap decks** to try the matchup from the other side. Each difficulty has
 a short explanation, and mixed base health is shown before starting a match.
 Select **Your deck** or **AI opponent** in the mission panel to jump to the deck
@@ -76,6 +83,16 @@ card or go back without taking the action. The adviser evaluates your visible
 board and hand using a fresh copy of the Grand Admiral decision policy. It
 has no access to the other hand or the opponent's plans. Complex prompts
 and guided lessons do not offer hints.
+
+**Settings** lets you switch between **Glacier outpost** and **Canyon
+frontier** without leaving a battle. Press **F** for full screen in browsers
+that support it. The pause button in the upper right of the lobby stops the
+background animation. The game remembers this choice. Reduced motion or a
+browser data saver setting automatically selects a still image.
+
+The battle log lets you filter by round. Use the up arrow in the log header to
+return to the latest move. Arena labels count units on each side and mark
+available actions or targets. The end screen reports both bases’ remaining HP.
 
 Under **Settings**, choose **Normal**, **Fast** or **Instant** battle speed.
 Fast shows plays for 1.2 seconds and damage for 0.8 seconds. Instant goes

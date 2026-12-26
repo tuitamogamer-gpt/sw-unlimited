@@ -1,9 +1,9 @@
 import { useContext } from 'react';
-import { ArrowUpRight, Shield, X } from 'lucide-react';
+import { ArrowUpRight, ShieldOff, X } from 'lucide-react';
 import { BattleFeedbackContext, DuelContext } from '../battle-feedback';
 import type { Card } from '../types';
 import { phaseName, t } from '../i18n';
-import { cardImage } from './CardArtwork';
+import { CardArtwork } from './CardArtwork';
 
 /** Stable cards keep focus; only the brief visual effects remount on each hit. */
 export function CardEffects({ cardId }: { cardId: string }) {
@@ -16,7 +16,7 @@ export function CardEffects({ cardId }: { cardId: string }) {
       data-feedback-id={event.id} data-feedback-kind={event.kind}>
       <i className="card-fx-ring" />
       {(event.kind === 'damage' || event.kind === 'heal') && <strong className="card-fx-value">{event.kind === 'damage' ? '−' : '+'}{event.amount}</strong>}
-      {event.kind === 'shieldBreak' && <span className="card-fx-symbol"><Shield className="card-fx-icon" size={27} /><small className="card-fx-label">{t('Shield lost')}</small></span>}
+      {event.kind === 'shieldBreak' && <span className="card-fx-symbol"><ShieldOff className="card-fx-icon" size={27} /><small className="card-fx-label">{t('Shield lost')}</small></span>}
       {event.kind === 'attach' && <ArrowUpRight className="card-fx-icon" size={22} />}
     </span>)}
   </span>;
@@ -46,9 +46,8 @@ export function DuelMark({ cardId }: { cardId?: string }) {
 
 /** The last public face of a unit that was just defeated, drawn where it stood. */
 export function DefeatGhost({ card, enemy = false }: { card: Card; enemy?: boolean }) {
-  const image = cardImage(card);
   return <div className={`defeat-ghost${enemy ? ' enemy-ghost' : ''}`} aria-hidden="true">
-    <span className="defeat-ghost-face">{image && <img src={image} alt="" loading="eager" decoding="sync" draggable={false} />}</span>
+    <span className="defeat-ghost-face"><CardArtwork card={card} decorative eager /></span>
     <i className="defeat-ghost-flash" />
     <X className="defeat-ghost-mark" size={30} strokeWidth={2.4} />
   </div>;

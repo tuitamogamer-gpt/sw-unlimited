@@ -85,32 +85,48 @@ function ImpactEffects({ slash }: { slash: boolean }) {
 }
 
 /** Power and health as printed on the table; a hit shows the real change. */
-function ActorStats({ card, hits }: { card?: Card; hits: PublicDamageEvent[] }) {
-  const change = healthChange(hits);
+function ActorStats({ card, change }: { card?: Card; change: ReturnType<typeof healthChange> }) {
   // A leader that has not deployed is not a unit yet: its unit-side numbers are not in play.
   const onTable = !!card && (cardType(card) !== 'leader' || !!card.deployed);
   const health = change ? change.after : onTable ? remainingHealth(card) : undefined;
   const power = onTable && card && !card.hidden && typeof card.power === 'number' && cardType(card) !== 'base' ? card.power : undefined;
-  return <span className="damage-presentation-stats">
-    {power !== undefined && <span className="damage-presentation-stat is-power"><Swords size={11} />{power}</span>}
-    {health !== undefined && <span className={`damage-presentation-stat is-health${change ? ' is-hit' : ''}${change?.after === 0 ? ' is-lethal' : ''}`}>
-      <Shield size={11} />
-      {change && change.before !== change.after ? <><s>{change.before}</s><span className="damage-presentation-stat-next"><ArrowRight size={10} /><b>{change.after}</b></span></> : <b>{health}</b>}
+  const maxHp = card?.hp;
+  return <>
+    {health !== undefined && typeof maxHp === 'number' && maxHp > 0 && <span
+      className="damage-health-track"
+      style={{
+        '--hp-before': Math.min(1, (change?.before ?? health) / maxHp),
+        '--hp-after': Math.min(1, health / maxHp),
+      } as CSSProperties}
+    >
+      {change && <i className="damage-health-loss" />}
+      <i className="damage-health-fill" />
     </span>}
-  </span>;
+    <span className="damage-presentation-stats">
+      {power !== undefined && <span className="damage-presentation-stat is-power"><Swords size={11} />{power}</span>}
+      {health !== undefined && <span className={`damage-presentation-stat is-health${change ? ' is-hit' : ''}${change?.after === 0 ? ' is-lethal' : ''}`}>
+        <Shield size={11} />
+        {change && change.before !== change.after ? <><s>{change.before}</s><span className="damage-presentation-stat-next"><ArrowRight size={10} /><b>{change.after}</b></span></> : <b>{health}</b>}
+      </span>}
+    </span>
+  </>;
 }
 
 function DamageActor({ card, role, hits, side, motion, slash, survivorIds, viewerId }: {
   card?: Card; role: string; hits: PublicDamageEvent[]; side: 'source' | 'target';
   motion: 'strike' | 'cast' | 'none'; slash: boolean; survivorIds?: ReadonlySet<string>; viewerId?: string;
 }) {
-  const defeated = leavesPlay(card, healthChange(hits), survivorIds);
+  const change = healthChange(hits);
+  const defeated = leavesPlay(card, change, survivorIds);
   const landscape = !!card && isLandscapeCard(card);
   const owner = card && !card.hidden && card.controllerId && viewerId ? card.controllerId === viewerId ? 'is-friendly' : 'is-enemy' : '';
   const classes = ['damage-presentation-actor', `is-${side}`, owner, landscape ? 'is-wide' : '', hits.length ? 'takes-damage' : '',
     motion === 'strike' ? 'is-striking' : motion === 'cast' ? 'is-casting' : '', defeated ? 'is-defeated' : ''].filter(Boolean).join(' ');
   return <div className={classes} data-damage-card-id={card?.uuid}>
-    <span className="damage-presentation-role">{owner && <i className="damage-presentation-owner" />}{t(role)}</span>
+    <span className="damage-presentation-role">
+      {owner && <><i className="damage-presentation-owner" /><b>{t(owner === 'is-friendly' ? 'You' : 'Opponent')}</b></>}
+      <span>{t(role)}</span>
+    </span>
     <div className="damage-presentation-figure">
       <div className={`damage-presentation-card${landscape ? ' is-landscape' : ''}`}>
         <span className="damage-presentation-art">
@@ -122,7 +138,7 @@ function DamageActor({ card, role, hits, side, motion, slash, survivorIds, viewe
       </div>
     </div>
     <strong className="damage-presentation-name">{visibleName(card)}</strong>
-    <ActorStats card={card} hits={hits} />
+    <ActorStats card={card} change={change} />
   </div>;
 }
 
@@ -173,7 +189,17 @@ function DamageExchange({ events, survivorIds, viewerId, durationMs }: DamagePre
   const heavy = !useRows && (events.some(event => event.amount >= 5)
     || leavesPlay(target, healthChange(targetHits), survivorIds) || leavesPlay(source, healthChange(sourceHits), survivorIds));
   const ownBaseHit = !!viewerId && events.some(event => cardType(event.targetCard) === 'base' && event.targetCard.controllerId === viewerId);
-  const summary = events.map(event => t('{source} deals {amount} damage to {target}.', { source: sourceName(event), amount: event.amount, target: visibleName(event.targetCard) })).join(' ');
+  const summary = events.map(event => {
+    const card = event.targetCard;
+    const target = visibleName(card);
+    const hit = t('{source} deals {amount} damage to {target}.', { source: sourceName(event), amount: event.amount, target });
+    const change = healthChange([event]);
+    if (!change || typeof card.hp !== 'number') return hit;
+    const result = leavesPlay(card, change, survivorIds)
+      ? t(cardType(card) === 'base' ? 'Destroyed' : 'Defeated')
+      : t('{name}, {hp} of {max} health', { name: target, hp: change.after, max: card.hp });
+    return `${hit} ${result}.`;
+  }).join(' ');
 
   return <div
     className={`damage-presentation${isCombat ? ' is-combat' : ''}${useRows ? ' has-damage-rows' : ''}${strikes && hasReturnDamage ? ' is-clash' : ''}${heavy ? ' is-heavy' : ''}`}

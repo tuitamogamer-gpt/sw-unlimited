@@ -1,5 +1,14 @@
 # Gameplay and mobile interface verification
 
+With `npm run dev` running, use `npm run test:scenery-ui` in another
+terminal to check the lobby, pause and resume, full screen, favorites, deck
+search, language switching, loading state and both playmats. The test opens
+a fresh browser context and starts a local game. The screenshots are in
+`test-results/scenery/`. Set `SWU_URL` to use a different local server.
+
+`npm run test:review-ui` also compares both HP totals on the result screen
+with the finished game returned by the server, in English and Serbian.
+
 `npm run test:ui` also checks that random matchups pair distinct decks with
 equal base health, that asking for a tactical hint leaves the current
 decision intact, and that the speed and sound settings survive a refresh.

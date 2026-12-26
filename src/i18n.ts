@@ -32,6 +32,12 @@ const subscribe = (listener: () => void) => { subscribers.add(listener); return 
 // Unknown strings (including official card titles and rules text) remain intact.
 const copy: Array<[string, string, ...string[]]> = [
   ...trainingStrings,
+  ['Favorites', 'Omiljeni špilovi'], ['Matching decks: {count}', 'Broj pronađenih špilova: {count}'],
+  ['Add {name} to favorites', 'Dodaj {name} u omiljene'], ['Remove {name} from favorites', 'Ukloni {name} iz omiljenih'],
+  ['Star a deck to find it here.', 'Označi špil zvezdicom da bi se pojavio ovde.'],
+  ['Pause background', 'Pauziraj pozadinu'], ['Play background', 'Pokreni pozadinu'],
+  ['Battlefield', 'Bojište'], ['Glacier outpost', 'Ledena ispostava'], ['Canyon frontier', 'Kanjon na granici'],
+  ['Display and sound', 'Prikaz i zvuk'], ['Full screen', 'Ceo ekran'], ['Exit full screen', 'Izađi iz celog ekrana'],
   ['Wins', 'Pobede'], ['Losses', 'Porazi'], ['Draws', 'Nerešeno'],
   ['STARTER DECK', 'POČETNI ŠPIL'], ['SPOTLIGHT DECK', 'SPOTLIGHT ŠPIL'], ['INTRO BATTLE · 20 HP', 'UVODNA BITKA · 20 HP'],
   ['Tactical hint', 'Savet za potez'], ['Shields · {count}', 'Štitovi · {count}'], ['Other upgrades · {count}', 'Ostale nadogradnje · {count}'],
@@ -444,6 +450,16 @@ const copy: Array<[string, string, ...string[]]> = [
   ['Analyzing the battlefield…', 'Analiziram bojište…', 'Analiziram stanje bojišta…'],
   ['The AI evaluates tempo, base health, threats, and unit trades.', 'AI procenjuje tempo, stanje baza, pretnje i razmene jedinica.', 'AI procjenjuje tempo, stanje baza, prijetnje i vrijednost razmjene jedinica.'],
   ['Battle log', 'Dnevnik bitke', 'Dnevnik bitke'],
+  ['Filter battle log by round', 'Filtriraj dnevnik po rundi'],
+  ['All rounds', 'Sve runde'],
+  ['Available targets: {count}', 'Dostupne mete: {count}'],
+  ['Available actions: {count}', 'Dostupne akcije: {count}'],
+  ['Choose a target for attack', 'Izaberi metu napada'],
+  ['Player is shuffling their deck', 'Igrač meša špil'], ['AI is shuffling their deck', 'AI meša špil'],
+  ['Player will keep their hand', 'Igrač zadržava početnu ruku'], ['AI will keep their hand', 'AI zadržava početnu ruku'],
+  ['Player claims initiative and passes', 'Igrač preuzima inicijativu i završava potez'],
+  ['AI claims initiative and passes', 'AI preuzima inicijativu i završava potez'],
+  ['Player passes', 'Igrač preskače potez'], ['AI passes', 'AI preskače potez'],
   ['Awaiting first orders.', 'Čekamo prve naredbe.', 'Čekamo prve naredbe.'],
   ['Game over', 'Partija je završena', 'Partija je završena'],
   ['Rules enforced by the game engine', 'Sistem igre proverava pravila', 'Pravila provjerava sustav igre'],
@@ -1283,6 +1299,12 @@ for (const [en, sr, ...aliases] of [...copy, ...inspectorCopy, ...catalogCopy, .
 // Anchored templates cover variable prompts and legacy checkpoints without
 // replacing fragments of official card names or ability text.
 const templates: Array<[RegExp, (match: RegExpMatchArray, locale: Language) => string]> = [
+  [/^(Player|AI) draws (\d+) cards in their starting hand$/, (m, locale) => locale === 'en' ? m[0] : `${m[1] === 'Player' ? 'Igrač' : 'AI'} izvlači početnu ruku od ${m[2]} karata`],
+  [/^(Player|AI) has resourced (\d+) cards? from hand$/, (m, locale) => locale === 'en' ? m[0] : `${m[1] === 'Player' ? 'Igrač' : 'AI'} stavlja ${m[2]} ${m[2] === '1' ? 'kartu' : 'karte'} iz ruke u resurse`],
+  [/^(Player|AI) plays (.+) to deal (\d+) damage to (.+)$/, (m, locale) => locale === 'en' ? m[0] : `${m[1] === 'Player' ? 'Igrač' : 'AI'} igra ${m[2]} i nanosi ${m[3]} štete karti ${m[4]}`],
+  [/^(Player|AI) plays ((?:(?! to ).)+)$/, (m, locale) => locale === 'en' ? m[0] : `${m[1] === 'Player' ? 'Igrač' : 'AI'} igra ${m[2]}`],
+  [/^(Player|AI) attacks (.+) with (.+)$/, (m, locale) => locale === 'en' ? m[0] : `${m[1] === 'Player' ? 'Igrač' : 'AI'} napada ${/^(Player|AI)'s base$/.test(m[2]) ? 'protivničku bazu' : m[2]} kartom ${m[3]}`],
+  [/^(Player|AI)'s (.+) is defeated by (Player|AI) due to having no remaining HP$/, (m, locale) => locale === 'en' ? m[0] : `${m[3] === 'Player' ? 'Igrač' : 'AI'} poražava jedinicu ${m[2]} (0 života)`],
   [/^Ambiguous card name: (.+)\. Include its subtitle or set code\.$/, (m, locale) => locale === 'en' ? m[0] : `Naziv karte nije jednoznačan: ${m[1]}. Dodaj podnaslov ili oznaku seta.`],
   [/^Unknown card: (.+)\. Check the name or set code\.$/, (m, locale) => locale === 'en' ? m[0] : `Nepoznata karta: ${m[1]}. Proveri naziv ili oznaku seta.`],
   [/^Card scripts or verified data are unavailable for (.+) \(([^()]+)\)\.$/, (m, locale) => locale === 'en' ? m[0] : `Skripte ili provereni podaci nisu dostupni za ${m[1]} (${m[2]}).`],

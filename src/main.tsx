@@ -17,6 +17,7 @@ import '@fontsource/barlow-condensed/latin-ext-600.css';
 import '@fontsource/barlow-condensed/latin-ext-700.css';
 import '@fontsource/barlow-condensed/latin-ext-800.css';
 import React from 'react';
+import './playtest';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles.css';
@@ -26,5 +27,6 @@ import './components/play-guidance.css';
 import './components/player-growth.css';
 import './components/battle-polish.css';
 import './premium.css';
+import './components/board-refinement.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

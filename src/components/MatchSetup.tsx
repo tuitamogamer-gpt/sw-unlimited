@@ -1,3 +1,4 @@
+import type { PointerEvent } from 'react';
 import { ArrowDown, ArrowLeftRight, ArrowRight, ChevronDown, CircleHelp, LoaderCircle, Radio, Shuffle, Swords } from 'lucide-react';
 import type { Deck } from '../types';
 import { t } from '../i18n';
@@ -28,13 +29,28 @@ interface SetupProps {
   inspectDeck: (deck: Deck, seat: Seat) => void;
 }
 
+// Keep the foil highlight local to the card. Pointer movement never renders the rest of the lobby.
+function tiltCard(event: PointerEvent<HTMLButtonElement>) {
+  if (event.pointerType !== 'mouse' || !matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) return;
+  const card = event.currentTarget;
+  const box = card.getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width;
+  const y = (event.clientY - box.top) / box.height;
+  card.style.setProperty('--tilt-x', (0.5 - y) * 12 + 'deg');
+  card.style.setProperty('--tilt-y', (x - 0.5) * 14 + 'deg');
+  card.style.setProperty('--glint-x', x * 100 + '%');
+  card.style.setProperty('--glint-y', y * 100 + '%');
+}
+
 function ShowcaseCard({ deck, side, inspect }: { deck?: Deck; side: Seat; inspect: (deck: Deck, side: Seat) => void }) {
   const leader = deck?.leader;
   const back = !!leader?.backImage;
   return <button type="button" className={`hero-card hero-card-${side} ${back ? '' : 'hero-portrait'}`}
-    key={deck?.id} disabled={!deck} onClick={() => deck && inspect(deck, side)}
+    key={deck?.id} onPointerMove={tiltCard} onPointerLeave={e => {
+      for (const key of ['--tilt-x', '--tilt-y', '--glint-x', '--glint-y']) e.currentTarget.style.removeProperty(key);
+    }} disabled={!deck} onClick={() => deck && inspect(deck, side)}
     aria-label={t('View deck · {name}', { name: deck?.name || '…' })}>
-    {leader && (back ? <CardArtwork card={leader} face="back" decorative eager /> : <CardImage card={leader} leaderArt decorative />)}
+    {leader && back ? <CardArtwork card={leader} face="back" decorative eager /> : <CardImage card={leader} leaderArt decorative />}
   </button>;
 }
 
@@ -86,7 +102,11 @@ export function MatchSetup({ selected, opponent, slot, chooseSlot, difficulty, s
         </button>
         <SeatPicker deck={opponent} enemy active={slot === 'bot'} choose={() => chooseSlot('bot')} />
         <div className="mission-launch">
-          <label htmlFor="difficulty" className="eyebrow">{t('RAZINA PROTIVNIKA')}</label>
+          <label htmlFor="difficulty" className="eyebrow">
+            <span className="level-signal" aria-hidden="true">{DIFFICULTIES.map((item, i) =>
+              <i key={item.id} className={i <= DIFFICULTIES.indexOf(level) ? 'on' : ''} />)}</span>
+            {t('RAZINA PROTIVNIKA')}
+          </label>
           <div className="select-wrap">
             <select id="difficulty" aria-describedby="difficulty-detail" value={difficulty} onChange={e => setDifficulty(e.target.value)}>
               {DIFFICULTIES.map(item => <option value={item.id} key={item.id}>{t(item.label)}</option>)}

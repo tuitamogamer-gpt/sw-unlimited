@@ -62,12 +62,10 @@ select option{background:#101925;color:var(--ivory)}
 
 /* Card artwork: a quiet shimmer holds the space until an image arrives, and
    images that had to load fade in instead of popping. */
-.card-image.is-pending{background:linear-gradient(105deg,#172533 30%,#24384c 50%,#172533 70%) 0 0/220% 100%;animation:art-shimmer 1.4s linear infinite}
 .card-image.is-revealed{animation:art-reveal .32s ease-out}
 .card-art-fallback{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;height:100%;padding:12px;background:radial-gradient(circle,#233242,#0d1724);color:#8a9dad;text-align:center}
 .card-art-fallback>svg{flex-shrink:0;max-width:40%;max-height:40%}
 .card-art-fallback>span{font-family:var(--condensed);font-size:19px;line-height:1.1;overflow-wrap:anywhere}
-@keyframes art-shimmer{from{background-position:120% 0}to{background-position:-100% 0}}
 @keyframes art-reveal{from{opacity:.3}to{opacity:1}}
 
 /* Leader fronts are landscape: illustration on the left, rules text on the

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { Crosshair, Orbit, Sparkles } from 'lucide-react';
+import { Crosshair, Orbit, Shield, Sparkles, Swords } from 'lucide-react';
 import type { Card } from '../types';
 import { t } from '../i18n';
 import { cardImage, cardType, isLandscapeCard } from './CardArtwork';
@@ -28,6 +28,8 @@ function Preview({ card, sequenceKey, kind = 'play', durationMs = 3000, onReady 
   const type = cardType(card);
   const landscape = isLandscapeCard(card);
   const arena = card.zone === 'groundArena' ? 'Ground arena' : card.zone === 'spaceArena' ? 'Space arena' : null;
+  const showStats = arena && !card.hidden && (type === 'unit' || kind === 'deploy')
+    && typeof card.power === 'number' && typeof card.hp === 'number';
   const title = t(kind === 'deploy' ? 'Opponent deploys' : 'Opponent plays');
   const markFailed = useCallback(() => { setFailed(true); setReady(true); }, []);
 
@@ -56,6 +58,8 @@ function Preview({ card, sequenceKey, kind = 'play', durationMs = 3000, onReady 
     data-opponent-preview=""
     data-preview-card-id={card.uuid}
     data-preview-sequence={sequenceKey}
+    data-preview-kind={kind}
+    data-preview-zone={card.zone}
     data-preview-ready={ready ? 'true' : 'false'}
     style={{ '--opponent-preview-duration': `${durationMs}ms` } as CSSProperties}
     role="status"
@@ -65,20 +69,22 @@ function Preview({ card, sequenceKey, kind = 'play', durationMs = 3000, onReady 
     <div className="opponent-play-sheet">
       <div className="opponent-play-heading"><span className="opponent-play-signal" aria-hidden="true" /><span>{title}</span></div>
       <div className="opponent-play-art">
-        {!failed && imageUrl ? <img
+        <i aria-hidden="true" className="opponent-play-orbit" />
+        {!failed && imageUrl && <img
           ref={imageRef}
           src={imageUrl}
-          alt={card.name || t('Card')}
+          alt=""
           loading="eager"
           decoding="async"
           draggable={false}
           onLoad={() => setReady(true)}
           onError={markFailed}
-        /> : <div className="opponent-play-art-fallback">
-          <Orbit size={42} strokeWidth={1.1} aria-hidden="true" />
-          <span className="opponent-play-fallback-type">{t(TYPE_LABELS[type])}</span>
-          <strong>{card.name || t('Card')}</strong>
-          {card.subtitle && <span>{card.subtitle}</span>}
+        />}
+        {(!ready || failed) && <div className="opponent-play-art-fallback" aria-hidden={!ready}>
+          <div className="opponent-play-seal" aria-hidden="true">
+            {card.zone === 'groundArena' ? <Crosshair strokeWidth={1.1} /> : <Orbit strokeWidth={1.1} />}
+          </div>
+          {type !== 'leader' && typeof card.cost === 'number' && <span className="opponent-play-cost">{t('COST')} <b>{card.cost}</b></span>}
           {card.text && <p>{card.text.replace(/\\n/g, '\n')}</p>}
         </div>}
         <i className="opponent-play-art-rim" aria-hidden="true" />
@@ -86,8 +92,14 @@ function Preview({ card, sequenceKey, kind = 'play', durationMs = 3000, onReady 
       <div className="opponent-play-identity">
         <h2>{card.name || t('Card')}</h2>
         {card.subtitle && <p className="opponent-play-subtitle">{card.subtitle}</p>}
-        <div className="opponent-play-meta"><span>{t(TYPE_LABELS[type])}</span>{arena && <><i aria-hidden="true" /><span>{t(arena)}</span></>}</div>
-        <p className="opponent-play-destination">{arena ? <Crosshair size={12} aria-hidden="true" /> : <Sparkles size={12} aria-hidden="true" />}<span>{t(arena ? 'Joining the battlefield' : 'Resolving card')}</span></p>
+        <div className="opponent-play-meta">
+          <span>{t(TYPE_LABELS[type])}</span>
+          {arena && <><i aria-hidden="true" />{card.zone === 'spaceArena' ? <Orbit size={14} aria-hidden="true" /> : <Crosshair size={14} aria-hidden="true" />}<span>{t(arena)}</span></>}
+        </div>
+        {showStats ? <p className="opponent-play-stats">
+          <span><Swords size={14} aria-hidden="true" />{t('POWER')} <b>{card.power}</b></span>
+          <span><Shield size={14} aria-hidden="true" />{t('HEALTH')} <b>{card.remainingHp ?? card.hp}</b></span>
+        </p> : <p className="opponent-play-destination"><Sparkles size={12} aria-hidden="true" /><span>{t(arena ? 'Joining the battlefield' : 'Resolving card')}</span></p>}
       </div>
       <div className="opponent-play-progress" aria-hidden="true"><i /></div>
     </div>

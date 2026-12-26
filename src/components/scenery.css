@@ -1,0 +1,96 @@
+/* Use the same framing for the first paint, video, and reduced-motion still. */
+.lobby-sky {
+  position:absolute; z-index:-1; top:0; bottom:-20px; left:50%; width:100vw;
+  transform:translateX(-50%); overflow:hidden; pointer-events:none;
+  background:#040910; mask-image:linear-gradient(#000 78%,transparent);
+}
+.lobby-sky img,.lobby-sky video {
+  position:absolute; inset:0; width:100%; height:min(100%,43vw); object-fit:cover; object-position:50% 35%;
+  transform:translateX(-5.5%);
+  mask-image:linear-gradient(90deg,#000 91%,transparent),linear-gradient(#000 78%,transparent);
+  mask-composite:intersect;
+}
+.lobby-sky video { opacity:0; transition:opacity .6s ease }
+.lobby-sky video.playing { opacity:1 }
+.lobby-sky::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,#040a13a6,transparent 43%),
+    linear-gradient(0deg,var(--bg),transparent 36%),linear-gradient(180deg,#050a1166,transparent 15%);
+}
+.launch-area .sky-toggle {
+  position:absolute; z-index:4; top:15px; right:0; display:grid; place-items:center;
+  width:34px; height:34px; padding:0; background:#050d19b0; color:#c3d6e8;
+  border:1px solid #c7dfff47; border-radius:50%;
+}
+.launch-area .sky-toggle:hover { color:var(--gold-hi); border-color:var(--gold) }
+@media(min-width:1540px) {
+  .lobby-sky img,.lobby-sky video {
+    width:1690px; left:50%; transform:translateX(-54%);
+    mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent);
+  }
+}
+@media(max-width:1060px) {
+  .lobby-sky { bottom:110px }
+  .lobby-sky img,.lobby-sky video { top:4%; height:43vw }
+  .launch-area .sky-toggle { right:-12px; top:8px }
+}
+@media(max-width:580px) {
+  .lobby-sky { bottom:155px; mask-image:linear-gradient(#000 64%,transparent 94%) }
+  .lobby-sky img,.lobby-sky video { top:0; height:100%; transform:none; mask-image:none; object-position:48% 50% }
+  .lobby-sky::after { background:linear-gradient(#050a11cc,transparent 40%,transparent 65%,#050a11cf) }
+  .launch-area .sky-toggle { top:8px; right:-7px; width:32px; height:32px }
+}
+
+.app[data-world=glacier] .arena-ground { --landscape:url(/glacier.webp) }
+.app[data-world=glacier] .arena-space { --landscape:url(/aurora.webp) }
+.world-picker {
+  border:0; padding:0; margin:0 0 18px; display:grid; grid-template-columns:1fr 1fr; gap:10px; min-width:0;
+}
+.world-picker legend { margin:0 0 10px; padding:0; font:600 22px/1.2 var(--condensed) }
+.world-picker label { position:relative; cursor:pointer; min-width:0 }
+.world-picker input { position:absolute; z-index:1; inset:0; width:100%; height:100%; margin:0; cursor:pointer; opacity:0 }
+.world-art {
+  display:grid; position:relative; overflow:hidden; border-radius:var(--radius-card);
+  border:1px solid var(--hair-strong); background:#060b12;
+}
+.world-art img { display:block; width:100%; height:48px; object-fit:cover; opacity:.8 }
+.world-art img+img { border-top:1px solid #060b12 }
+.world-art span { padding:6px; text-align:center; font-weight:600; font-size:14px }
+.world-art svg {
+  box-sizing:content-box; position:absolute; top:7px; right:7px; padding:3px;
+  color:#100b04; background:var(--gold-fill); border-radius:50%;
+}
+.world-picker :checked + span,.world-picker label:hover .world-art {
+  border-color:var(--gold); color:var(--gold-hi); background:#282419;
+}
+.world-picker :checked + span img { opacity:1 }
+.world-picker :focus-visible + span { outline:2px solid var(--gold); outline-offset:3px }
+.settings-tools { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:20px 0 10px }
+.settings-tools .eyebrow { color:var(--gold-hi) }
+.settings-tools .fullscreen-toggle { min-height:36px; font-size:13px; padding:0 10px }
+.fullscreen-toggle kbd { font:600 11px var(--sans); padding:1px 5px; border-radius:4px; border:1px solid var(--hair-strong) }
+
+.system-settings .setting-block .muted { margin:6px 0; color:#aabacc }
+.system-settings .setting-row small,.system-settings .difficulty-options small { color:#aabccc }
+@media(min-width:800px) {
+  .system-settings { display:grid; grid-template-columns:1fr 1fr; gap:26px }
+  .system-settings section+section { border-left:1px solid var(--hair); padding-left:26px }
+  .system-settings .settings-tools { margin:0 0 10px }
+  .system-settings .settings-tools .eyebrow { font-size:11px }
+  .system-settings .difficulty-options>button { padding:10px 12px }
+  .system-settings .setting-row { padding:20px 0 }
+}
+/* Only fade in on a slow response. A quick start proceeds without waiting. */
+.preparing-match {
+  position:fixed; inset:0; z-index:600; display:grid; place-items:center; text-align:center;
+  background:linear-gradient(180deg,#040a14aa,#07101980 34%,#050a11 88%),url(/space.webp) center / cover;
+  animation:prepare-in .35s .25s both;
+}
+.preparing-match[data-world=glacier] {
+  background-image:linear-gradient(180deg,#040a14aa,#07101980 34%,#050a11 88%),url(/aurora.webp);
+}
+.preparing-match>div { display:grid; justify-items:center; gap:22px; padding:16px; color:var(--gold-hi) }
+.preparing-match svg { animation:spin 4s linear infinite; filter:drop-shadow(0 0 14px #ffda8a80) }
+.preparing-match strong { font:600 clamp(24px,3vw,40px)/1 var(--condensed); color:var(--ivory); text-shadow:0 3px 8px #000 }
+.preparing-match>div:after { content:''; display:block; width:180px; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent) }
+@keyframes prepare-in { from { opacity:0 } to { opacity:1 } }
