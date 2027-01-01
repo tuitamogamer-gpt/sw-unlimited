@@ -11,6 +11,8 @@ retain their official English wording.
 
 [Mobile deck selection](docs/screenshots/command-mobile.png) ·
 [Mobile battle](docs/screenshots/battle-mobile.png) ·
+[Desktop battle in Serbian](docs/screenshots/battle-sr.png) ·
+[Mobile battle in Serbian](docs/screenshots/battle-mobile-sr.png) ·
 [Combat damage](docs/screenshots/combat.png) ·
 [Background artwork and prompts](docs/visual-assets.md)
 
@@ -111,7 +113,14 @@ that support it. The pause button in the upper right of the lobby stops the
 background animation. The game remembers this choice. Reduced motion or a
 browser data saver setting automatically selects a still image.
 
-The battle log lets you filter by round. Use the up arrow in the log header to
+On wide screens the two most recent public plays appear to the right of the
+arenas. Select either card to inspect it. During setup this area shows your
+leader or cards from your own hand. Hover over a card or focus it with the
+keyboard to read its printed text.
+
+Use the radio button in the top bar to show or hide the battle log. On small
+screens it opens the log in a dialog. Expand the desktop log for the full
+history and the latest AI decision. Filter by round or use the up arrow to
 return to the latest move. Arena labels count units on each side and mark
 available actions or targets. The end screen reports both bases’ remaining HP.
 

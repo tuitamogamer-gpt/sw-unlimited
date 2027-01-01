@@ -79,12 +79,12 @@ img.card-image[data-art-pending] {
 
 /* A name is already printed on tiles, in the hand and on the board. Only the
    stand-alone faces need an identity of their own. */
-:is(.hero-card, .ci-art-button, .hint-body) > .orbital-art .orbital-seal {
+:is(.hero-card, .ci-art-button, .hint-body, .focus-stack button) > .orbital-art .orbital-seal {
   width: 49cqmin;
   top: 34%;
   transform: translateY(-50%);
 }
-:is(.hero-card, .ci-art-button, .hint-body) > .orbital-art .orbital-caption {
+:is(.hero-card, .ci-art-button, .hint-body, .focus-stack button) > .orbital-art .orbital-caption {
   display: block;
   position: absolute;
   top: 61%;
@@ -107,7 +107,7 @@ img.card-image[data-art-pending] {
   -webkit-line-clamp: 1;
 }
 @container (min-width: 120px) and (max-aspect-ratio: 4/5) {
-  :is(.hero-card, .ci-art-button, .hint-body) > .orbital-art .orbital-code {
+  :is(.hero-card, .ci-art-button, .hint-body, .focus-stack button) > .orbital-art .orbital-code {
     display: block;
     position: absolute;
     bottom: 8%;

@@ -1,5 +1,34 @@
 # Game landscapes
 
+## Battle table
+
+The [desktop](screenshots/battle-sr.png) and [phone](screenshots/battle-mobile-sr.png)
+views show the same match. The desktop capture hides the optional battle log.
+The cards, counts, controls and two arenas are live interface elements.
+
+The built-in OpenAI image generator created two original textures from the
+prompts below. Both are served locally as WebP. The [card back](../public/orbit-back.svg)
+and [table trim](../public/orbit-trim.svg) are separate SVG drawings. The match
+uses the selected ground and space landscapes from the sets described below.
+
+<details>
+<summary>Sandstone terrace · 1672 × 941</summary>
+
+[terrace.webp](../public/terrace.webp)
+
+> Use case: stylized-concept. Original 16:9 widescreen background painting for a premium digital collectible card game. Create ONLY THE ENVIRONMENT behind a future board, with no playmat, no game pieces, no frames, no user interface, no lettering. Directly overhead, looking down from high above at a sun-warmed ancient sandstone landing terrace in a desert jungle on a faraway planet, full bleed, floor filling the entire image edge to edge, no horizon. Large smooth imperfect worn ochre paving stones semi-buried by rich orange-gold drifting sand, chipped bevels, warm reddish rock at the edges, deep fine seams and scattered small engraved lines and subtle circular sun carvings. The middle 75% across the frame should be a very spacious continuous, quiet field of warm gently stippled sunlit amber sand and worn smooth stone. All interesting detail should be out at the outer edges, especially top edge, corners, bottom and far right. Gorgeous clusters of dark blue-green alien fern fronds, long tropical leaves and jade succulent showers hanging in from the extreme edges, small turquoise crystalline mineral chips among loose little rocks. Some small old bronze science fiction mechanical details sunk in the stone blocks at the far right among the plants, a little glowing turquoise light. Broad late afternoon sun from upper left hitting sand, dappled diagonal shadows from palm-like leaves out of frame, rim light on the edges of stone and plants, deeper muted brown-purple shadows along right edge. Have some strong bright golden patches at top and left for a beautiful warm contrast with the shadows. Lush, warm, adventurous, stylized painterly 3D fantasy environment art for a premium strategy game, broad deliberate brush strokes, hand-painted tactile stone and crisp graphic silhouettes, cinematic ambient occlusion. No figures, animals, text, letters, numbers, watermarks, cards, icons, dice, borders, logos, board, big circles or central objects.
+
+</details>
+
+<details>
+<summary>Indigo playing surface · 1774 × 887</summary>
+
+[orbit-mat.webp](../public/orbit-mat.webp)
+
+> Use case: stylized-concept, game material texture. Very wide horizontal 2:1 image. Paint just the MATERIAL of a science-fiction game table, perpendicular orthographic close-up of a continuous flat plane, not an illustration of an object. A rich muted midnight indigo and dusty French navy blue hand-painted enamel surface with subtle satin sheen, brushed slightly irregular pigment and broad gestural diagonal streaks, a few extremely fine worn scratches. Very low-contrast, soft edge-to-edge lighting, a gentle cool periwinkle reflected highlight falling on the top left and centre-left of the blue; quiet, a little darker midnight blue at lower right. A faint pattern of elegant thin geometric inlaid muted blue-grey orbital arcs, astronomy navigation circles with fine short unnumbered markings and sparse tiny scattered stardust dots, engraved tone on tone and very faint. Arcs are sweeping, much larger than the image, running off the edges. Balanced stylized hand-painted technique, stylized painterly three-dimensional strategy game texture. Mid-value slate blue, not black. The surface continues uniformly past all four edges. No centrepiece or focal point. No symbols, no text, no letters or numbers. No props, objects, planets, logos, borders, margins, perspective, panels, divisions, cards or interface at all.
+
+</details>
+
 ## Eclipse and Glacier outpost
 
 The lobby and Glacier outpost use original landscapes made in Higgsfield.

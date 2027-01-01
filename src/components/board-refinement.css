@@ -120,8 +120,6 @@
   .game-shell .game-card.has-status-pocket .card-face > .unit-stats { font-size: 13px; }
 }
 @container lane (height < 100px) {
-  .game-shell .arena-side > .unit-card { min-width: 128px; }
-  .game-shell .arena-side > .defeat-ghost { --ghost-width: 128px; }
   .game-shell .game-card.has-status-pocket {
     --status-pocket-height: 14px;
     --unit-stat-height: 17px;
@@ -129,6 +127,13 @@
   .game-shell .game-card.has-status-pocket .card-status-pocket { flex-direction: row; }
   .game-shell .game-card.has-status-pocket .card-status-pocket > .card-action-label { font-size: 9px; letter-spacing: 0; }
   .game-shell .game-card.has-status-pocket .card-exhausted-token { font-size: 9px; padding: 0 3px; }
+  .game-shell .game-card.has-status-pocket .card-inspect { width: 23px; height: 23px; top: 0; right: 0; }
+  .game-shell .game-card.has-status-pocket .card-inspect:before { inset: 1px; }
+  .game-shell .game-card.has-status-pocket .card-inspect svg { width: 11px; height: 11px; }
+}
+@container lane (height < 76px) {
+  .game-shell .arena-side > .unit-card { min-width: 128px; }
+  .game-shell .arena-side > .defeat-ghost { --ghost-width: 128px; }
   .game-shell .game-card.has-status-pocket .card-face > img {
     width: 39%;
     left: 0;
@@ -149,9 +154,6 @@
   }
   .game-shell .game-card.has-status-pocket .card-face > .unit-stats { left: 37%; width: auto; }
   .game-shell .game-card.has-status-pocket .unit-stats > span { line-height: 1; }
-  .game-shell .game-card.has-status-pocket .card-inspect { width: 23px; height: 23px; top: 0; right: 0; }
-  .game-shell .game-card.has-status-pocket .card-inspect:before { inset: 1px; }
-  .game-shell .game-card.has-status-pocket .card-inspect svg { width: 11px; height: 11px; }
   .game-shell .game-card.has-status-pocket > .upgrade-badge { top: auto; bottom: 16px; left: 0; right: auto; }
   .game-shell .game-card.has-status-pocket .upgrade-badge > span { border-radius: 0 3px 3px 0; }
 }

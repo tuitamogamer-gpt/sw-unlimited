@@ -125,8 +125,6 @@
 @media(min-width:1600px) and (min-height:950px){
   .game-shell .game-topbar{height:54px;min-height:54px;flex-basis:54px}
   .game-shell .round-label>strong{font-size:30px}
-  .game-shell .battle-layout{grid-template-columns:minmax(0,1fr) 310px;gap:24px}
-  .game-shell.without-log .battle-layout{grid-template-columns:minmax(0,1fr)}
   .game-shell .player-panel{max-width:420px}
   .game-shell .base-panel strong{font-size:33px}
   .game-shell .resource-mini>strong{font-size:31px}

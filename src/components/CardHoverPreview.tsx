@@ -51,6 +51,11 @@ function previewLayout(target: HoverTarget) {
   const rect = target.anchor.getBoundingClientRect();
   const landscape = isLandscapeCard(target.card, target.face);
   const ratio = landscape ? 1.4 : 1 / 1.4;
+  // On the wide table a dedicated space keeps previews clear of playable cards.
+  const slot = target.anchor.closest('.battlefield')?.querySelector<HTMLElement>('.battle-focus');
+  if (slot && !target.anchor.closest('[role="dialog"]') && slot.clientHeight >= 180 / ratio + 48 && slot.clientWidth >= 180) {
+    return { dock: slot, landscape, ratio };
+  }
   const captionHeight = target.card.subtitle ? 55 : 39;
   const width = Math.min(landscape ? 320 : 240, window.innerWidth - margin * 2, Math.max(80, (window.innerHeight - margin * 2 - captionHeight) * ratio));
   const height = width / ratio + captionHeight;
@@ -161,7 +166,7 @@ export function CardHoverProvider({ children, disabled = false }: { children: Re
     {active && layout && createPortal(<div
       id={tooltipId}
       role="tooltip"
-      className={`card-hover-preview${layout.landscape ? ' is-landscape' : ''}`}
+      className={`card-hover-preview${layout.landscape ? ' is-landscape' : ''}${layout.dock ? ' is-docked' : ''}`}
       data-card-hover=""
       data-hover-card-id={active.card.uuid}
       data-hover-card-face={active.face}
@@ -169,7 +174,7 @@ export function CardHoverProvider({ children, disabled = false }: { children: Re
     >
       <HoverArtwork key={`${active.card.uuid}-${active.face}-${cardImage(active.card, active.face)}`} target={active} />
       <div className="card-hover-caption"><strong>{active.card.name || t('Card')}</strong>{active.card.subtitle && <span>{active.card.subtitle}</span>}</div>
-    </div>, document.body)}
+    </div>, layout.dock || document.body)}
   </CardHoverContext.Provider>;
 }
 

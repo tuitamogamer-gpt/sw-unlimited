@@ -28,5 +28,6 @@ import './components/player-growth.css';
 import './components/battle-polish.css';
 import './premium.css';
 import './components/board-refinement.css';
+import './components/tabletop.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

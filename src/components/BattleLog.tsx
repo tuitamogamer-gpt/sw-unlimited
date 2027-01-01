@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { ArrowUpToLine, Crosshair, Layers3, Shield, Swords, Zap } from 'lucide-react';
+import { ArrowUpToLine, Crosshair, Layers3, Maximize2, Shield, Swords, Zap } from 'lucide-react';
 import type { GameView } from '../types';
 import { t } from '../i18n';
 
@@ -23,7 +23,7 @@ function describeLog(log: GameView['log']) {
   }).reverse();
 }
 
-export function BattleLog({ log }: { log: GameView['log'] }) {
+export function BattleLog({ log, expand }: { log: GameView['log']; expand?: () => void }) {
   const list = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState('');
   const [scrolled, setScrolled] = useState(false);
@@ -47,6 +47,8 @@ export function BattleLog({ log }: { log: GameView['log'] }) {
         <option value="">{t('All rounds')}</option>
         {rounds.map(round => <option key={round} value={round}>{round === '0' ? t('Setup') : t('Round {round}', { round })}</option>)}
       </select>}
+      {expand && <button className="log-expand" type="button" aria-label={t('Expand battle log')}
+        title={t('Expand battle log')} onClick={expand}><Maximize2 size={13} /></button>}
     </div>
     <div className="game-log" ref={list} role="log" aria-label={t('Battle log')} tabIndex={0}
       onScroll={event => setScrolled(event.currentTarget.scrollTop > 32)}>

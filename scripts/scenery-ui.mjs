@@ -117,7 +117,7 @@ try {
     await shot('preparing');
   } finally { release(); }
   await get('.game-shell').waitFor();
-  const landscape = () => get('.arena-ground').evaluate(node => getComputedStyle(node).backgroundImage);
+  const landscape = () => get('.arena-ground').evaluate(node => getComputedStyle(node, '::before').backgroundImage);
   assert.match(await landscape(), /ground\.webp/);
   await get('.battle-settings').click();
   await page.getByRole('radio', { name: 'Glacier outpost' }).check();
@@ -125,8 +125,48 @@ try {
   assert.match(await landscape(), /glacier\.webp/);
   await page.waitForTimeout(1400);
   await shot('board');
+  // The leader buttons live outside the mat and must stay above the hand.
+  // Validate hit testing, not just the existence of each button in the DOM.
+  for (const size of [{ width: 1280, height: 720 }, { width: 1024, height: 600 }]) {
+    await fit(size);
+    const geometry = await page.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const table = box('.table-surface');
+      const hand = document.querySelector('.hand-cards');
+      const leaders = [...document.querySelectorAll('.leader-mini > [data-card-id]')];
+      return {
+        top: box('.opponent-row .leader-mini').bottom < table.top,
+        bottom: box('.friendly-row .leader-mini').top > table.bottom,
+        preview: box('.battle-focus').left > table.right,
+        commands: box('.command-dock').left > table.right,
+        clickable: leaders.length === 2 && leaders.every(button => {
+          const rect = button.getBoundingClientRect();
+          return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+        }),
+        handFits: hand.querySelectorAll('.hand-card').length > 6 || hand.scrollWidth <= hand.clientWidth + 2,
+      };
+    });
+    for (const [name, ok] of Object.entries(geometry)) assert.ok(ok, name + ' at ' + size.width);
+  }
+  await fit(desktop);
+  await get('.friendly-row .leader-mini > [data-card-id]').hover();
+  await get('.battle-focus [data-card-hover]').waitFor();
+  await page.mouse.move(0, 0);
+  await get('.battle-focus [data-card-hover]').waitFor({ state: 'detached' });
+  await get('.focus-stack button').last().click();
+  await get('.ci-root').waitFor();
+  await page.keyboard.press('Escape');
+  await button('Expand battle log').click();
+  await get('.battle-log-overlay .game-log').waitFor();
+  await page.keyboard.press('Escape');
+  await button('Hide battle log').click();
+  await get('.command-sidebar').waitFor({ state: 'detached' });
+  assert.ok(await get('.battle-focus').isVisible());
+  await button('Show battle log').click();
   await fit(mobile);
   await shot('board-mobile');
+  assert.equal(await get('.battle-focus').isVisible(), false);
+  assert.equal(await get('.mobile-log-button').isVisible(), true);
   assert.deepEqual(errors, []);
   console.log('Scenery, favorites, deck filters, fullscreen, preferences, reduced motion and arena switching passed.');
 } catch (error) {

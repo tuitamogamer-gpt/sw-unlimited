@@ -235,6 +235,8 @@ const copy: Array<[string, string, ...string[]]> = [
   ['Reconnected. Your saved game is ready.', 'Veza je obnovljena. Sačuvana partija je spremna.'],
   ['Reconnect', 'Poveži se ponovo'], ['Swipe for more', 'Prevuci za još'], ['Latest move', 'Poslednji potez'],
   ['Your units', 'Tvoje jedinice'], ['Opponent units', 'Protivničke jedinice'], ['Health change', 'Promena života'],
+  ['Last played', 'Poslednja odigrana karta'], ['Previous play', 'Prethodno odigrana karta'],
+  ['Expand battle log', 'Proširi dnevnik bitke'],
 
   ['The request timed out. The server may still be processing it.', 'Zahtev je prekoračio vreme čekanja. Server ga možda još obrađuje.'],
   ['The request was cancelled. An action already sent may still finish on the server.', 'Zahtev je otkazan. Već poslata akcija možda će ipak biti završena na serveru.'],
@@ -1306,6 +1308,8 @@ const templates: Array<[RegExp, (match: RegExpMatchArray, locale: Language) => s
   [/^(Player|AI) has resourced (\d+) cards? from hand$/, (m, locale) => locale === 'en' ? m[0] : `${m[1] === 'Player' ? 'Igrač' : 'AI'} stavlja ${m[2]} ${m[2] === '1' ? 'kartu' : 'karte'} iz ruke u resurse`],
   [/^(Player|AI) plays (.+) to deal (\d+) damage to (.+)$/, (m, locale) => locale === 'en' ? m[0] : `${m[1] === 'Player' ? 'Igrač' : 'AI'} igra ${m[2]} i nanosi ${m[3]} štete karti ${m[4]}`],
   [/^(Player|AI) plays ((?:(?! to ).)+)$/, (m, locale) => locale === 'en' ? m[0] : `${m[1] === 'Player' ? 'Igrač' : 'AI'} igra ${m[2]}`],
+  [/^(Player|AI) uses (.+) to give (.+) to (.+) for this phase$/, (m, locale) => locale === 'en' ? m[0] : `${m[1] === 'Player' ? 'Igrač' : 'AI'} koristi ${m[2]}. ${m[4]} dobija ${m[3]} do kraja faze.`],
+  [/^(Player|AI) uses Shield to defeat Shield instead of (.+) taking damage$/, (m, locale) => locale === 'en' ? m[0] : `Štit je uništen i ${m[2]} izbegava štetu.`],
   [/^(Player|AI) attacks (.+) with (.+)$/, (m, locale) => locale === 'en' ? m[0] : `${m[1] === 'Player' ? 'Igrač' : 'AI'} napada ${/^(Player|AI)'s base$/.test(m[2]) ? 'protivničku bazu' : m[2]} kartom ${m[3]}`],
   [/^(Player|AI)'s (.+) is defeated by (Player|AI) due to having no remaining HP$/, (m, locale) => locale === 'en' ? m[0] : `${m[3] === 'Player' ? 'Igrač' : 'AI'} poražava jedinicu ${m[2]} (0 života)`],
   [/^Ambiguous card name: (.+)\. Include its subtitle or set code\.$/, (m, locale) => locale === 'en' ? m[0] : `Naziv karte nije jednoznačan: ${m[1]}. Dodaj podnaslov ili oznaku seta.`],

@@ -32,6 +32,7 @@ import { TrainingSelector, TrainingGuidance } from './components/Training';
 import type { TrainingLesson } from './components/Training';
 import { DeckWorkshop } from './DeckWorkshop';
 import { RoomDialog, useRooms } from './RoomDialog';
+import { BattleFocus } from './components/BattleFocus';
 import { BattleStats } from './components/BattleStats';
 import type { Swap } from './components/Series';
 import './modes.css';
@@ -634,35 +635,66 @@ function GameTable({ handView, setHandView, game, feedbackEpoch, presentationRev
   const legalInArena = (arena: 'ground' | 'space') => [...human[arena], ...bot[arena]].filter(card => !!cardAction(card)).length;
   const online = useContext(OnlineContext);
   const renderLog = () => online ? <BattleLog key={game.id} log={game.log} /> : <><div className="ai-status"><div className="ai-icon"><Crosshair size={22} /></div><div><span className="eyebrow">{t('AI OPPONENT')}</span><h3>{t(DIFFICULTIES.find(d => d.id === game.difficulty)?.label || 'Commander')}</h3></div><span className="signal-dot enemy-dot" /></div><div className="ai-reason"><span className="eyebrow">{t('LATEST DECISION')}</span><p>{t(currentReason || (busy ? 'Evaluating the battlefield…' : 'The AI weighs base damage, tempo, threats, and favorable trades.'))}</p></div><BattleLog key={game.id} log={game.log} /></>;
-  return <BattleFeedbackContext.Provider value={feedback}><main className={`game-shell ${showLog ? '' : 'without-log'}`} data-stage={stage} data-hand-view={handView}>
+  return <BattleFeedbackContext.Provider value={feedback}><main className="game-shell" data-stage={stage} data-hand-view={handView}>
     <div className="game-topbar"><button className="text-button" onClick={back} aria-label={t('Back to command')}><ArrowLeft size={15} /><span>{t('Command')}</span></button><div className="round-label"><span>{t('ROUND')}</span><strong key={roundRise} className={roundRise ? 'is-raised' : undefined}>{String(game.round || 1).padStart(2, '0')}</strong><i /><span>{phaseName(game.phase)}</span>{game.series && <b className="score-chip">BO3 · {game.series.wins}–{game.series.losses}</b>}</div><div className="game-tools">
         {suggestion && <IconButton label={t('Tactical hint')} className="hint-tool" onClick={() => setHintOpen(true)} disabled={busy}><Lightbulb size={17} /></IconButton>}
         {accountControl}<button className="icon-button mobile-log-button" aria-label={t('Battle log')} onClick={() => setLogOpen(true)}><Radio size={16} /></button><IconButton className="desktop-log-button" label={showLog ? t('Hide battle log') : t('Show battle log')} onClick={() => setShowLog(!showLog)}><Radio size={17} /></IconButton><IconButton label={t('How to play')} onClick={help}><CircleHelp size={16} /></IconButton><select className="language-select" aria-label={t('Language')} value={language} onChange={event => setLanguage(event.target.value as 'en' | 'sr')}><option value="en">{t("EN")}</option><option value="sr">{t("SR")}</option></select><IconButton className="battle-settings" label={t('Postavke')} onClick={settings}><Settings2 size={16} /></IconButton><IconButton className="desktop-log-button" label={online ? (language === 'sr' ? 'Soba' : 'Room') : t('Start a new game')} onClick={() => void restart()} disabled={busy}><RotateCcw size={16} /></IconButton></div></div>
-    <div className="battle-layout"><div className="battlefield">
-      <div className="commander-row opponent-row"><PlayerPanel player={bot} enemy inspect={inspect} cardAction={cardAction} onCard={handleCard} busy={busy} /><div className="commander-meta"><div className="opponent-hand" aria-label={t('Opponent hand: {count} cards', { count: bot.handCount })}>{Array.from({ length: Math.min(bot.handCount, 7) }, (_, i) => <div className="card-back" key={i}><Orbit size={21} strokeWidth={1} /></div>)}<span>{bot.handCount} {t('IN HAND')}</span></div><div className="resource-mini"><Zap size={14} /><strong>{bot.readyResources}<small>{t("/")}{bot.resourceCount}</small></strong><span>{t('RESOURCES')}</span></div><PilePanel player={bot} enemy open={setPile} /></div><Initiative game={game} player={bot} /></div>
-      <div className="arena-tabs" role="tablist" aria-label={t('Battle arena')}>
-        {(['ground', 'space'] as const).map(arena => {
-          const name = t(arena === 'ground' ? 'Ground' : 'Space');
-          const selected = activeArena === arena;
-          return <button key={arena} id={`tab-${arena}`} role="tab" tabIndex={selected ? 0 : -1}
-            onKeyDown={event => {
-              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-              event.preventDefault();
-              const next = event.key === 'Home' ? 'ground' : event.key === 'End' ? 'space' : arena === 'ground' ? 'space' : 'ground';
-              setActiveArena(next);
-              document.getElementById(`tab-${next}`)?.focus();
-            }}
-            aria-selected={selected} aria-controls={`arena-${arena}`} aria-label={name}
-            aria-describedby={`tab-${arena}-counts`} className={selected ? 'active' : ''}
-            onClick={() => setActiveArena(arena)}>
-            {arena === 'ground' ? <Target size={15} /> : <Orbit size={15} />}<span>{name}</span>
-            <ArenaCounts id={`tab-${arena}-counts`} friendly={human[arena].length} enemy={bot[arena].length}
-              count={legalInArena(arena)} stage={stage} />
-          </button>;
-        })}
+    <div className="battlefield">
+      <div className="combat-table">
+        <div className="table-surface" aria-hidden="true" />
+        <div className="commander-row opponent-row">
+          <PlayerPanel player={bot} enemy inspect={inspect} cardAction={cardAction} onCard={handleCard} busy={busy} />
+          <div className="commander-meta">
+            <div className="opponent-hand" aria-label={t('Opponent hand: {count} cards', { count: bot.handCount })}>
+              {Array.from({ length: Math.min(bot.handCount, 7) }, (_, i) =>
+                <div className="card-back" key={i} aria-hidden="true" />)}
+              <span>{bot.handCount} {t('IN HAND')}</span>
+            </div>
+            <div className="resource-mini"><ResourceCounter player={bot} enemy /></div>
+            <PilePanel player={bot} enemy open={setPile} />
+          </div>
+          <Initiative game={game} player={bot} />
+        </div>
+        <div className="arena-tabs" role="tablist" aria-label={t('Battle arena')}>
+          {(['ground', 'space'] as const).map(arena => {
+            const name = t(arena === 'ground' ? 'Ground' : 'Space');
+            const selected = activeArena === arena;
+            return <button key={arena} id={`tab-${arena}`} role="tab" tabIndex={selected ? 0 : -1}
+              onKeyDown={event => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const next = event.key === 'Home' ? 'ground' : event.key === 'End' ? 'space' : arena === 'ground' ? 'space' : 'ground';
+                setActiveArena(next);
+                document.getElementById(`tab-${next}`)?.focus();
+              }}
+              aria-selected={selected} aria-controls={`arena-${arena}`} aria-label={name}
+              aria-describedby={`tab-${arena}-counts`} className={selected ? 'active' : ''}
+              onClick={() => setActiveArena(arena)}>
+              {arena === 'ground' ? <Target size={15} /> : <Orbit size={15} />}<span>{name}</span>
+              <ArenaCounts id={`tab-${arena}-counts`} friendly={human[arena].length} enemy={bot[arena].length}
+                count={legalInArena(arena)} stage={stage} />
+            </button>;
+          })}
+        </div>
+        <div className="arenas" data-active-arena={activeArena}>
+          {(['ground', 'space'] as const).map(kind =>
+            <Arena key={kind} name={t(kind === 'ground' ? 'GROUND ARENA' : 'SPACE ARENA')} kind={kind}
+              ghosts={ghosts} enemyCards={bot[kind]} friendlyCards={human[kind]} cardAction={cardAction}
+              onCard={handleCard} inspect={inspect} busy={busy} attackerId={game.prompt?.attackerId} stage={stage} />)}
+          {roundCue && <RoundBanner key={roundCue.id} round={roundCue.round} />}
+        </div>
+        <div className="commander-row friendly-row">
+          <PlayerPanel player={human} inspect={inspect} cardAction={cardAction} onCard={handleCard} busy={busy} />
+          <div className="commander-meta">
+            <button className="resource-mini friendly-resources" aria-label={t('View your resources')}
+              onClick={() => setPile({ title: t('Your resources'), cards: human.resources })}>
+              <ResourceCounter player={human} />
+            </button>
+            <PilePanel player={human} open={setPile} />
+          </div>
+          <Initiative game={game} player={human} />
+        </div>
       </div>
-      <div className="arenas" data-active-arena={activeArena}><Arena name={t('GROUND ARENA')} kind="ground" ghosts={ghosts} enemyCards={bot.ground} friendlyCards={human.ground} cardAction={cardAction} onCard={handleCard} inspect={inspect} busy={busy} attackerId={game.prompt?.attackerId} stage={stage} /><Arena name={t('SPACE ARENA')} kind="space" ghosts={ghosts} enemyCards={bot.space} friendlyCards={human.space} cardAction={cardAction} onCard={handleCard} inspect={inspect} busy={busy} attackerId={game.prompt?.attackerId} stage={stage} />{roundCue && <RoundBanner key={roundCue.id} round={roundCue.round} />}</div>
-      <div className="commander-row friendly-row"><PlayerPanel player={human} inspect={inspect} cardAction={cardAction} onCard={handleCard} busy={busy} /><div className="commander-meta"><button className="resource-mini friendly-resources" onClick={() => setPile({ title: t('Your resources'), cards: human.resources })} aria-label={t('View your resources')}><Zap size={17} /><strong>{human.readyResources}<small>{t("/")}{human.resourceCount}</small></strong><span>{t('READY RESOURCES')}</span><div className="resource-pips">{Array.from({ length: Math.min(human.resourceCount, 12) }, (_, i) => <i key={i} className={i < human.readyResources ? 'ready' : ''} />)}</div></button><PilePanel player={human} open={setPile} /></div><Initiative game={game} player={human} /></div>
       <HandTray mode={handView} onModeChange={setHandView} gameId={game.id} stage={game.training?.status === 'complete' ? 'finished' : stage}
         required={game.training?.status !== 'complete' && (stage === 'resource' || stage === 'mulligan' || ((stage !== 'action' || !!game.training) && human.hand.some(card => !!cardAction(card))))}
         cards={human.hand} readyResources={human.readyResources} totalResources={human.resourceCount}
@@ -670,8 +702,29 @@ function GameTable({ handView, setHandView, game, feedbackEpoch, presentationRev
         resourceSelection={game.prompt.resourceSelection} busy={busy} message={feedback.message} openLog={() => setLogOpen(true)}
         renderCard={(card, i, closeHand) => <GameCard hoverPreview={handView !== 'fan'} key={card.uuid || i} card={card} mode="hand" canAct={!!cardAction(card)} action={cardAction(card)} stage={stage} readyResources={human.readyResources}
           onClick={() => { if (stage === 'action' && cardAction(card)) closeHand(); handleCard(card); }} inspect={() => inspect(card)} busy={busy} />} />
-      <div className="command-dock">{game.training?.status === 'complete' ? <TrainingGuidance training={game.training} onExit={back} onNext={id => void nextTraining(id)} busy={busy} /> : <><TokenControls game={game} busy={busy} act={act} inspect={inspect} /><PromptPanel game={game} busy={busy} act={act} cards={allCards} inspect={inspect} notice={cardNotice} clearNotice={() => setCardNotice('')} /></>}{game.review && <MatchReviewSummary review={game.review} onOpen={openReview} />}{game.series && ended && !game.series.done && <button className="secondary-button" onClick={restart}>{language === 'sr' ? 'Nastavi seriju' : 'Continue series'}</button>}{!online && game.warnings?.length ? <button className="secondary-button bot-recovery" disabled={busy} onClick={() => void continueBot()}><RotateCcw size={14} />{t('Continue AI turn')}</button> : null}</div>
-    </div>{showLog && <aside className="command-sidebar"><div className="sidebar-title"><span className="eyebrow">{t('TACTICAL CENTER')}</span><Radio size={15} /></div>{renderLog()}<div className="sidebar-footer"><Shield size={14} /><span>{t(ended ? 'Game complete' : 'Rules enforced by the game engine')}</span></div></aside>}</div>
+      <div className="command-column">
+        <BattleFocus game={game} inspect={inspect} />
+        {showLog && <aside className="command-sidebar">
+          <BattleLog key={game.id} log={game.log} expand={() => setLogOpen(true)} />
+        </aside>}
+        <div className="command-dock">
+          {game.training?.status === 'complete'
+            ? <TrainingGuidance training={game.training} onExit={back} onNext={id => void nextTraining(id)} busy={busy} />
+            : <>
+              <TokenControls game={game} busy={busy} act={act} inspect={inspect} />
+              <PromptPanel game={game} busy={busy} act={act} cards={allCards} inspect={inspect}
+                notice={cardNotice} clearNotice={() => setCardNotice('')} />
+            </>}
+          {game.review && <MatchReviewSummary review={game.review} onOpen={openReview} />}
+          {game.series && ended && !game.series.done &&
+            <button className="secondary-button" onClick={restart}>
+              {language === 'sr' ? 'Nastavi seriju' : 'Continue series'}
+            </button>}
+          {!online && game.warnings?.length ? <button className="secondary-button bot-recovery"
+            disabled={busy} onClick={() => void continueBot()}><RotateCcw size={14} />{t('Continue AI turn')}</button> : null}
+        </div>
+      </div>
+    </div>
     {hintOpen && hint && suggestion && <Modal eyebrow="YOUR TURN" title={t('Tactical hint')} close={closeHint}>
       <div className="modal-body hint-body">
         {hintedCard && <CardArtwork card={hintedCard} className={isLandscapeCard(hintedCard) ? 'hint-wide' : 'hint-portrait'} eager />}
@@ -711,14 +764,91 @@ function findCardAction(game: GameView, card: Card): GameAction | undefined {
 function PlayerPanel({ player, enemy = false, inspect, cardAction, onCard, busy }: { player: Player; enemy?: boolean; inspect: (card: Card) => void; cardAction: (c: Card) => GameAction | undefined; onCard: (card: Card) => void; busy: boolean }) {
   const feedback = useContext(BattleFeedbackContext);
   const { bindCardHover } = useCardHover();
-  const base = player.base; const maximum = Number(base?.hp) || 30; const remaining = base?.remainingHp ?? maximum - (base?.damage || 0); const leader = player.leader || player.leaders?.[0];
+  const { base } = player;
+  const maximum = Number(base?.hp) || 30;
+  const remaining = base?.remainingHp ?? maximum - (base?.damage || 0);
+  const leader = player.leader || player.leaders?.[0];
   const baseRise = useRise(base?.damage || 0);
   const threshold = leader?.cost;
   const progress = !leader?.deployed && !!threshold && player.resourceCount < threshold && !leader?.exhausted;
   const online = useContext(OnlineContext);
-  return <div className={`player-panel ${enemy ? 'enemy' : 'friendly'} ${player.active ? 'player-active' : ''}`}><div className="player-name"><span className={enemy ? 'enemy-dot' : 'friendly-dot'} /><span>{t(enemy ? online ? 'Opponent' : 'AI OPPONENT' : 'YOUR COMMAND')}</span>{player.active && <small>{t('ACTIVE')}</small>}</div><div className="player-cards"><div className={`leader-mini ${leader?.exhausted ? 'is-exhausted' : ''} ${leader?.deployed ? 'is-deployed' : ''} ${leader && cardAction(leader) ? 'is-legal' : ''}`}><button {...bindCardHover(leader)} data-card-id={leader?.uuid} onClick={() => leader && onCard(leader)} disabled={busy || !leader} aria-label={leader?.name || t('Leader')} aria-description={leader && cardAction(leader) ? t(cardAction(leader)?.intent === 'deploy' ? 'DEPLOY' : 'ABILITY') : leader?.deployed ? t('DEPLOYED') : leader?.exhausted ? t('EXHAUSTED') : undefined}><span className="leader-art"><CardImage card={leader} decorative leaderArt /></span><span className="leader-copy"><small>{progress ? <span className="deploy-progress" title={t('Deploy threshold')}><Zap size={10} />{player.resourceCount}/{threshold}</span> : t(leader?.deployed ? 'DEPLOYED' : leader?.exhausted ? 'EXHAUSTED' : 'LEADER')}</small><strong>{leader?.name || t('Leader')}</strong></span>{leader && cardAction(leader) && <em className="leader-action-hint">{t(cardAction(leader)?.intent === 'deploy' ? 'DEPLOY' : 'ABILITY')}</em>}</button>{leader && <IconButton label={t('Inspect {name}', { name: leader.name || '' })} onClick={() => inspect(leader)}><Maximize2 size={11} /></IconButton>}{!leader?.deployed && <DuelMark cardId={leader?.uuid} />}</div><button {...bindCardHover(base)} data-card-id={base?.uuid} className={`base-panel ${remaining <= maximum / 4 ? 'base-critical' : ''} ${base && cardAction(base) ? 'is-legal' : ''} ${feedback.damaged.has(base.uuid) ? 'is-damaged' : ''} ${feedback.healed.has(base.uuid) ? 'is-healed' : ''}`} onClick={() => base && onCard(base)} disabled={busy || !base} aria-description={base && cardAction(base) ? t('TARGET BASE') : undefined} aria-label={t('{name}, {hp} of {max} health', { name: base?.name || t('Base'), hp: remaining, max: maximum })}><span className="base-art"><CardImage card={base} decorative /></span><span className="base-content"><span className="base-name"><Shield size={12} /><span>{base?.name || t('BASE')}</span></span><span key={baseRise} className={`base-health${baseRise ? ' is-lowered' : ''}`}><strong>{remaining}</strong><span>{t("/ ")}{maximum}</span></span><span className="health-track"><i style={{ width: `${Math.max(0, Math.min(100, remaining / maximum * 100))}%` }} /></span>{base && cardAction(base) && <span className="base-target-label"><Crosshair size={10} />{t('TARGET BASE')}</span>}</span><CardEffects cardId={base.uuid} /><DuelMark cardId={base.uuid} /></button></div></div>;
+  const leaderAction = leader && cardAction(leader);
+  const leaderHint = leaderAction && t(leaderAction.intent === 'attack' ? 'ATTACK'
+    : leaderAction.intent === 'deploy' ? 'DEPLOY' : leaderAction.intent === 'select' ? 'SELECT TARGET' : 'ABILITY');
+  const state = leader?.deployed ? t('DEPLOYED') : leader?.exhausted ? t('EXHAUSTED') : undefined;
+  const targetable = base && cardAction(base);
+  return <div className={`player-panel ${enemy ? 'enemy' : 'friendly'} ${player.active ? 'player-active' : ''}`}>
+    <div className="player-name">
+      <span className={enemy ? 'enemy-dot' : 'friendly-dot'} />
+      <span>{t(enemy ? online ? 'Opponent' : 'AI OPPONENT' : 'YOUR COMMAND')}</span>
+      {player.active && <small>{t('ACTIVE')}</small>}
+    </div>
+    <div className="player-cards">
+      <div className={`leader-mini ${leader?.exhausted ? 'is-exhausted' : ''} ${leader?.deployed ? 'is-deployed' : ''} ${leaderAction ? 'is-legal' : ''}`}>
+        <button {...bindCardHover(leader)} data-card-id={leader?.uuid} onClick={() => leader && onCard(leader)}
+          disabled={busy || !leader} aria-label={leader?.name || t('Leader')} aria-description={leaderHint || state}>
+          <span className="leader-art"><CardImage card={leader} decorative leaderArt /></span>
+          <span className="leader-copy">
+            <span className="seat-ribbon">{enemy ? online ? t('Opponent') : 'AI' : t('You')}</span>
+            <small>{progress
+              ? <span className="deploy-progress" title={t('Deploy threshold')}><Zap size={10} />{player.resourceCount}/{threshold}</span>
+              : state || t('LEADER')}</small>
+            <strong>{leader?.name || t('Leader')}</strong>
+          </span>
+          {leaderHint && <em className="leader-action-hint">{leaderHint}</em>}
+        </button>
+        {leader && <IconButton label={t('Inspect {name}', { name: leader.name || '' })} onClick={() => inspect(leader)}>
+          <Maximize2 size={11} />
+        </IconButton>}
+        {!leader?.deployed && <DuelMark cardId={leader?.uuid} />}
+      </div>
+      <button {...bindCardHover(base)} data-card-id={base?.uuid}
+        className={`base-panel ${remaining <= maximum / 4 ? 'base-critical' : ''} ${targetable ? 'is-legal' : ''} ${feedback.damaged.has(base.uuid) ? 'is-damaged' : ''} ${feedback.healed.has(base.uuid) ? 'is-healed' : ''}`}
+        onClick={() => base && onCard(base)} disabled={busy || !base} aria-description={targetable ? t('TARGET BASE') : undefined}
+        aria-label={t('{name}, {hp} of {max} health', { name: base?.name || t('Base'), hp: remaining, max: maximum })}>
+        <span className="base-art"><CardImage card={base} decorative /></span>
+        <span className="base-content">
+          <span className="base-name"><Shield size={12} /><span>{base?.name || t('BASE')}</span></span>
+          <span key={baseRise} className={`base-health${baseRise ? ' is-lowered' : ''}`}>
+            <strong>{remaining}</strong><span>{t('/ ')}{maximum}</span>
+          </span>
+          <span className="health-track"><i style={{ width: `${Math.max(0, Math.min(100, remaining / maximum * 100))}%` }} /></span>
+          {targetable && <span className="base-target-label"><Crosshair size={10} />{t('TARGET BASE')}</span>}
+        </span>
+        <CardEffects cardId={base.uuid} />
+        <DuelMark cardId={base.uuid} />
+      </button>
+    </div>
+  </div>;
 }
-function PilePanel({ player, enemy = false, open }: { player: Player; enemy?: boolean; open: (p: { title: string; cards: Card[] }) => void }) { return <div className="pile-panel"><div className="pile-stat" title={t('Cards in deck')}><Layers3 size={16} /><strong>{player.deckCount}</strong><span>{t('DECK')}</span></div><button className="pile-stat" onClick={() => open({ title: t(enemy ? 'Opponent discard pile' : 'Your discard pile'), cards: player.discard })}><Layers3 size={16} /><strong>{player.discard.length}</strong><span>{t('DISCARD')}</span></button></div>; }
+
+function ResourceCounter({ player, enemy = false }: { player: Player; enemy?: boolean }) {
+  return <>
+    <Zap size={enemy ? 14 : 17} />
+    <strong>{player.readyResources}<small>/{player.resourceCount}</small></strong>
+    <span>{t(enemy ? 'RESOURCES' : 'READY RESOURCES')}</span>
+    <div className="resource-pips" aria-hidden="true">
+      {Array.from({ length: Math.min(player.resourceCount, 12) }, (_, i) =>
+        <i key={i} className={i < player.readyResources ? 'ready' : ''} />)}
+    </div>
+  </>;
+}
+
+function PilePanel({ player, enemy = false, open }: { player: Player; enemy?: boolean; open: (p: { title: string; cards: Card[] }) => void }) {
+  const discard = player.discard;
+  const top = discard.at(-1);
+  const title = t(enemy ? 'Opponent discard pile' : 'Your discard pile');
+  return <div className="pile-panel">
+    <div className="pile-stat draw-pile" title={t('Cards in deck')}>
+      <Layers3 size={16} /><strong>{player.deckCount}</strong><span>{t('DECK')}</span>
+    </div>
+    <button className="pile-stat discard-pile" title={title} onClick={() => open({ title, cards: discard })}>
+      <Layers3 size={16} />
+      {top && !top.hidden && <span className="discard-face"><CardImage card={top} decorative /></span>}
+      <strong>{discard.length}</strong><span>{t('DISCARD')}</span>
+    </button>
+  </div>;
+}
 function Initiative({ game, player }: { game: GameView; player: Player }) { const gained = useRise(player.hasInitiative ? 1 : 0); return <div className={`initiative ${player.hasInitiative ? 'held' : ''}`} title={t(player.hasInitiative ? 'Has initiative' : 'No initiative')}><div key={gained} className={gained && player.hasInitiative ? 'is-gained' : undefined}><Crosshair size={23} /></div><span>{t('INITIATIVE')}</span><small>{player.hasInitiative ? t(game.initiativeClaimed ? 'CLAIMED' : 'READY') : '—'}</small></div>; }
 /** A defeated unit keeps the place it held while it is shown leaving. */
 function laneItems(cards: Card[], ghosts: DefeatGhostEntry[]): ({ card: Card; ghost?: undefined } | { ghost: DefeatGhostEntry; card?: undefined })[] {
@@ -776,7 +906,7 @@ function Arena({ name, kind, ghosts, enemyCards, friendlyCards, cardAction, onCa
       <ArenaCounts friendly={friendlyCards.length} enemy={enemyCards.length} count={count} stage={stage} />
     </div>
     {lane(enemyCards, true)}
-    <div className="arena-midline"><i /><span>{t(kind === 'ground' ? 'GROUND' : 'SPACE')}</span><i /><ArenaDefeats kind={kind} /></div>
+    <div className="arena-midline"><i /><span className="zone-name">{t(kind === 'ground' ? 'GROUND' : 'SPACE')}</span><i /><ArenaDefeats kind={kind} /></div>
     {lane(friendlyCards, false)}
   </section>;
 }
@@ -802,7 +932,7 @@ function GameCard({ hoverPreview = true, card, canAct, action, stage = 'choice',
       <span key={`health-${damageRise}`} className={`stat-health${damageRise ? ' is-lowered' : ''}`}><Shield size={12} />{card.remainingHp ?? card.hp ?? 0}</span></span>}
   </>;
   return <div {...bindCardHover(card, { disabled: busy || !hoverPreview })} className={`game-card ${card.exhausted && canAct ? 'has-card-action' : ''} ${ambushAction ? 'is-ambush-source' : ''} ${mode === 'hand' ? 'hand-card' : 'unit-card has-status-pocket'} ${canAct ? 'is-legal' : ''} ${canAct && intent === 'play' ? 'is-playable' : ''} ${unaffordable ? 'is-unaffordable' : ''} ${canAct && intent === 'select' ? 'is-target' : ''} ${card.selected ? 'is-selected' : ''} ${card.exhausted ? 'is-exhausted' : ''} ${enemy ? 'enemy-card' : ''} ${mode === 'unit' && cardType(card as Card) === 'leader' ? 'is-leader-unit' : ''} ${attacking ? 'is-attacking' : ''} ${feedback.added.has(card.uuid) ? 'is-new' : ''} ${feedback.damaged.has(card.uuid) ? 'is-damaged' : ''} ${feedback.healed.has(card.uuid) ? 'is-healed' : ''} ${events.some(event => event.kind === 'shieldBreak') ? 'is-shield-hit' : ''}`}>
-    <button className="game-card-click" data-card-id={card.uuid} onClick={onClick} disabled={busy}
+    <button className="game-card-click" data-card-id={card.uuid} data-card-type={cardType(card)} onClick={onClick} disabled={busy}
       title={t(canAct ? action?.displayLabel || actionLabel : card.playBlockedReason || card.name)}
       aria-label={`${card.name}, ${mode === 'unit' ? `${t('Power')} ${card.power ?? 0}, ${t('Health')} ${card.remainingHp ?? card.hp ?? 0}, ${t('{count} damage', { count: card.damage || 0 })}, ` : ''}${card.exhausted ? `${t('Exhausted')}, ` : ''}${actionLabel || t('inspect card')}`} aria-pressed={card.selected || undefined}>
       {mode === 'unit' ? <><span className="card-face">{face}</span><span className="card-status-pocket">

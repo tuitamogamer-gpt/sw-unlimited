@@ -85,5 +85,11 @@ export function withUnrevealedPlaysHidden(view: GameView, pending: readonly Publ
     leader: visibleLeader(player.leader), leaders: player.leaders.map(visibleLeader),
     ground: visible(player.ground), space: visible(player.space), discard: visible(player.discard),
   }])) as GameView['players'];
-  return { ...view, players };
+  // The side preview follows each reveal, including replays of the same card.
+  // Use the play ID here, since a previous play may share its physical UUID.
+  const queued = new Set(pending.map(event => event.id));
+  const publicPlayEvents = view.publicPlayEvents?.length
+    ? view.publicPlayEvents.filter(event => !queued.has(event.id))
+    : view.publicPlayEvents;
+  return { ...view, players, publicPlayEvents };
 }

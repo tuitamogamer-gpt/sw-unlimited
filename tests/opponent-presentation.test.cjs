@@ -158,3 +158,13 @@ test('a revealed card remains visible if the same physical card is played again 
   assert.deepEqual(ids(view.players.bot.ground), ['returning-unit', 'next-unit']);
   assert.equal(withUnrevealedPlaysHidden(view, []), view, 'Completing the queue restores the complete response.');
 });
+
+test('the table preview shows a previous play while its replay is still waiting for a reveal', () => {
+  const first = play(1, 'returning-unit');
+  const second = play(2, 'other-unit');
+  const replay = play(3, 'returning-unit');
+  const view = deepFreeze(game(10, [first, second, replay]));
+  const shown = withUnrevealedPlaysHidden(view, [replay], new Set(['returning-unit']));
+  assert.deepEqual(shown.publicPlayEvents, [first, second]);
+  assert.deepEqual(view.publicPlayEvents, [first, second, replay]);
+});

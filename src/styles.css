@@ -109,8 +109,6 @@ select option{background:#101925;color:var(--ivory)}
 .round-label>span:last-child{letter-spacing:.4px;text-transform:uppercase;font-size:9px}
 .game-tools{display:flex;align-items:center;gap:8px}
 .game-tools .icon-button{height:27px;width:27px}
-.battle-layout{display:grid;grid-template-columns:minmax(0,1fr) 237px;gap:22px}
-.without-log .battle-layout{grid-template-columns:minmax(0,1fr)}
 .battlefield{min-width:0}
 .commander-row{display:flex;gap:24px;align-items:center;justify-content:space-between;padding:15px 0}
 .player-panel{min-width:246px;max-width:330px;flex:1}
@@ -371,7 +369,6 @@ select option{background:#101925;color:var(--ivory)}
 }
 /* Responsive */
 @media(min-width:1500px){
-  .battle-layout{grid-template-columns:minmax(0,1fr) 280px}
   .unit-card{width:97px;height:135px}
   .arena-side{min-height:182px}
   .hand-card{width:114px;height:159px}
@@ -383,7 +380,6 @@ select option{background:#101925;color:var(--ivory)}
 }
 @media(max-width:1150px){
   .game-shell{padding:0 17px 25px}
-  .battle-layout{grid-template-columns:minmax(0,1fr) 202px;gap:16px}
   .command-sidebar{padding-left:14px}
   .commander-row{gap:13px}
   .player-panel{min-width:207px;max-width:245px}
@@ -432,7 +428,6 @@ select option{background:#101925;color:var(--ivory)}
   .card-inspect>svg{width:11px;height:11px}
 }
 @media(max-width:950px){
-  .battle-layout{grid-template-columns:minmax(0,1fr)}
   .log-entry p{font-size:10px}
   .commander-row{gap:20px}
   .player-panel{max-width:275px;min-width:220px}
@@ -589,9 +584,6 @@ body:has(.app.in-game){overflow:hidden;overscroll-behavior:none}
 .game-tools{gap:7px}
 .game-tools .icon-button{height:34px;width:34px;border-radius:var(--radius-control);background:#152230}
 .game-tools .language-select{min-height:34px}
-.mobile-log-button{display:none!important}
-.battle-layout,.without-log .battle-layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px}
-.without-log .battle-layout{grid-template-columns:minmax(0,1fr)}
 .battlefield{min-width:0;min-height:0;display:flex;flex-direction:column}
 .commander-row,.friendly-row{flex:0 0 auto;display:flex;flex-wrap:nowrap;min-width:0;gap:18px;padding:clamp(6px,1dvh,9px) 0;align-items:center}
 .player-panel{min-width:240px;max-width:360px;flex:1;width:auto}
@@ -756,7 +748,6 @@ body:has(.app.in-game){overflow:hidden;overscroll-behavior:none}
 
 @media(max-width:1100px) and (min-width:721px){
   .game-shell{padding:0 12px 9px}
-  .battle-layout{grid-template-columns:minmax(0,1fr) 205px;gap:12px}
   .player-panel{min-width:205px;max-width:275px}
   .commander-row{gap:12px}
   .commander-meta{gap:12px}
@@ -795,9 +786,6 @@ body:has(.app.in-game){overflow:hidden;overscroll-behavior:none}
   .game-tools .icon-button{width:29px;height:29px;background:#11233280;border-color:#37506470}
   .game-tools .icon-button>svg{width:15px;height:15px}
   .game-tools .language-select{height:29px;min-height:29px;font-size:10px;padding:0 4px;min-width:0;max-width:52px;border-color:#37506470}
-  .desktop-log-button{display:none!important}
-  .mobile-log-button{display:inline-flex!important}
-  .battle-layout,.without-log .battle-layout{display:flex;flex-direction:column;gap:0;min-height:0;flex:1}
   .battlefield{height:100%;flex:1;min-height:0;gap:0}
   .commander-row,.friendly-row{padding:6px 0;flex-wrap:nowrap;gap:7px;flex:0 0 auto;align-items:center;justify-content:space-between}
   .player-panel{width:auto;min-width:0;max-width:none;flex:1}
@@ -905,7 +893,6 @@ body:has(.app.in-game){overflow:hidden;overscroll-behavior:none}
   .target-action-list>div{gap:5px;padding-top:5px}
   .game-warnings{padding:4px 8px}
   .game-warnings p{font-size:8px;margin:2px 0;line-height:1.3}
-  .battle-layout>.command-sidebar{display:none}
   .bot-recovery{font-size:9px;min-height:28px;margin-top:5px}
   .modal .command-sidebar{display:flex;padding:17px;min-height:250px;max-height:75dvh}
   .modal .ai-status h3{font-size:20px}
@@ -1174,10 +1161,6 @@ body:has(.app.in-game){overflow:hidden;overscroll-behavior:none}
   :root{--battle-header:0px;--battle-card-height:76px;--hand-card-height:96px}
   .game-shell{height:100dvh;padding:0 10px max(6px,env(safe-area-inset-bottom))}
   .game-topbar{height:35px;min-height:35px;flex-basis:35px}
-  .mobile-log-button{display:inline-flex!important}
-  .desktop-log-button{display:none!important}
-  .battle-layout,.without-log .battle-layout{display:flex;gap:0}
-  .battle-layout>.command-sidebar{display:none}
   .battlefield{flex:1}
   .commander-row,.friendly-row{padding:6px 0;gap:14px}
   .player-panel{max-width:320px}

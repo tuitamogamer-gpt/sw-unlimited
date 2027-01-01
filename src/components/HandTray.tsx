@@ -103,7 +103,7 @@ export function HandTray({ mode, onModeChange, gameId, stage, required, cards, r
     const update = () => {
       const anchor = node.getBoundingClientRect();
       const landscape = innerWidth >= 600 && innerWidth <= 1280 && innerHeight <= 520;
-      const bounds = (landscape ? arenas : field)?.getBoundingClientRect() || anchor;
+      const bounds = (landscape ? arenas : node)?.getBoundingClientRect() || anchor;
       const bottom = landscape ? 10 : Math.max(8, innerHeight - anchor.top + 6);
       const width = Math.min(980, bounds.width, innerWidth - 16);
       const maxHeight = Math.max(120, innerHeight - bottom - 12);
@@ -205,6 +205,7 @@ export function HandTray({ mode, onModeChange, gameId, stage, required, cards, r
         {navigation}{modeButton}
       </div>
       <div ref={overflow.ref} tabIndex={0} aria-label={t('Your hand')} aria-describedby={instructionsId}
+        style={{ '--hand-count': Math.max(1, cards.length) } as CSSProperties}
         className={`hand-cards ${overflow.className}`} onKeyDown={navigateHand} onFocusCapture={rememberCard}>
         {cards.map((card, i) => renderCard(card, i, close))}{!cards.length && empty}
       </div>
